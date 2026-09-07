@@ -1,0 +1,131 @@
+---
+/**
+ * The fixed "drawing sheet" the page sits on: faint column guides, corner
+ * registration marks, and a pointer-tracked crosshair.
+ *
+ * Purely decorative — `aria-hidden`, non-interactive, and every part of it
+ * degrades to nothing when the browser or the visitor says no.
+ */
+---
+
+<div class="frame" aria-hidden="true">
+  <div class="guides"></div>
+  <span class="mark mark--tl"></span>
+  <span class="mark mark--tr"></span>
+  <span class="mark mark--bl"></span>
+  <span class="mark mark--br"></span>
+  <div class="crosshair" data-crosshair>
+    <span class="crosshair__x"></span>
+    <span class="crosshair__y"></span>
+  </div>
+</div>
+
+<style>
+  .frame {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Five hairline column guides plus the two shell edges. */
+  .guides {
+    height: 100%;
+    max-width: var(--shell);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .guides::before {
+    content: '';
+    display: block;
+    height: 100%;
+    border-inline: 1px solid var(--line-soft);
+    /* One hairline per tile. A *repeating* gradient here would have a 1px
+       period and paint a solid tint instead of lines. */
+    background-image: linear-gradient(to right, var(--line-soft) 0 1px, transparent 1px);
+    background-size: calc(100% / 5) 100%;
+  }
+
+  @media (width < 60rem) {
+    /* Guides become noise once the columns are narrow. */
+    .guides {
+      display: none;
+    }
+  }
+
+  /* Registration marks, as on a technical drawing. */
+  .mark {
+    position: absolute;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin: clamp(0.6rem, 1.5vw, 1.15rem);
+    border: 0 solid var(--line-loud);
+  }
+
+  .mark--tl {
+    top: 0;
+    left: 0;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+  .mark--tr {
+    top: 0;
+    right: 0;
+    border-top-width: 1px;
+    border-right-width: 1px;
+  }
+  .mark--bl {
+    bottom: 0;
+    left: 0;
+    border-bottom-width: 1px;
+    border-left-width: 1px;
+  }
+  .mark--br {
+    bottom: 0;
+    right: 0;
+    border-bottom-width: 1px;
+    border-right-width: 1px;
+  }
+
+  /* Pointer crosshair. Coordinates come from --mx / --my, set in site.ts.
+     Hidden until the first pointer move so it never sits at 0,0. */
+  .crosshair {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 400ms var(--ease);
+  }
+
+  .crosshair[data-active] {
+    opacity: 1;
+  }
+
+  .crosshair__x,
+  .crosshair__y {
+    position: absolute;
+    background: var(--line-loud);
+  }
+
+  .crosshair__x {
+    left: 0;
+    right: 0;
+    height: 1px;
+    top: var(--my, 50%);
+  }
+
+  .crosshair__y {
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    left: var(--mx, 50%);
+  }
+
+  /* Touch devices have no hover pointer, and a moving line is exactly the kind
+     of thing reduced-motion asks us not to draw. */
+  @media (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .crosshair {
+      display: none;
+    }
+  }
+</style>

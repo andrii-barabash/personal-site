@@ -1,0 +1,117 @@
+---
+import '@fontsource-variable/familjen-grotesk';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '../styles/global.css';
+
+import SheetFrame from '../components/SheetFrame.astro';
+import TopBar from '../components/TopBar.astro';
+import { profile, siteTitle } from '../data/profile';
+
+interface Props {
+  /** Page title. The site name is appended automatically. */
+  title?: string;
+  description?: string;
+}
+
+const { title, description = profile.seo.description } = Astro.props;
+
+const pageTitle = title ? `${title} — ${profile.name}` : siteTitle;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL('/og.png', Astro.site).href;
+
+const personJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: profile.name,
+  jobTitle: profile.role,
+  url: Astro.site?.href,
+  email: `mailto:${profile.contact.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: profile.location },
+  sameAs: profile.links.map((link) => link.href),
+};
+---
+
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Applied before first paint so the chosen theme never flashes. -->
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          const system = matchMedia('(prefers-color-scheme: light)').matches
+            ? 'light'
+            : 'dark';
+          document.documentElement.dataset.theme = saved ?? system;
+        } catch {
+          /* Storage blocked (private mode, strict settings) — keep the default. */
+        }
+      })();
+    </script>
+
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={JSON.stringify(personJsonLd)}
+    />
+  </head>
+
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <SheetFrame />
+    <TopBar />
+    <main id="main"><slot /></main>
+
+    <script>
+      import '../scripts/site';
+    </script>
+
+    <style>
+      .skip {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        translate: -50% -120%;
+        z-index: 100;
+        padding: 0.6rem 1.1rem;
+        background: var(--fg-hi);
+        color: var(--sheet);
+        font-family: var(--font-mono);
+        font-size: var(--micro);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        transition: translate 160ms var(--ease);
+      }
+
+      .skip:focus-visible {
+        translate: -50% 0;
+      }
+
+      main {
+        position: relative;
+        z-index: 1;
+      }
+    </style>
+  </body>
+</html>

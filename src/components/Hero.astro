@@ -1,0 +1,245 @@
+---
+import { profile } from '../data/profile';
+
+const words = profile.name.split(' ');
+
+/** Fields for the title block — the spec strip under the name. */
+const fields = [
+  { label: 'Role', value: profile.role },
+  { label: 'Based', value: profile.location },
+  { label: 'Local', value: profile.timezone, clock: true },
+  { label: 'Status', value: profile.availability.note, status: true },
+];
+---
+
+<section class="hero">
+  <div class="shell hero__inner">
+    <h1 class="hero__name">
+      {
+        words.map((word) => (
+          <span class="hero__word">
+            <span class="hero__word-in">{word}</span>
+          </span>
+        ))
+      }
+    </h1>
+
+    <p class="hero__tagline">{profile.tagline}</p>
+
+    <div class="hero__block">
+      <span class="hero__rule"></span>
+      <dl class="hero__fields">
+        {
+          fields.map((field) => (
+            <div class="hero__field">
+              <dt class="mono">{field.label}</dt>
+              <dd class="hero__value">
+                {field.status && (
+                  <span
+                    class="hero__dot"
+                    data-open={profile.availability.open ? '' : undefined}
+                  />
+                )}
+                {field.clock ? (
+                  <span data-clock data-tz={profile.timezone}>
+                    {field.value}
+                  </span>
+                ) : (
+                  field.value
+                )}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: flex;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: calc(var(--bar-h) + 3rem) clamp(3rem, 8vh, 6rem);
+  }
+
+  .hero__inner {
+    width: 100%;
+  }
+
+  .hero__name {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.28em;
+    font-size: var(--display);
+    font-weight: 500;
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    color: var(--fg-hi);
+  }
+
+  /* Each word is a clipping window; the inner span slides up through it. */
+  /* Stagger index, previously an inline style attribute. Keeping it in CSS
+     means the page needs no 'unsafe-inline' in its style-src. */
+  .hero__word:nth-child(1) {
+    --i: 0;
+  }
+  .hero__word:nth-child(2) {
+    --i: 1;
+  }
+  .hero__word:nth-child(3) {
+    --i: 2;
+  }
+  .hero__word:nth-child(4) {
+    --i: 3;
+  }
+  .hero__word:nth-child(5) {
+    --i: 4;
+  }
+  .hero__word:nth-child(6) {
+    --i: 5;
+  }
+
+  .hero__field:nth-child(1) {
+    --i: 0;
+  }
+  .hero__field:nth-child(2) {
+    --i: 1;
+  }
+  .hero__field:nth-child(3) {
+    --i: 2;
+  }
+  .hero__field:nth-child(4) {
+    --i: 3;
+  }
+
+  .hero__word {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+  }
+
+  .hero__word-in {
+    display: block;
+    translate: 0 100%;
+    animation: word-up 900ms var(--ease) forwards;
+    animation-delay: calc(var(--i) * 90ms + 120ms);
+  }
+
+  @keyframes word-up {
+    to {
+      translate: 0 0;
+    }
+  }
+
+  .hero__tagline {
+    max-width: var(--measure);
+    margin-top: clamp(1.5rem, 4vh, 2.75rem);
+    font-size: var(--step-1);
+    line-height: 1.5;
+    color: var(--mid);
+    opacity: 0;
+    animation: fade-up 700ms var(--ease) 420ms forwards;
+  }
+
+  .hero__block {
+    margin-top: clamp(2.5rem, 8vh, 5rem);
+  }
+
+  /* The rule draws itself across the sheet on load. */
+  .hero__rule {
+    display: block;
+    height: 1px;
+    background: var(--line-loud);
+    transform-origin: left;
+    scale: 0 1;
+    animation: rule-draw 1100ms var(--ease) 300ms forwards;
+  }
+
+  @keyframes rule-draw {
+    to {
+      scale: 1 1;
+    }
+  }
+
+  .hero__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1.5rem clamp(1rem, 2vw, 2rem);
+    padding-top: 1.25rem;
+  }
+
+  .hero__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    opacity: 0;
+    animation: fade-up 600ms var(--ease) forwards;
+    animation-delay: calc(var(--i) * 80ms + 700ms);
+  }
+
+  .hero__value {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: var(--step--1);
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A square, not a circle — this sheet does not have round corners. */
+  .hero__dot {
+    width: 0.4rem;
+    height: 0.4rem;
+    flex: none;
+    background: var(--dim);
+  }
+
+  .hero__dot[data-open] {
+    background: var(--fg-hi);
+    animation: blink 2.6s steps(1, end) infinite;
+  }
+
+  @keyframes blink {
+    0%,
+    72% {
+      opacity: 1;
+    }
+    76%,
+    82% {
+      opacity: 0.25;
+    }
+    86%,
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      translate: 0 0.6rem;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+
+  /* Everything above is an entrance flourish. None of it is load-bearing, so
+     reduced motion gets the finished state immediately. */
+  @media (prefers-reduced-motion: reduce) {
+    .hero__word-in,
+    .hero__tagline,
+    .hero__rule,
+    .hero__field,
+    .hero__dot[data-open] {
+      animation: none;
+      opacity: 1;
+      translate: 0;
+      scale: 1 1;
+    }
+  }
+</style>

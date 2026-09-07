@@ -1,0 +1,73 @@
+---
+interface Props {
+  /** Two-digit index shown in the rule, e.g. "01". */
+  index: string;
+  title: string;
+  id: string;
+}
+
+const { index, title, id } = Astro.props;
+---
+
+<section class="section" id={id}>
+  <div class="shell">
+    <div class="section__head reveal">
+      <span class="mono section__index">{index}</span>
+      <h2 class="section__title">{title}</h2>
+      <span class="section__rule"></span>
+    </div>
+    <div class="section__body"><slot /></div>
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-block: clamp(3.5rem, 9vh, 7rem);
+  }
+
+  .section__head {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    padding-bottom: 1.5rem;
+  }
+
+  .section__index {
+    flex: none;
+    color: var(--dim);
+  }
+
+  .section__title {
+    flex: none;
+    font-size: var(--step-1);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--fg-hi);
+  }
+
+  /* The rule runs from the title to the right edge — the section header reads
+     as a labelled dimension line. */
+  .section__rule {
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+    translate: 0 -0.3em;
+  }
+
+  .section__body {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(1rem, 2vw, 2rem);
+  }
+
+  .section__body > :global(*) {
+    grid-column: 1 / -1;
+  }
+
+  /* Indent the body to align under the title, leaving the index column open. */
+  @media (width >= 60rem) {
+    .section__body > :global(*) {
+      grid-column: 4 / -1;
+    }
+  }
+</style>
