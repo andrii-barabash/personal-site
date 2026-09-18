@@ -15,13 +15,11 @@ const fields = [
 <section class="hero">
   <div class="shell hero__inner">
     <h1 class="hero__name">
-      {
-        words.map((word) => (
-          <span class="hero__word">
-            <span class="hero__word-in">{word}</span>
-          </span>
-        ))
-      }
+      {words.map((word) => (
+        <span class="hero__word">
+          <span class="hero__word-in">{word}</span>
+        </span>
+      ))}
     </h1>
 
     <p class="hero__tagline">{profile.tagline}</p>
@@ -29,28 +27,26 @@ const fields = [
     <div class="hero__block">
       <span class="hero__rule"></span>
       <dl class="hero__fields">
-        {
-          fields.map((field) => (
-            <div class="hero__field">
-              <dt class="mono">{field.label}</dt>
-              <dd class="hero__value">
-                {field.status && (
-                  <span
-                    class="hero__dot"
-                    data-open={profile.availability.open ? '' : undefined}
-                  />
-                )}
-                {field.clock ? (
-                  <span data-clock data-tz={profile.timezone}>
-                    {field.value}
-                  </span>
-                ) : (
-                  field.value
-                )}
-              </dd>
-            </div>
-          ))
-        }
+        {fields.map((field) => (
+          <div class="hero__field">
+            <dt class="mono">{field.label}</dt>
+            <dd class="hero__value">
+              {field.status && (
+                <span
+                  class="hero__dot"
+                  data-open={profile.availability.open ? '' : undefined}
+                />
+              )}
+              {field.clock ? (
+                <span data-clock data-tz={profile.timezone}>
+                  {field.value}
+                </span>
+              ) : (
+                field.value
+              )}
+            </dd>
+          </div>
+        ))}
       </dl>
     </div>
   </div>

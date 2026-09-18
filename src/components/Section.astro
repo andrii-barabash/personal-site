@@ -16,7 +16,9 @@ const { index, title, id } = Astro.props;
       <h2 class="section__title">{title}</h2>
       <span class="section__rule"></span>
     </div>
-    <div class="section__body"><slot /></div>
+    <div class="section__body">
+      <slot />
+    </div>
   </div>
 </section>
 
