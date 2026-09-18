@@ -69,24 +69,26 @@ const personJsonLd = {
         }
       })();
     </script>
-
     <script
       type="application/ld+json"
       is:inline
       set:html={JSON.stringify(personJsonLd)}
-    />
+    ></script>
   </head>
 
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
     <SheetFrame />
     <TopBar />
-    <main id="main"><slot /></main>
+    <main id="main">
+      <slot />
+    </main>
 
     <script>
       import '../scripts/site';
     </script>
-
     <style>
       .skip {
         position: absolute;

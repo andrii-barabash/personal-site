@@ -14,67 +14,63 @@ const period = (start: string, end: string) =>
 
   <Section index="01" title="About" id="about">
     <div class="prose reveal">
-      {profile.about.map((paragraph) => <p>{paragraph}</p>)}
+      {profile.about.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
     </div>
   </Section>
 
   <Section index="02" title="Focus" id="focus">
     <ul class="focus">
-      {
-        profile.focus.map((item, i) => (
-          <li class="focus__item reveal">
-            <span class="mono focus__index">{String(i + 1).padStart(2, '0')}</span>
-            <h3 class="focus__title">{item.title}</h3>
-            <p class="focus__body">{item.body}</p>
-          </li>
-        ))
-      }
+      {profile.focus.map((item, i) => (
+        <li class="focus__item reveal">
+          <span class="mono focus__index">{String(i + 1).padStart(2, '0')}</span>
+          <h3 class="focus__title">{item.title}</h3>
+          <p class="focus__body">{item.body}</p>
+        </li>
+      ))}
     </ul>
   </Section>
 
   <Section index="03" title="Experience" id="experience">
     <ol class="roles">
-      {
-        profile.experience.map((role) => (
-          <li class="role reveal">
-            <div class="role__row">
-              <span class="mono role__period">{period(role.start, role.end)}</span>
-              <div class="role__detail">
-                <h3 class="role__title">
-                  {role.role}
-                  <span class="role__at"> at </span>
-                  {role.href ? (
-                    <a class="role__org" href={role.href} rel="noopener noreferrer">
-                      {role.org}
-                    </a>
-                  ) : (
-                    <span class="role__org">{role.org}</span>
-                  )}
-                </h3>
-                <p class="role__summary">{role.summary}</p>
-              </div>
+      {profile.experience.map((role) => (
+        <li class="role reveal">
+          <div class="role__row">
+            <span class="mono role__period">{period(role.start, role.end)}</span>
+            <div class="role__detail">
+              <h3 class="role__title">
+                {role.role}
+                <span class="role__at"> at </span>
+                {role.href ? (
+                  <a class="role__org" href={role.href} rel="noopener noreferrer">
+                    {role.org}
+                  </a>
+                ) : (
+                  <span class="role__org">{role.org}</span>
+                )}
+              </h3>
+              <p class="role__summary">{role.summary}</p>
             </div>
-          </li>
-        ))
-      }
+          </div>
+        </li>
+      ))}
     </ol>
   </Section>
 
   <Section index="04" title="Elsewhere" id="elsewhere">
     <ul class="links">
-      {
-        profile.links.map((link) => (
-          <li class="reveal">
-            <a class="link" href={link.href} rel="me noopener noreferrer">
-              <span class="link__label">{link.label}</span>
-              <span class="mono link__handle">{link.handle}</span>
-              <span class="link__arrow" aria-hidden="true">
-                ↗
-              </span>
-            </a>
-          </li>
-        ))
-      }
+      {profile.links.map((link) => (
+        <li class="reveal">
+          <a class="link" href={link.href} rel="me noopener noreferrer">
+            <span class="link__label">{link.label}</span>
+            <span class="mono link__handle">{link.handle}</span>
+            <span class="link__arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        </li>
+      ))}
     </ul>
   </Section>
 
