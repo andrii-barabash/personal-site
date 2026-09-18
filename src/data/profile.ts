@@ -153,8 +153,8 @@ const data = {
   links: [
     {
       label: 'GitHub',
-      handle: '@andriibarabash',
-      href: 'https://github.com/andriibarabash',
+      handle: '@andrii-barabash',
+      href: 'https://github.com/andrii-barabash',
     },
     {
       label: 'LinkedIn',
