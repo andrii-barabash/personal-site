@@ -82,7 +82,12 @@ jobs:
   deploy:
     name: Deploy to Cloudflare Pages
     needs: verify
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # Skipped (not failed) until the Cloudflare project is configured -- see
+    # docs/DEPLOY.md step 3. Secrets cannot be read in an `if`, but variables can.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event_name != 'pull_request' &&
+      vars.CLOUDFLARE_PROJECT_NAME != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
