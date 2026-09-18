@@ -9,7 +9,9 @@ import sitemap from '@astrojs/sitemap';
  * Set SITE_URL in CI / Cloudflare Pages to override without touching source.
  * TODO: replace the fallback with your Squarespace domain once DNS is cut over.
  */
-const SITE_URL = process.env.SITE_URL ?? 'https://example.com';
+// `||`, not `??`: GitHub Actions passes an unset repository variable as an
+// empty string, and Astro rejects '' as an invalid URL.
+const SITE_URL = process.env.SITE_URL || 'https://example.com';
 
 export default defineConfig({
   site: SITE_URL,
