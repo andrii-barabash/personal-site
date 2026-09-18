@@ -1,10 +1,7 @@
 ---
 /**
- * The fixed "drawing sheet" the page sits on: faint column guides, corner
- * registration marks, and a pointer-tracked crosshair.
- *
- * Purely decorative — `aria-hidden`, non-interactive, and every part of it
- * degrades to nothing when the browser or the visitor says no.
+ * The fixed "drawing sheet" the page sits on: faint column guides and corner
+ * registration marks. Purely decorative and `aria-hidden`.
  */
 ---
 
@@ -14,10 +11,6 @@
   <span class="mark mark--tr"></span>
   <span class="mark mark--bl"></span>
   <span class="mark mark--br"></span>
-  <div class="crosshair" data-crosshair>
-    <span class="crosshair__x"></span>
-    <span class="crosshair__y"></span>
-  </div>
 </div>
 
 <style>
@@ -86,46 +79,5 @@
     right: 0;
     border-bottom-width: 1px;
     border-right-width: 1px;
-  }
-
-  /* Pointer crosshair. Coordinates come from --mx / --my, set in site.ts.
-     Hidden until the first pointer move so it never sits at 0,0. */
-  .crosshair {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity 400ms var(--ease);
-  }
-
-  .crosshair[data-active] {
-    opacity: 1;
-  }
-
-  .crosshair__x,
-  .crosshair__y {
-    position: absolute;
-    background: var(--line-loud);
-  }
-
-  .crosshair__x {
-    left: 0;
-    right: 0;
-    height: 1px;
-    top: var(--my, 50%);
-  }
-
-  .crosshair__y {
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    left: var(--mx, 50%);
-  }
-
-  /* Touch devices have no hover pointer, and a moving line is exactly the kind
-     of thing reduced-motion asks us not to draw. */
-  @media (pointer: coarse), (prefers-reduced-motion: reduce) {
-    .crosshair {
-      display: none;
-    }
   }
 </style>

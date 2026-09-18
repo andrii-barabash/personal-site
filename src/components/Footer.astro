@@ -1,47 +1,117 @@
 ---
-import { profile } from '../data/profile';
+import site from '../../content/site';
 
-const now = new Date();
-const year = now.getUTCFullYear();
-/** Build stamp, not "today" — it is only accurate as of the last deploy. */
-const built = now.toISOString().slice(0, 10).replace(/-/g, '.');
+const year = new Date().getUTCFullYear();
 ---
 
-<footer class="foot">
-  <div class="shell foot__inner">
-    <span class="mono">
-      © {year} {profile.name}
-    </span>
-    <span class="mono foot__mid">Astro · Cloudflare Pages · Built {built}</span>
-    <a class="mono foot__top" href="#main">
-      Top ↑
-    </a>
+<footer class="foot" id="contact" aria-labelledby="contact-title">
+  <div class="shell">
+    <h2 id="contact-title" class="visually-hidden">
+      Contact
+    </h2>
+    <p class="foot__line" data-reveal>
+      {site.contact.line}
+    </p>
+
+    <ul class="foot__links" data-reveal>
+      {site.contact.links.map((link) => (
+        <li>
+          <a
+            class="foot__link"
+            href={link.href}
+            rel={link.href.startsWith('https://') ? 'me noopener noreferrer' : undefined}
+          >
+            <span class="mono foot__label">{link.label}</span>
+            <span class="foot__handle">{link.handle}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    {site.contact.resume && (
+      <a class="foot__resume" href={site.contact.resume} download data-reveal>
+        Download résumé
+      </a>
+    )}
+
+    <p class="mono foot__copy">
+      © {year} {site.name}
+    </p>
   </div>
 </footer>
 
 <style>
   .foot {
+    position: relative;
+    z-index: 1;
+    padding-block: clamp(3.5rem, 9vh, 6.5rem) 2.5rem;
     border-top: 1px solid var(--line);
-    padding-block: 2rem clamp(2rem, 6vh, 3.5rem);
   }
 
-  .foot__inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.85rem 1.5rem;
-  }
-
-  .foot__mid {
-    color: var(--dim);
-  }
-
-  .foot__top {
-    transition: color 200ms var(--ease);
-  }
-
-  .foot__top:hover {
+  .foot__line {
+    max-width: 40ch;
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
+    line-height: 1.25;
     color: var(--fg-hi);
+    text-wrap: balance;
+  }
+
+  .foot__links {
+    display: grid;
+    gap: 0;
+    margin-top: 2.5rem;
+    max-width: 32rem;
+  }
+
+  .foot__links li {
+    border-top: 1px solid var(--line);
+  }
+
+  .foot__links li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .foot__link {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 1rem;
+    min-height: 44px;
+    padding-block: 0.75rem;
+  }
+
+  .foot__handle {
+    color: var(--fg);
+    overflow-wrap: anywhere;
+    transition: color 160ms var(--ease);
+  }
+
+  .foot__link:hover .foot__handle {
+    color: var(--accent);
+  }
+
+  .foot__resume {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 2rem;
+    padding: 0.7rem 1.25rem;
+    border: 1px solid var(--line-loud);
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--fg);
+    transition:
+      color 160ms var(--ease),
+      border-color 160ms var(--ease);
+  }
+
+  .foot__resume:hover {
+    color: var(--fg-hi);
+    border-color: var(--fg-hi);
+  }
+
+  .foot__copy {
+    margin-top: 3rem;
   }
 </style>

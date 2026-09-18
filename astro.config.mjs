@@ -1,6 +1,8 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import { defineConfig } from 'astro/config';
+import { loadEnv } from 'vite';
 
 /**
  * The canonical origin of the site. Used for <link rel="canonical">, Open Graph
@@ -13,11 +15,24 @@ import sitemap from '@astrojs/sitemap';
 // empty string, and Astro rejects '' as an invalid URL.
 const SITE_URL = process.env.SITE_URL || 'https://example.com';
 
+/**
+ * Plausible analytics — cookieless, and only loaded when this is set. The
+ * config runs before Astro reads .env, so pull it in explicitly here; the
+ * layout reads the same value through import.meta.env.
+ */
+const { PUBLIC_PLAUSIBLE_DOMAIN } = loadEnv(
+  process.env.NODE_ENV ?? 'production',
+  process.cwd(),
+  'PUBLIC_',
+);
+const PLAUSIBLE_ORIGIN = 'https://plausible.io';
+const plausibleEnabled = Boolean(PUBLIC_PLAUSIBLE_DOMAIN);
+
 export default defineConfig({
   site: SITE_URL,
   output: 'static',
   trailingSlash: 'never',
-  integrations: [sitemap()],
+  integrations: [mdx(), sitemap()],
   build: {
     // Inline small stylesheets to remove a render-blocking round trip.
     inlineStylesheets: 'auto',
@@ -27,7 +42,8 @@ export default defineConfig({
     defaultStrategy: 'viewport',
   },
   markdown: {
-    // No Markdown content here, and Shiki's inline styles trip the CSP warning.
+    // Shiki's inline styles are incompatible with the CSP. Prose here has no
+    // code blocks; switch to 'prism' (class-based) if that changes.
     syntaxHighlight: false,
   },
 
@@ -48,11 +64,16 @@ export default defineConfig({
         "default-src 'self'",
         "img-src 'self' data:",
         "font-src 'self'",
-        "connect-src 'self'",
+        `connect-src 'self'${plausibleEnabled ? ` ${PLAUSIBLE_ORIGIN}` : ''}`,
         "base-uri 'none'",
         "form-action 'none'",
         "object-src 'none'",
       ],
+      scriptDirective: {
+        // Astro hashes its own inline/bundled scripts; the analytics script
+        // is the one external host, allowed only when analytics is on.
+        resources: plausibleEnabled ? ["'self'", PLAUSIBLE_ORIGIN] : ["'self'"],
+      },
     },
   },
 

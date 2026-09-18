@@ -73,13 +73,10 @@ try {
   // Removed rather than hidden with an injected stylesheet: the site's own CSP
   // blocks inline styles, which is exactly the point of having one.
   await card.evaluate(() => {
-    for (const node of document.querySelectorAll('.bar, [data-crosshair]')) {
-      node.remove();
-    }
-    // The card is cached by every social platform for months. A live clock
-    // baked into it would be wrong within the hour, so show the zone instead.
-    for (const clock of document.querySelectorAll('[data-clock]')) {
-      clock.textContent = clock.dataset.tz ?? '';
+    for (const node of document.querySelectorAll('.bar')) node.remove();
+    // Reveal targets are hidden until observed; force them visible.
+    for (const node of document.querySelectorAll('[data-reveal]')) {
+      node.classList.add('is-in');
     }
   });
   const cardPng = await card.screenshot();
@@ -96,6 +93,13 @@ try {
       { name: 'desktop-dark', width: 1440, height: 900, colorScheme: 'dark' },
       { name: 'desktop-light', width: 1440, height: 900, colorScheme: 'light' },
       { name: 'mobile-dark', width: 390, height: 844, colorScheme: 'dark' },
+      {
+        name: 'work-entry-light',
+        width: 1440,
+        height: 900,
+        colorScheme: 'light',
+        path: '/work/normalization-layer',
+      },
     ];
 
     for (const shot of shots) {
@@ -104,8 +108,14 @@ try {
         colorScheme: shot.colorScheme,
         reducedMotion: 'reduce',
       });
-      await page.goto(BASE, { waitUntil: 'networkidle' });
+      await page.goto(BASE + (shot.path ?? '/'), { waitUntil: 'networkidle' });
       await settle(page);
+      // Full-page capture never scrolls, so the observer never fires.
+      await page.evaluate(() => {
+        for (const node of document.querySelectorAll('[data-reveal]')) {
+          node.classList.add('is-in');
+        }
+      });
       await page.screenshot({ path: `.screenshots/${shot.name}.png`, fullPage: true });
       console.log(`wrote .screenshots/${shot.name}.png`);
       await page.close();

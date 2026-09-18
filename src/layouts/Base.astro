@@ -1,34 +1,46 @@
 ---
+import '@fontsource-variable/newsreader';
 import '@fontsource-variable/familjen-grotesk';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '../styles/global.css';
 
+import site from '../../content/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 import SheetFrame from '../components/SheetFrame.astro';
-import TopBar from '../components/TopBar.astro';
-import { profile, siteTitle } from '../data/profile';
 
 interface Props {
-  /** Page title. The site name is appended automatically. */
+  /** Page title; the site name is appended. Omit on the homepage. */
   title?: string;
   description?: string;
+  /** Whether the homepage Writing section exists, so the nav can anchor to it. */
+  hasWriting?: boolean;
 }
 
-const { title, description = profile.seo.description } = Astro.props;
+const { title, description = site.seo.description, hasWriting = false } = Astro.props;
 
-const pageTitle = title ? `${title} — ${profile.name}` : siteTitle;
+const pageTitle = title ? `${title} — ${site.name}` : site.seo.title;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL('/og.png', Astro.site).href;
+const plausibleDomain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN as string | undefined;
 
 const personJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: profile.name,
-  jobTitle: profile.role,
+  name: site.name,
+  jobTitle: site.role,
+  worksFor: {
+    '@type': 'Organization',
+    name: site.employer.name,
+    url: site.employer.href,
+  },
   url: Astro.site?.href,
-  email: `mailto:${profile.contact.email}`,
-  address: { '@type': 'PostalAddress', addressLocality: profile.location },
-  sameAs: profile.links.map((link) => link.href),
+  email: `mailto:${site.email}`,
+  address: { '@type': 'PostalAddress', addressLocality: 'New York', addressRegion: 'NY' },
+  sameAs: site.contact.links
+    .filter((link) => link.href.startsWith('https://'))
+    .map((link) => link.href),
 };
 ---
 
@@ -43,29 +55,40 @@ const personJsonLd = {
     <link rel="canonical" href={canonical} />
 
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
 
     <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f6f6f4" media="(prefers-color-scheme: light)" />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <!-- Applied before first paint so the chosen theme never flashes. -->
+    <!-- Runs before first paint: applies the saved theme so it never flashes,
+         and marks the document as script-capable so reveal styles engage. -->
     <script is:inline>
       (() => {
+        const root = document.documentElement;
+        root.classList.add('js');
         try {
           const saved = localStorage.getItem('theme');
           const system = matchMedia('(prefers-color-scheme: light)').matches
             ? 'light'
             : 'dark';
-          document.documentElement.dataset.theme = saved ?? system;
+          root.dataset.theme = saved ?? system;
         } catch {
-          /* Storage blocked (private mode, strict settings) — keep the default. */
+          /* Storage blocked — keep the default. */
         }
       })();
     </script>
@@ -74,6 +97,14 @@ const personJsonLd = {
       is:inline
       set:html={JSON.stringify(personJsonLd)}
     ></script>
+    {plausibleDomain && (
+      <script
+        is:inline
+        defer
+        data-domain={plausibleDomain}
+        src="https://plausible.io/js/script.js"
+      ></script>
+    )}
   </head>
 
   <body>
@@ -81,10 +112,11 @@ const personJsonLd = {
       Skip to content
     </a>
     <SheetFrame />
-    <TopBar />
+    <Header hasWriting={hasWriting} />
     <main id="main">
       <slot />
     </main>
+    <Footer />
 
     <script>
       import '../scripts/site';
@@ -96,7 +128,7 @@ const personJsonLd = {
         left: 50%;
         translate: -50% -120%;
         z-index: 100;
-        padding: 0.6rem 1.1rem;
+        padding: 0.75rem 1.1rem;
         background: var(--fg-hi);
         color: var(--sheet);
         font-family: var(--font-mono);

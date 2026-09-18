@@ -1,0 +1,80 @@
+---
+import Base from '../../layouts/Base.astro';
+import { allPosts, formatDate, postSlug } from '../../lib/content';
+
+const posts = await allPosts();
+---
+
+<Base
+  title="Writing"
+  description="Notes on tokenization infrastructure, index products, model risk, and the data layer underneath institutional portfolios."
+>
+  <section class="page">
+    <div class="shell">
+      <p class="mono page__eyebrow">Writing</p>
+      <h1 class="page__title">All writing</h1>
+    </div>
+    <div class="shell page__body">
+      {posts.length === 0 ? (
+        <p class="page__empty">Nothing published yet.</p>
+      ) : (
+        <ol class="posts">
+          {posts.map((post) => (
+            <li class="post">
+              <a class="post__link" href={`/writing/${postSlug(post)}`}>
+                <time class="mono" datetime={post.data.date.toISOString()}>
+                  {formatDate(post.data.date)}
+                </time>
+                <span>
+                  <span class="post__title">{post.data.title}</span>
+                  <span class="post__dek">{post.data.dek}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .post {
+    border-top: 1px solid var(--line);
+  }
+
+  .post:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .post__link {
+    display: grid;
+    gap: 0.4rem;
+    padding-block: 1.1rem;
+  }
+
+  @media (width >= 48rem) {
+    .post__link {
+      grid-template-columns: 8rem minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+  }
+
+  .post__title {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    color: var(--fg-hi);
+  }
+
+  .post__link:hover .post__title {
+    color: var(--accent);
+  }
+
+  .post__dek {
+    display: block;
+    margin-top: 0.3rem;
+    font-size: var(--step--1);
+    color: var(--mid);
+  }
+</style>

@@ -11,15 +11,22 @@ change seems to need one, that is worth questioning first.
 
 ## Where things live
 
-- **All copy** is in `src/data/profile.ts` and nowhere else. It is parsed
-  against a Zod schema at module load, so invalid content fails the build.
-  Change the schema when the shape of the content changes.
+- **Copy** lives in `content/`: `site.ts` (identity, links, every homepage
+  string), `projects/*.mdx` and `writing/*.mdx`. Frontmatter schemas are in
+  `src/content.config.ts`; the site config validates itself with Zod at import.
+  Invalid content fails the build. Change the schema when the shape changes.
+- **Routing**: `/` (homepage), `/work` and `/work/[slug]`, `/writing` and
+  `/writing/[slug]`, `/404`. The slug is the MDX filename unless frontmatter
+  overrides it. Drafts (`draft: true`) are excluded everywhere.
 - **Section styles** live in scoped `<style>` blocks in the component that
   uses them. `src/styles/global.css` holds only tokens, reset and base type,
   all inside `@layer`, so unlayered component styles win without `!important`.
-- **The only client JS** is `src/scripts/site.ts`: theme toggle, local clock,
-  pointer crosshair. All three are enhancements — the page must remain correct
-  with JavaScript disabled. Keep it that way.
+- **The only client JS** is `src/scripts/site.ts`: theme toggle and the
+  scroll reveal. The brief allows nothing else. Both are enhancements — the
+  page must remain correct with JavaScript disabled. Keep it that way.
+- **The mobile menu is a `<details>`** so it needs no JS. On desktop the panel
+  is forced open with `::details-content`; browsers without that pseudo keep
+  the Menu toggle instead of losing the nav. Do not replace this with JS.
 
 ## Commands
 
@@ -80,6 +87,15 @@ Do not undo these without a reason; each one cost a debugging cycle.
   rather than the template. Revisit if the plugin ships ESLint 10 support.
 - **TypeScript is pinned to 6.x.** `typescript-eslint` and `@astrojs/check` both
   refuse TypeScript 7.
+- **Prettier does not touch `content/**/*.mdx`.** Its MDX support predates the
+  current syntax and rewrites `{/* */}` comments into `{/_ _/}`, which breaks
+  the build. `.prettierignore` excludes them; format MDX by hand.
+- **Playwright runs on port 4329, not 4321.** With `reuseExistingServer` on, a
+  dev server left on 4321 gets tested instead of the production build — and
+  the dev toolbar adds its own `h1`s, so "one h1 per page" fails mysteriously.
+- **The first Lighthouse run lies.** A cold Chrome launch reported FCP 8.7 s;
+  the next three runs reported 1.3 s and a perfect score. Run it three times
+  before believing a bad number.
 - **Unset GitHub Actions variables arrive as `''`, not `undefined`.** The
   first CI run failed because `astro.config.mjs` used `??` for the `SITE_URL`
   fallback. It is `||` now. Apply the same rule to any future `vars.*` input.
@@ -89,11 +105,14 @@ Do not undo these without a reason; each one cost a debugging cycle.
 
 ## Design constraints
 
-Monochrome. Pure white in dark mode, pure black in light mode, used as the
-single accent — nothing else reaches it. Chroma appears in exactly one place,
-the focus ring, where it is functional.
+Editorial, near-monochrome. Newsreader (serif) for headings, Familjen Grotesk
+for body, IBM Plex Mono for metadata. One accent — sienna, `--accent` — used
+only on links, hover states and the primary button. The focus ring is a
+separate functional colour. Tone of copy: senior operator, not portfolio
+designer; no superlatives, no "passionate about", no emoji.
 
-Before adding a colour, a font or a rounded corner, check it against that.
+Before adding a colour, a font, a gradient or a rounded corner, check it
+against that.
 
 Contrast is verified, not eyeballed: every text token meets WCAG AA against its
 background, and axe enforces it in CI. If you change a palette token, re-check

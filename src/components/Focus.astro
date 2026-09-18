@@ -1,0 +1,39 @@
+---
+import site from '../../content/site';
+import Section from './Section.astro';
+---
+
+<Section id="focus" title="Focus">
+  <ul class="focus">
+    {site.focus.map((area) => (
+      <li class="focus__item" data-reveal>
+        <h3 class="focus__title">{area.title}</h3>
+        <p class="focus__body">{area.body}</p>
+      </li>
+    ))}
+  </ul>
+</Section>
+
+<style>
+  .focus {
+    display: grid;
+    gap: 2rem clamp(1rem, 2.5vw, 2.5rem);
+  }
+
+  @media (width >= 48rem) {
+    .focus {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .focus__title {
+    font-size: var(--step-1);
+  }
+
+  .focus__body {
+    margin-top: 0.75rem;
+    font-size: var(--step--1);
+    line-height: 1.65;
+    color: var(--mid);
+  }
+</style>

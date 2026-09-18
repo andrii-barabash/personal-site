@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4321;
+// Not 4321: that is the dev server's port, and reuseExistingServer would happily
+// test the dev build (dev toolbar and all) instead of the production output.
+const PORT = 4329;
 const baseURL = `http://localhost:${PORT}`;
 
 export default defineConfig({
@@ -24,7 +26,7 @@ export default defineConfig({
   // Tests run against the real production build, not the dev server, so what CI
   // checks is what Cloudflare serves.
   webServer: {
-    command: 'npm run build && npm run preview',
+    command: `npm run build && npx astro preview --port ${PORT}`,
     // Astro 7 auto-backgrounds "astro preview" when it detects an AI-agent
     // shell.
     // Playwright needs the process to stay in the foreground or it reports the

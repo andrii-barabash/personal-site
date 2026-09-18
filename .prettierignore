@@ -4,3 +4,6 @@ node_modules
 playwright-report
 test-results
 package-lock.json
+
+# Prettier's MDX support is MDX v1-era and corrupts JSX comments ({/* */} -> {/_ _/}).
+content/**/*.mdx

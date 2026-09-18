@@ -1,12 +1,13 @@
 # personal-site
 
-A personal site: static, monochrome, no runtime framework.
+Personal site for a product manager working across institutional finance and
+digital assets. Static, editorial, near-monochrome, ~2 KB of client JavaScript.
 
 - **Framework** — [Astro](https://astro.build) 7, static output
-- **Content** — one typed file, [`src/data/profile.ts`](src/data/profile.ts),
-  validated at build time
-- **JavaScript shipped** — roughly 2 KB, all of it optional enhancement
-- **Hosting** — Cloudflare Pages (see [`docs/DEPLOY.md`](docs/DEPLOY.md))
+- **Content** — MDX under [`content/`](content/), a single config object in
+  [`content/site.ts`](content/site.ts); all validated at build time
+- **Hosting** — Cloudflare Pages via GitHub Actions ([`docs/DEPLOY.md`](docs/DEPLOY.md))
+- **Lighthouse (mobile)** — 100 performance · 100 accessibility · 100 best practices · 100 SEO
 
 ## Getting started
 
@@ -17,17 +18,59 @@ npm run dev
 
 Then open <http://localhost:4321>.
 
-## Changing what the site says
+## Adding a project
 
-Everything is in [`src/data/profile.ts`](src/data/profile.ts). Nothing else
-contains copy. The file is parsed against a schema when the site builds, so a
-missing field or a malformed link fails the build instead of shipping.
+Create a file in `content/projects/`. The filename is the URL:
+`content/projects/my-project.mdx` → `/work/my-project`.
 
-Placeholders left over from setup are marked `TODO(content)`:
+```mdx
+---
+title: My project
+summary: One line, shown in lists and as the page description.
+role: Product lead
+year: 2024
+tags: [Digital assets, Data infrastructure]
+featured: true # true = appears on the home page
+status: shipped # shipped | ongoing | archived  (ongoing renders "2024–")
+cover: /covers/my-project.jpg # optional; put the file in public/covers/
+---
+
+## The problem
+
+Body is MDX: Markdown plus the occasional component. Keep it at the level of
+problem, approach and what you owned.
+```
+
+Projects are sorted by `year`, newest first. The home page shows only
+`featured: true`; `/work` shows everything. A missing or malformed field fails
+the build with a message naming the file.
+
+## Adding a post
+
+Copy `content/writing/_template.mdx`, rename it, fill in the frontmatter and
+set `draft: false`. Drafts never render anywhere. The home page shows the
+three newest posts and hides the section entirely when there are none.
+
+## Editing everything else
+
+[`content/site.ts`](content/site.ts) holds the name, employer, hero copy,
+stats, focus areas, about text, contact links, résumé path and SEO strings.
+Nothing else on the home page contains copy. Placeholders left from setup are
+marked `TODO(content)`:
 
 ```bash
 npm run content:todo
 ```
+
+Replace `public/portrait.jpg` and `public/resume.pdf` with the real files; the
+committed ones are placeholders, and `npm run assets` will not overwrite them
+once they exist.
+
+## Analytics
+
+Set `PUBLIC_PLAUSIBLE_DOMAIN` (see `.env.example`) to load Plausible. When it
+is unset no analytics script ships and the Content Security Policy stays
+closed to third-party hosts.
 
 ## Commands
 
@@ -37,50 +80,53 @@ npm run content:todo
 | `npm run build`        | Production build into `dist/`                        |
 | `npm run preview`      | Serve `dist/` exactly as Cloudflare will             |
 | `npm run verify`       | Format, lint, types, unit tests, build — the CI gate |
-| `npm run test`         | Unit tests (Vitest)                                  |
 | `npm run test:e2e`     | Browser tests incl. accessibility (Playwright + axe) |
-| `npm run test:e2e:ui`  | The same suite in Playwright's interactive runner    |
 | `npm run shots`        | Full-page screenshots into `.screenshots/`           |
 | `npm run og`           | Regenerate the social card at `public/og.png`        |
+| `npm run assets`       | Regenerate favicons; create placeholders if missing  |
 | `npm run content:todo` | List remaining content placeholders                  |
 
 Run `npm run verify` before pushing. It is the same sequence CI runs.
 
+## Deploying
+
+Push to `main`. GitHub Actions runs the full verification, then deploys the
+tested build to Cloudflare Pages. First-time setup — the Cloudflare project,
+the repository secrets, and pointing the domain — is in
+[`docs/DEPLOY.md`](docs/DEPLOY.md).
+
 ## How it is put together
 
 ```
+content/
+  site.ts             identity, links and homepage copy (schema-validated)
+  projects/*.mdx      one file per project
+  writing/*.mdx       one file per post; _template.mdx is a draft to copy
 src/
-  data/profile.ts     all copy, plus the schema that validates it
-  layouts/Base.astro  <head>, SEO, JSON-LD, theme bootstrap
-  components/         Hero, TopBar, Section, Footer, SheetFrame
-  pages/              index.astro, 404.astro, robots.txt.ts
-  scripts/site.ts     the only client-side JS
-  styles/global.css   design tokens, reset, base type
+  content.config.ts   frontmatter schemas for the two collections
+  lib/content.ts      sorting, slugs, date formatting
+  layouts/Base.astro  <head>, SEO, JSON-LD, theme bootstrap, analytics
+  components/         Header, Hero, Stats, Focus, WorkList, Writing, About, Footer
+  pages/              index, work/, writing/, 404, robots.txt
+  scripts/site.ts     the only client JS: theme toggle, scroll reveal
+  styles/global.css   tokens, reset, base type, prose
 public/_headers       security and cache headers for Cloudflare
 ```
 
-Section styling lives with the section that uses it, in scoped `<style>`
-blocks. `global.css` holds only what is genuinely global, inside cascade
-layers, so component styles win without specificity fights.
-
 ## Design
 
-Greyscale, with pure white (pure black in light mode) reserved as the only
-accent. The page is framed as a technical drawing: hairline column guides,
-corner registration marks, monospaced field labels, and a pointer crosshair.
+Editorial and typographic: Newsreader for headings, Familjen Grotesk for body,
+IBM Plex Mono for metadata. Near-monochrome with one accent (sienna) used only
+for links, hover states and the primary button. Light and dark follow the OS
+until the visitor overrides them; the choice is applied before first paint.
 
-Both themes are real. The theme follows the operating system until the visitor
-overrides it, and the choice is applied before first paint so it never flashes.
-
-Everything that moves is optional. Entrance animations, scroll reveals and the
-crosshair all check `prefers-reduced-motion`, and the scroll reveals use
-[scroll-driven animations](https://developer.mozilla.org/en-US/docs/Web/CSS/animation-timeline)
-behind an `@supports` guard, so browsers without support show the content
-outright rather than hiding it behind JavaScript that might not run.
+Motion is limited to a 180 ms fade-and-rise as sections enter, off under
+`prefers-reduced-motion`, and never load-bearing — without JavaScript the
+content is simply there.
 
 ## Accessibility
 
-Checked, not assumed. Every colour pair in the palette meets WCAG AA for its
-text size, and `npm run test:e2e` runs axe-core against the built page on both
-Chromium and WebKit. There is a skip link, focus is always visible, and the
-document uses real landmarks and heading order.
+Every colour pair meets WCAG AA in both themes, and `npm run test:e2e` runs
+axe-core against the built pages on Chromium and WebKit. One `h1` per page,
+real landmarks, a skip link, visible focus, 44 px tap targets, dimensions on
+every image.
