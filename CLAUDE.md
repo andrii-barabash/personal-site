@@ -80,6 +80,12 @@ Do not undo these without a reason; each one cost a debugging cycle.
   rather than the template. Revisit if the plugin ships ESLint 10 support.
 - **TypeScript is pinned to 6.x.** `typescript-eslint` and `@astrojs/check` both
   refuse TypeScript 7.
+- **Unset GitHub Actions variables arrive as `''`, not `undefined`.** The
+  first CI run failed because `astro.config.mjs` used `??` for the `SITE_URL`
+  fallback. It is `||` now. Apply the same rule to any future `vars.*` input.
+- **`gh` credentials live in the macOS keyring**, which the sandboxed shell
+  cannot read — `gh` and `git push` report "not logged in" there. Run them with
+  the sandbox disabled.
 
 ## Design constraints
 
