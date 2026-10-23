@@ -33,21 +33,21 @@
     "@fontsource/ibm-plex-mono": "^5.3.0"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@astrojs/mdx": "^8.0.1",
+    "@astrojs/check": "^0.9.11",
+    "@astrojs/mdx": "^8.1.0",
     "@astrojs/sitemap": "^3.7.4",
-    "@axe-core/playwright": "^4.13.0",
+    "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "^10.0.1",
-    "@playwright/test": "^1.63.0",
-    "astro": "^7.3.2",
-    "eslint": "^10.10.0",
-    "eslint-plugin-astro": "^3.1.0",
-    "globals": "^17.12.0",
-    "prettier": "^3.9.6",
-    "prettier-plugin-astro": "^1.0.0",
+    "@playwright/test": "^1.64.1",
+    "astro": "^7.4.1",
+    "eslint": "^10.13.0",
+    "eslint-plugin-astro": "^3.2.1",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.10",
+    "prettier-plugin-astro": "^1.1.1",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.70.0",
-    "vitest": "^5.0.1",
-    "wrangler": "^4.132.0"
+    "typescript-eslint": "^8.72.0",
+    "vitest": "^5.0.5",
+    "wrangler": "^4.151.3"
   }
 }
