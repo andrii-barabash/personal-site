@@ -63,6 +63,9 @@ in `scripts/check.mjs`). Without network, run `npm run check -- --skip-lighthous
 | IBM Plex Sans, Sans Condensed and Mono | Brand fonts, self-hosted in `static/fonts/` | $0, SIL Open Font License 1.1 (`static/fonts/LICENSE.txt`) |
 | [Lighthouse](https://github.com/GoogleChrome/lighthouse) 13.7.0 | Check 12 only. Fetched by `npx` when `npm run check` runs; not installed with the site | $0, Apache-2.0 |
 | Google Chrome (already on the laptop) | Lighthouse, and `npm run share-image` | $0 |
+| Cloudflare Pages, free plan | Primary host, and DNS for the domain | $0 a month |
+| GitHub Pages | Mirror (backup host) | $0 a month on a public repo |
+| `andriibarabash.com` at Squarespace Domains | The domain | The yearly renewal fee Andrii already pays |
 
 The font files are IBM's own Latin1 WOFF2 files, unmodified, copied from the
 npm packages `@ibm/plex-sans` 2.0.0, `@ibm/plex-sans-condensed` 3.0.0 and
@@ -89,6 +92,7 @@ build.mjs                reads content/, applies templates/, writes dist/
 scripts/dev.mjs          local preview server (uses scripts/serve.mjs)
 scripts/check.mjs        npm run check
 scripts/share-image.*    renders static/share.png
+deploy/cloudflare/       Cloudflare Pages response headers (_headers)
 docs/                    the spec
 ```
 
@@ -125,6 +129,109 @@ the build reads its size from the file.
 without its own cover. It repeats the home headline and the positioning line.
 After changing either, run `npm run share-image` to render
 `scripts/share-image.html` again with Chrome, and commit the new PNG.
+
+## Hosting
+
+**Primary: Cloudflare Pages.** The Pages project builds from this repo's
+`main` branch. Its settings:
+
+| Setting | Value |
+|---|---|
+| Project name | `andriibarabash` (so the default address is `andriibarabash.pages.dev`) |
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | `npm run build:cloudflare` |
+| Build output directory | `dist` |
+| Node version | 24, read from `.nvmrc` |
+| Custom domains | `andriibarabash.com` and `www.andriibarabash.com` |
+
+`npm run build:cloudflare` runs `npm run check` (without Lighthouse and the
+clean-clone test, which need Chrome and Git history), so **a failing check
+stops the deploy** and the live site stays as it was. Then it copies
+`deploy/cloudflare/_headers` into `dist/`: HTTPS only (HSTS), the same
+Content-Security-Policy as the pages' meta tag plus `frame-ancestors 'none'`,
+and long caching for the font files. That file is the only Cloudflare-specific
+piece; the build itself is host-neutral. Pushes to other branches get a
+preview address and never touch the live site.
+
+**Mirror: GitHub Pages.** Not set up yet: this repo is private, and GitHub
+Pages on a free account needs a public repo.
+
+## DNS
+
+DNS moves from Wix to Cloudflare, because Cloudflare Pages can serve the bare
+domain (`andriibarabash.com`, not only `www.`) only when Cloudflare runs the
+domain's DNS. The registrar stays Squarespace Domains.
+
+| Name | Type | Value | Note |
+|---|---|---|---|
+| (nameservers, at Squarespace) | NS | the two `*.ns.cloudflare.com` names Cloudflare assigns | replaces `ns8.wixdns.net` and `ns9.wixdns.net` |
+| `andriibarabash.com` | CNAME | `andriibarabash.pages.dev` | added by Pages when the custom domain is added; proxied |
+| `www.andriibarabash.com` | CNAME | `andriibarabash.pages.dev` | the same; the canonical URL on every page is the bare domain |
+| `andriibarabash.com` | TXT | `v=spf1 -all` | optional: the domain sends no email, so no one can send as it |
+| `_dmarc.andriibarabash.com` | TXT | `v=DMARC1; p=reject;` | optional, same reason |
+
+The old Wix records (`185.230.63.107`, `.171`, `.186` and `cdn3.wixdns.net`)
+must be deleted from Cloudflare after it imports them.
+
+## Runbooks
+
+### Publish a change
+
+1. Edit the files, then `npm run check`.
+2. Commit and push to `main`. Cloudflare builds and deploys in about a minute.
+3. Open https://andriibarabash.com and look at the change.
+
+To undo a bad deploy: Cloudflare dashboard → Workers & Pages →
+`andriibarabash` → Deployments → an earlier deployment → **Rollback to this
+deployment**. Then fix the repo (`git revert`) so the next push doesn't bring
+the problem back.
+
+### Switch to the mirror (Cloudflare Pages is down)
+
+1. Check that the mirror works at its default address, and that the problem
+   is Cloudflare Pages (`andriibarabash.pages.dev` fails too).
+2. In the mirror repo on GitHub: Settings → Pages → Custom domain: enter
+   `andriibarabash.com` and save.
+3. In Cloudflare DNS, delete the two CNAME records above and add GitHub's,
+   all set to **DNS only** (grey cloud):
+   `andriibarabash.com` A `185.199.108.153`, `185.199.109.153`,
+   `185.199.110.153`, `185.199.111.153`;
+   AAAA `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`,
+   `2606:50c0:8003::153`; `www` CNAME `andrii-barabash.github.io`.
+4. Wait until GitHub's Pages settings say the DNS check passed and the
+   certificate is ready (minutes to an hour), then tick **Enforce HTTPS**.
+5. Open https://andriibarabash.com and https://www.andriibarabash.com. To go
+   back later: restore the two CNAME records, then remove the custom domain
+   on GitHub.
+
+If Cloudflare is down as a whole, its DNS is down too. Then do step 3 at
+Squarespace instead: Domains → `andriibarabash.com` → DNS → switch the
+nameservers back to Squarespace's own and add the same GitHub records there.
+Nameserver changes can take a few hours to reach everyone.
+
+### Rebuild the site from nothing
+
+Everything is in this repo; a laptop with Git and Node 24 is enough.
+
+1. `git clone https://github.com/andrii-barabash/personal-site.git`
+2. `cd personal-site && npm install && npm run build`
+3. Upload `dist/` to any static host. Cloudflare Pages can take it by drag
+   and drop: Workers & Pages → Create → Pages → Upload assets.
+4. Point the DNS at that host (see the two sections above).
+
+### Keep the domain
+
+The domain is the one thing that must never be lost.
+
+- Registrar: Squarespace Domains. Registered 2024-06-24, **expires
+  2027-06-24**.
+- Auto-renew must be on, with a payment card that won't expire before the
+  renewal date. Andrii checks this at Squarespace (it can't be seen from
+  outside).
+- Registrar lock (`clientTransferProhibited`) is on; keep it on.
+- If the domain ever lapses, renew it at Squarespace right away; there is a
+  short grace period after the expiry date.
 
 ## Still to add
 
