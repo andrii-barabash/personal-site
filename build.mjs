@@ -18,7 +18,7 @@ import { latestList, moneyMoved, piecePage, writingIndex } from './templates/wri
 import { projectPage, projectsIndex } from './templates/projects.mjs';
 import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
 import { aboutGraph, blogPosting, homeGraph } from './templates/structured-data.mjs';
-import { relativeUrl } from './templates/util.mjs';
+import { esc, relativeUrl } from './templates/util.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(ROOT, 'content');
@@ -50,9 +50,10 @@ async function readMarkdown(path) {
  * - headings with no text are left out;
  * - lines holding only spaces or non-breaking spaces count as blank lines,
  *   so they separate paragraphs as they did in the original post;
- * - with `breaks`, a single line break stays a line break (used for LinkedIn posts).
+ * - with `breaks`, a single line break stays a line break (used for LinkedIn posts);
+ * - with `newTab`, links to other sites open in a new tab and say so to screen readers.
  */
-function renderMarkdown(source, { breaks = false } = {}) {
+function renderMarkdown(source, { breaks = false, newTab = false } = {}) {
   const text = source
     .split('\n')
     .map((line) => (/^\s*$/.test(line) ? '' : line))
@@ -70,6 +71,12 @@ function renderMarkdown(source, { breaks = false } = {}) {
         if (!inner) return '';
         const level = Math.min(6, depth + shift);
         return `<h${level}>${inner}</h${level}>\n`;
+      },
+      link({ href, title, tokens }) {
+        if (!newTab || !/^https?:\/\//.test(href)) return false; // marked's own link
+        const titleAttr = title ? ` title="${esc(title)}"` : '';
+        const text = this.parser.parseInline(tokens);
+        return `<a href="${esc(href)}"${titleAttr} target="_blank" rel="noopener">${text}<span class="vh"> (opens in a new tab)</span></a>`;
       },
     },
   });
@@ -223,7 +230,7 @@ async function build() {
       meta: site.pages.about,
       ogType: 'profile',
       jsonLd: aboutGraph(site, { headshot }),
-      render: (p) => about(site, p, { bioHtml: renderMarkdown(bio), career, headshot }),
+      render: (p) => about(site, p, { bioHtml: renderMarkdown(bio, { newTab: true }), career, headshot }),
     },
     { path: '/contact/', meta: site.pages.contact, render: (p) => contact(site, p) },
     { path: '/writing/', meta: site.pages.writing, lastmod: pieces[0].date, render: (p) => writingIndex(site, p, { pieces }) },

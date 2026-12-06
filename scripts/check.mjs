@@ -645,7 +645,8 @@ await check('13. Archived writing and the bio match their content files word for
       out.problems.push(`${page.path}: no sources list and no link to the original post's first comment`);
     }
   }
-  const about = wordsOf(textOf(find('/about/').html));
+  // Text only screen readers hear, such as "(opens in a new tab)", isn't part of the bio.
+  const about = wordsOf(textOf(find('/about/').html.replace(/<span class="vh">[\s\S]*?<\/span>/g, '')));
   const bioWords = markdownWords(bio);
   const joined = ` ${about.join(' ')} `;
   if (!joined.includes(` ${bioWords.join(' ')} `)) out.problems.push('/about/: the bio differs from content/site.md');
