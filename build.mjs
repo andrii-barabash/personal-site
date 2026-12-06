@@ -5,7 +5,7 @@
 //
 // Same input, same output: no timestamps, no randomness, sorted file walks.
 
-import { copyFile, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +22,8 @@ const ROOT = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(ROOT, 'content');
 const STATIC = join(ROOT, 'static');
 const DIST = join(ROOT, 'dist');
+// Build into a private folder and swap it in at the end, so dist/ is never half-written.
+const OUT = join(ROOT, `.dist-tmp-${process.pid}`);
 const HEADSHOT = join(STATIC, 'andrii-barabash.jpg');
 const allowTodo = process.argv.includes('--allow-todo');
 
@@ -107,7 +109,7 @@ async function walk(dir) {
 }
 
 async function writePage(path, html) {
-  const file = join(DIST, path, path.endsWith('/') ? 'index.html' : '');
+  const file = join(OUT, path, path.endsWith('/') ? 'index.html' : '');
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, html);
 }
@@ -169,10 +171,10 @@ async function loadProjects() {
 async function audit() {
   const errors = [];
   const todos = [];
-  for (const file of await walk(DIST)) {
+  for (const file of await walk(OUT)) {
     if (!/\.(html|xml|txt|vcf)$/.test(file)) continue;
     const text = await readFile(file, 'utf8');
-    const name = relative(DIST, file);
+    const name = relative(OUT, file);
     for (const img of text.match(/<img\b[^>]*>/g) ?? []) {
       if (!/\balt="[^"]+"/.test(img)) errors.push(`${name}: image without alt text: ${img}`);
     }
@@ -190,8 +192,8 @@ async function build() {
   const issues = pieces.filter((p) => p.type === 'newsletter').sort((a, b) => a.issue - b.issue);
   const projects = await loadProjects();
 
-  await rm(DIST, { recursive: true, force: true });
-  await cp(STATIC, DIST, { recursive: true });
+  await rm(OUT, { recursive: true, force: true });
+  await cp(STATIC, OUT, { recursive: true });
 
   const headshot = existsSync(HEADSHOT) ? jpegSize(await readFile(HEADSHOT)) : null;
   const notes = [];
@@ -234,28 +236,34 @@ async function build() {
   // Images and other files that sit next to a piece are published next to its page.
   for (const piece of pieces) {
     for (const asset of piece.assets) {
-      await copyFile(join(piece.dir, asset), join(DIST, piece.path, asset));
+      await copyFile(join(piece.dir, asset), join(OUT, piece.path, asset));
     }
   }
 
   // The 404 page is served at any depth, so its links are root-relative.
   const missing = { path: '/404.html', noindex: true, title: site.pages.notfound.title, description: site.pages.notfound.description, url: (to) => to };
-  await writeFile(join(DIST, '404.html'), layout(site, missing, notFound(site, missing)));
+  await writeFile(join(OUT, '404.html'), layout(site, missing, notFound(site, missing)));
 
-  await writeFile(join(DIST, 'andrii-barabash.vcf'), vcard(site));
+  await writeFile(join(OUT, 'andrii-barabash.vcf'), vcard(site));
 
   const { errors, todos } = await audit();
-  const files = (await walk(DIST)).length;
+  const files = (await walk(OUT)).length;
   for (const note of notes) console.log(`note: ${note}`);
-  if (errors.length) {
-    console.error(`Build failed:\n  ${errors.join('\n  ')}`);
+  const fail = errors.length > 0 || (todos.length > 0 && !allowTodo);
+  if (errors.length) console.error(`Build failed:\n  ${errors.join('\n  ')}`);
+  if (todos.length) console.error(`${todos.length} TODO(Andrii) left in the output:\n  ${todos.join('\n  ')}`);
+  if (fail) {
+    await rm(OUT, { recursive: true, force: true });
     process.exit(1);
   }
-  if (todos.length) {
-    console.error(`${todos.length} TODO(Andrii) left in dist/:\n  ${todos.join('\n  ')}`);
-    if (!allowTodo) process.exit(1);
-  }
+  await rm(DIST, { recursive: true, force: true });
+  await rename(OUT, DIST);
   console.log(`Built ${files} files into dist/.`);
 }
 
-await build();
+try {
+  await build();
+} catch (error) {
+  await rm(OUT, { recursive: true, force: true });
+  throw error;
+}
