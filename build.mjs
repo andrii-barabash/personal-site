@@ -345,7 +345,6 @@ async function build() {
       path: '/',
       meta: site.pages.home,
       lastmod: pieces[0].date,
-      preloadFonts: ['IBMPlexSansCondensed-SemiBold-Latin1.woff2'],
       jsonLd: homeGraph(site, { headshot }),
       render: (p) => home(site, p, { latest: latestList(p, pieces.slice(0, 3)) }),
     },

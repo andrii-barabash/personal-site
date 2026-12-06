@@ -16,12 +16,14 @@ const NAV = [
  * The page shell shared by every page.
  * `page.url(path)` turns a site path into a URL that works from this page.
  * `page.image` is the share image ({ path, width, height, alt }); `page.jsonLd` is optional.
- * `page.wide` widens the page for a report, whose tables and side column need the room.
+ * `page.wide` widens the main area for a report, whose tables need the room.
  */
 export function layout(site, page, main) {
   const { url, image } = page;
   const canonical = site.url + page.path;
-  const preloads = ['IBMPlexSans-Regular-Latin1.woff2', ...(page.preloadFonts ?? [])]
+  // Every page shows body text and the site name, so both faces load early and
+  // the name and titles do not change shape as the page loads.
+  const preloads = ['IBMPlexSans-Regular-Latin1.woff2', 'IBMPlexSansCondensed-SemiBold-Latin1.woff2']
     .map((file) => `<link rel="preload" href="${url(`/fonts/${file}`)}" as="font" type="font/woff2" crossorigin>`)
     .join('\n');
 
