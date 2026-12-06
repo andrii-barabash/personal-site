@@ -294,8 +294,13 @@ h2 .label {
   margin-top: 0.9em;
 }
 
-.entries .label {
+.entries .label,
+.entry-note {
   display: block;
+}
+
+.notice {
+  margin-top: 0.75rem;
 }
 
 /* Writing */
@@ -313,6 +318,10 @@ h2 .label {
 
 article h2 {
   margin-top: 2.25rem;
+}
+
+article h3 {
+  margin-top: 1.75rem;
 }
 
 hr {

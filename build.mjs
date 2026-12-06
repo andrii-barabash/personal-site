@@ -15,6 +15,7 @@ import { parse as parseYaml } from 'yaml';
 import { layout } from './templates/layout.mjs';
 import { about, contact, home, notFound, vcard } from './templates/pages.mjs';
 import { latestList, moneyMoved, piecePage, writingIndex } from './templates/writing.mjs';
+import { projectPage, projectsIndex } from './templates/projects.mjs';
 import { relativeUrl } from './templates/util.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -149,6 +150,21 @@ async function loadWriting() {
   return pieces.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug < b.slug ? -1 : 1));
 }
 
+/** Every project in content/projects/<slug>/index.md. Other files there are source notes, not pages. */
+async function loadProjects() {
+  const root = join(CONTENT, 'projects');
+  const dirs = (await readdir(root, { withFileTypes: true })).filter((d) => d.isDirectory()).sort(byName);
+  const projects = [];
+  for (const { name } of dirs) {
+    const { data, body } = await readMarkdown(join(root, name, 'index.md'));
+    for (const field of ['title', 'description', 'summary', 'license']) {
+      if (!data[field]) throw new Error(`content/projects/${name}/index.md: missing "${field}" in front matter`);
+    }
+    projects.push({ ...data, slug: name, path: `/projects/${name}/`, html: renderMarkdown(body) });
+  }
+  return projects;
+}
+
 /** Problems that stop the build: images without alt text, and unfinished content. */
 async function audit() {
   const errors = [];
@@ -172,6 +188,7 @@ async function build() {
   const { data: career } = await readMarkdown(join(CONTENT, 'career.md'));
   const pieces = await loadWriting();
   const issues = pieces.filter((p) => p.type === 'newsletter').sort((a, b) => a.issue - b.issue);
+  const projects = await loadProjects();
 
   await rm(DIST, { recursive: true, force: true });
   await cp(STATIC, DIST, { recursive: true });
@@ -191,6 +208,12 @@ async function build() {
     { path: '/contact/', meta: site.pages.contact, render: (p) => contact(site, p) },
     { path: '/writing/', meta: site.pages.writing, render: (p) => writingIndex(site, p, { pieces }) },
     { path: '/money-moved/', meta: site.pages.money_moved, render: (p) => moneyMoved(site, p, { issues }) },
+    { path: '/projects/', meta: site.pages.projects, render: (p) => projectsIndex(site, p, { projects }) },
+    ...projects.map((project) => ({
+      path: project.path,
+      meta: { title: `${project.title} | ${site.name}`, description: project.description },
+      render: (p) => projectPage(site, p, { project }),
+    })),
     ...pieces.map((piece) => {
       const i = issues.indexOf(piece);
       return {
