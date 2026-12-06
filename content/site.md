@@ -96,6 +96,6 @@ I'm a product manager who builds. In 12 years across product, design and researc
 
 Today I lead design of a unified index platform at S&P Dow Jones Indices.
 
-What I care most about now is how AI agents will move money. I write about that every week in Money, Moved, and I'm building a small stablecoin payout prototype with Claude Code that caps each payout and waits for a person's yes before anything is signed.
+What I care most about now is how AI agents will move money. I write about that every week in [Money, Moved](https://www.linkedin.com/newsletters/money-moved-7522706008062824448), and I'm building a small stablecoin payout prototype with Claude Code that caps each payout and waits for a person's yes before anything is signed.
 
 If you work on agent payments, stablecoin rails or the rules around them, I'd like to compare notes.

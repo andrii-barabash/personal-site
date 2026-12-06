@@ -73,6 +73,17 @@ const textOf = (html) => decode(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, '
 /** Letters and digits only: the words a reader sees, without markup or punctuation. */
 const wordsOf = (text) => text.match(/[\p{L}\p{N}]+/gu) ?? [];
 
+/** The words of a Markdown text as a reader sees them: link text stays, link targets go. */
+const markdownWords = (md) =>
+  wordsOf(
+    decode(
+      md
+        .replace(/!\[[^\]]*\]\((?:[^()\s]|\([^()]*\))*\)/g, ' ') // images: alt text is not body text
+        .replace(/\]\((?:[^()\s]|\([^()]*\))+(?:\s+"[^"]*")?\)/g, '] ') // link targets
+        .replace(/\\([\\`*_{}[\]()#+\-.!|>~])/g, '$1'), // Markdown escapes
+    ),
+  );
+
 /** Every tag in an HTML document: its name and its attributes. */
 function tagsOf(html) {
   const tags = [];
@@ -615,14 +626,7 @@ await check('13. Archived writing and the bio match their content files word for
       out.problems.push(`content/writing/${dir} has no page`);
       continue;
     }
-    const source = wordsOf(
-      decode(
-        body
-          .replace(/!\[[^\]]*\]\((?:[^()\s]|\([^()]*\))*\)/g, ' ') // images: alt text is not body text
-          .replace(/\]\((?:[^()\s]|\([^()]*\))+(?:\s+"[^"]*")?\)/g, '] ') // link targets; the link text stays
-          .replace(/\\([\\`*_{}[\]()#+\-.!|>~])/g, '$1'), // Markdown escapes
-      ),
-    );
+    const source = markdownWords(body);
     const article = articleBodyOf(page);
     const rendered = wordsOf(textOf(article.replace(/<section aria-labelledby="sources">[\s\S]*$/, '')));
     const at = source.findIndex((w, i) => w !== rendered[i]);
@@ -642,7 +646,7 @@ await check('13. Archived writing and the bio match their content files word for
     }
   }
   const about = wordsOf(textOf(find('/about/').html));
-  const bioWords = wordsOf(bio);
+  const bioWords = markdownWords(bio);
   const joined = ` ${about.join(' ')} `;
   if (!joined.includes(` ${bioWords.join(' ')} `)) out.problems.push('/about/: the bio differs from content/site.md');
   out.notes.push(`${pieces.length} pieces and the bio compared word by word with content/`);
