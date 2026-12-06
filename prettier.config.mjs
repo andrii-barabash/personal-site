@@ -1,8 +1,0 @@
-/** @type {import('prettier').Config} */
-export default {
-  singleQuote: true,
-  trailingComma: 'all',
-  printWidth: 90,
-  plugins: ['prettier-plugin-astro'],
-  overrides: [{ files: '*.astro', options: { parser: 'astro' } }],
-};
