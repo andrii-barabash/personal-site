@@ -1,5 +1,6 @@
 ---
 title: "Cashing out $100 of USDC took 2 minutes and $2"
+description: "Cashing out 100 USDC to Bank of America on a Friday night: what it cost, and what Visa and Bank of America said about agents and stablecoins."
 date: 2026-11-02
 type: newsletter
 series: "Money, Moved"

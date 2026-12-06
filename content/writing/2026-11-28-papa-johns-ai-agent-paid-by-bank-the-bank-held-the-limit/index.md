@@ -1,5 +1,6 @@
 ---
 title: "The bank held the agent's limit"
+description: "In a pilot, Papa John's AI agent paid for an order straight from a customer's UK bank account. The spend limit lived in the customer's bank."
 date: 2026-11-28
 type: post
 original: https://www.linkedin.com/feed/update/urn:li:activity:7532440505725530113/

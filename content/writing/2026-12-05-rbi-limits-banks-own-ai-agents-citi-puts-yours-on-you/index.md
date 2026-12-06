@@ -1,5 +1,6 @@
 ---
 title: "India's central bank limits banks' own AI agents. Citi makes yours your risk."
+description: "The Reserve Bank of India wants banks to be able to switch off their own AI agents, while Citi tells customers the agent they connect is their problem."
 date: 2026-12-05
 type: post
 original: https://www.linkedin.com/feed/update/urn:li:activity:7534989564357226496/

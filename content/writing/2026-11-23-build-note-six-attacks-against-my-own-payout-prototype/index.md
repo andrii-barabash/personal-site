@@ -1,5 +1,6 @@
 ---
 title: "Build note: six attacks against my own payout prototype"
+description: "I had Claude Code write six attacks against my own stablecoin payout prototype. Writing them showed me two checks I'd never built."
 date: 2026-11-23
 type: build-note
 original: https://www.linkedin.com/feed/update/urn:li:activity:7530641228481056770/

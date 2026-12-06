@@ -1,5 +1,6 @@
 ---
 title: "Your AI agent's limit belongs where the money sits"
+description: "Coinbase, Wirex, Mastercard and OpenAI each showed where they'd stop an AI agent that trades or spends your money. No two chose the same spot."
 date: 2026-11-17
 type: newsletter
 series: "Money, Moved"

@@ -1,5 +1,6 @@
 ---
 title: "Give your AI agent a card, not your login"
+description: "Citi holds customers to whatever an outside AI agent does in their accounts. A New York AG office lawyer and Singapore's central bank pointed the other way."
 date: 2026-11-24
 type: newsletter
 series: "Money, Moved"

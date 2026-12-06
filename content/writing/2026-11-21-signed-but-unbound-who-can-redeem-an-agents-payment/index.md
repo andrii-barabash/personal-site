@@ -1,5 +1,6 @@
 ---
 title: "A signed agent payment that anyone holding it could redeem"
+description: "An agent in my test project paid 1 cent of test USDC by signing an approval that anyone holding the signature could have submitted for up to 60 seconds."
 date: 2026-11-21
 type: post
 original: https://www.linkedin.com/feed/update/urn:li:activity:7529906577395339264/

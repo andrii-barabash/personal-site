@@ -1,5 +1,6 @@
 ---
 title: "Build note: the agent stopped at my limit"
+description: "An AI agent paid from a test wallet under a mandate I had signed: one payee, up to 1 cent a payment, 50 cents in total, for 24 hours."
 date: 2026-11-30
 type: build-note
 original: https://www.linkedin.com/feed/update/urn:li:activity:7533159238806896641/

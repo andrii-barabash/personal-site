@@ -1,5 +1,6 @@
 ---
 title: "Big US banks gave outside AI agents two settings: read-only or blocked"
+description: "Big US banks gave outside AI agents two settings: read-only or blocked. I think the control that matters works per purchase: buy, ask first, or skip."
 date: 2026-10-25
 type: post
 original: https://www.linkedin.com/feed/update/urn:li:activity:7520239416611676160/

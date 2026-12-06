@@ -1,5 +1,6 @@
 ---
 title: "Your AI agents now have limits in three places"
+description: "In Black Friday week Walmart, two UK banks and Visa each put an AI agent's spending limit in a different place. None of them adds the limits up."
 date: 2026-12-01
 type: newsletter
 series: "Money, Moved"
