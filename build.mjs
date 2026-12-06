@@ -16,6 +16,7 @@ import { layout } from './templates/layout.mjs';
 import { about, contact, home, notFound, vcard } from './templates/pages.mjs';
 import { latestList, moneyMoved, piecePage, writingIndex } from './templates/writing.mjs';
 import { projectPage, projectsIndex } from './templates/projects.mjs';
+import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
 import { relativeUrl } from './templates/util.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -27,6 +28,7 @@ const OUT = join(ROOT, `.dist-tmp-${process.pid}`);
 const HEADSHOT = join(STATIC, 'andrii-barabash.jpg');
 const allowTodo = process.argv.includes('--allow-todo');
 
+const MONEY_MOVED_FEED = { href: '/money-moved/feed.xml', title: 'Money, Moved' };
 const TYPE_LABELS = { newsletter: 'Newsletter', 'build-note': 'Build note', post: 'Post' };
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -203,13 +205,20 @@ async function build() {
     {
       path: '/',
       meta: site.pages.home,
+      lastmod: pieces[0].date,
       preloadFonts: ['IBMPlexSansCondensed-SemiBold-Latin1.woff2'],
       render: (p) => home(site, p, { latest: latestList(p, pieces.slice(0, 3)) }),
     },
     { path: '/about/', meta: site.pages.about, ogType: 'profile', render: (p) => about(site, p, { bioHtml: renderMarkdown(bio), career, headshot }) },
     { path: '/contact/', meta: site.pages.contact, render: (p) => contact(site, p) },
-    { path: '/writing/', meta: site.pages.writing, render: (p) => writingIndex(site, p, { pieces }) },
-    { path: '/money-moved/', meta: site.pages.money_moved, render: (p) => moneyMoved(site, p, { issues }) },
+    { path: '/writing/', meta: site.pages.writing, lastmod: pieces[0].date, render: (p) => writingIndex(site, p, { pieces }) },
+    {
+      path: '/money-moved/',
+      meta: site.pages.money_moved,
+      feeds: [MONEY_MOVED_FEED],
+      lastmod: issues.at(-1).date,
+      render: (p) => moneyMoved(site, p, { issues }),
+    },
     { path: '/projects/', meta: site.pages.projects, render: (p) => projectsIndex(site, p, { projects }) },
     ...projects.map((project) => ({
       path: project.path,
@@ -223,6 +232,8 @@ async function build() {
         meta: { title: `${piece.title} | ${site.name}`, description: piece.description },
         ogType: 'article',
         piece,
+        lastmod: piece.date,
+        feeds: piece.type === 'newsletter' ? [MONEY_MOVED_FEED] : [],
         render: (p) => piecePage(site, p, { piece, prev: issues[i - 1], next: issues[i + 1] }),
       };
     }),
@@ -245,6 +256,25 @@ async function build() {
   await writeFile(join(OUT, '404.html'), layout(site, missing, notFound(site, missing)));
 
   await writeFile(join(OUT, 'andrii-barabash.vcf'), vcard(site));
+
+  // Feeds carry the full text. The sitemap lists every page except the 404.
+  await writeFile(
+    join(OUT, 'feed.xml'),
+    atomFeed(site, { path: '/feed.xml', title: site.name, subtitle: site.pages.writing.description, alternate: '/writing/', pieces }),
+  );
+  await writeFile(
+    join(OUT, 'money-moved', 'feed.xml'),
+    atomFeed(site, {
+      path: '/money-moved/feed.xml',
+      title: `Money, Moved | ${site.name}`,
+      subtitle: site.pages.money_moved.description,
+      alternate: '/money-moved/',
+      pieces: [...issues].reverse(),
+    }),
+  );
+  await writeFile(join(OUT, 'sitemap.xml'), sitemap(site, pages));
+  await writeFile(join(OUT, 'robots.txt'), robotsTxt(site));
+  await writeFile(join(OUT, 'llms.txt'), llmsTxt(site, { pieces, projects }));
 
   const { errors, todos } = await audit();
   const files = (await walk(OUT)).length;

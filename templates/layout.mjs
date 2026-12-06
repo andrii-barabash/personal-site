@@ -22,6 +22,10 @@ export function layout(site, page, main) {
     .map((file) => `<link rel="preload" href="${url(`/fonts/${file}`)}" as="font" type="font/woff2" crossorigin>`)
     .join('\n');
 
+  const feeds = [{ href: '/feed.xml', title: `${site.name}: all writing` }, ...(page.feeds ?? [])]
+    .map(({ href, title }) => `<link rel="alternate" type="application/atom+xml" title="${esc(title)}" href="${url(href)}">`)
+    .join('\n');
+
   const nav = NAV.map(({ href, label }) => {
     const current = page.path === href ? ' aria-current="page"' : '';
     return `<li><a href="${url(href)}"${current}>${label}</a></li>`;
@@ -46,6 +50,7 @@ ${page.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="cano
 ${preloads}
 <link rel="stylesheet" href="${url('/css/site.css')}">
 <link rel="icon" href="${url('/favicon.svg')}" type="image/svg+xml">
+${feeds}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
