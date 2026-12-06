@@ -1,7 +1,7 @@
 ---
 title: "Agent payments in December 2026: who holds the limit"
 description: "Fourteen products that let an AI agent pay, compared on approval, limits, where the limit sits, the off switch, the record and who pays."
-date: 2026-12-08
+date: 2026-12-06
 type: report
 ---
 
