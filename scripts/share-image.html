@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- The default share image (static/share.png, 1200 × 630). Rendered by
+     `npm run share-image`; the text matches content/site.md. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face {
+    font-family: "IBM Plex Sans Condensed";
+    src: url("../static/fonts/IBMPlexSansCondensed-SemiBold-Latin1.woff2") format("woff2");
+    font-weight: 600;
+  }
+  @font-face {
+    font-family: "IBM Plex Mono";
+    src: url("../static/fonts/IBMPlexMono-Regular-Latin1.woff2") format("woff2");
+    font-weight: 400;
+  }
+  html, body {
+    margin: 0;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: #f2f2f2;
+    color: #1d1b18;
+  }
+  body {
+    box-sizing: border-box;
+    padding: 72px 88px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  h1 {
+    margin: 0;
+    font: 600 168px/0.8 "IBM Plex Sans Condensed", sans-serif;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    isolation: isolate;
+  }
+  h1 span { display: block; width: fit-content; }
+  .blue { color: #2b5bd7; transform: rotate(-2.5deg); transform-origin: 0 100%; }
+  .red {
+    color: #e63b2e;
+    mix-blend-mode: multiply;
+    margin-top: -0.36em;
+    transform: translateX(0.06em) rotate(1.5deg);
+    transform-origin: 0 0;
+  }
+  p { margin: 0; }
+  .positioning { font: 600 44px/1.15 "IBM Plex Sans Condensed", sans-serif; max-width: 22em; }
+  .domain { margin-top: 18px; font: 400 26px/1 "IBM Plex Mono", monospace; color: #55524d; }
+</style>
+</head>
+<body>
+<h1><span class="blue">Andrii</span><span class="red">Barabash</span></h1>
+<div>
+  <p class="positioning">Product manager. AI agents that pay and stablecoin money movement.</p>
+  <p class="domain">andriibarabash.com</p>
+</div>
+</body>
+</html>
