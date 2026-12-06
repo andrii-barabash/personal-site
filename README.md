@@ -127,9 +127,10 @@ for AI assistants) and `andrii-barabash.vcf`.
 4. `npm run check`, then commit.
 
 A report gets a wider page than the rest of the site, laid out like a paper.
-From 72em (1152 px) up, the text and section headings stay in the usual
-65-character column, and the sections with tables break out to the full width
-(up to 88rem), so no table scrolls and every table's columns line up. Each
+From 72em (1152 px) up, the page widens to 88rem: the text keeps its
+65-character column, aligned left, and the sections with tables use the full
+width, so no table scrolls and every table's columns line up. The site header
+and footer widen with it, so everything shares one left edge. Each
 row's notes sit in a "Sources" column at its right end, level with the row,
 and the full numbered list stays under `## Sources`. On narrower screens it is
 one column and each table row is stacked, every value under its column's name.

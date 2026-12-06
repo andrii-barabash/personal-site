@@ -505,17 +505,10 @@ blockquote {
   }
 }
 
-/* A length, so 65ch is worked out in the font where it's set, not where it's used. */
-@property --measure {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
-
 /* Reports read like a paper (Andrii's call, 2026-12-06). The text keeps the
-   site's 65-character column; the sections with tables break out to the full
-   page width, so no table scrolls, and each row's sources sit at its right end,
-   level with the row they back. Mobile first: one column, every table row
+   site's 65-character column, aligned left; the sections with tables use the
+   full page width, so no table scrolls, and each row's sources sit at its right
+   end, level with the row they back. Mobile first: one column, every table row
    stacked; from 72em the page widens and tables are tables. */
 
 .notes {
@@ -607,22 +600,17 @@ blockquote {
 }
 
 @media (min-width: 72em) {
-  .wide main {
+  /* The header, the text and the footer share one left edge with the tables;
+     the site name sits above the text and the menu ends where the tables end. */
+  .wide .site-header,
+  .wide main,
+  .wide .site-footer {
     max-width: calc(88rem + 2.5rem);
   }
 
-  /* Text and section headings stay where they are on every other page; only
-     the tables, each under its own title, are wider. The column is 65ch of body
-     text, worked out once on .report, so the larger h2 lines up with it. */
-  .report {
-    --measure: 65ch;
-  }
-
   .report > .article-header,
-  .report-text,
-  .report-wide > h2 {
-    max-width: var(--measure);
-    margin-inline: auto;
+  .report-text {
+    max-width: 65ch;
   }
 
   /* Fixed columns, so the columns of every table on the page line up. */
