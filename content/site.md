@@ -1,0 +1,78 @@
+---
+# Identity. Every page reads these from here, so one edit changes the whole site.
+name: Andrii Barabash
+given_name: Andrii
+family_name: Barabash
+location: New York
+positioning: Product manager. AI agents that pay and stablecoin money movement.
+# Used as the title in the vCard and in the Person structured data.
+job_title: Product manager
+url: https://andriibarabash.com
+email: andrii.barabash@gmail.com
+
+social:
+  - name: LinkedIn
+    url: https://www.linkedin.com/in/andriibarabash
+  - name: X
+    url: https://x.com/andriibbarabash
+  - name: GitHub
+    url: https://github.com/andrii-barabash
+
+# Home: two sentences on what he does now, from the bio.
+home_intro: I'm a product manager who builds. What I care most about now is how AI agents will move money.
+
+# Home: the "Now" block, one line each.
+now:
+  - before: "Writing "
+    link: Money, Moved
+    href: /money-moved/
+    after: ", a weekly newsletter on how AI agents will move money."
+  - before: "Building a "
+    link: stablecoin payout prototype
+    href: /projects/stablecoin-payout-prototype/
+    after: " with Claude Code that caps each payout and waits for a person's yes before anything is signed."
+  - before: ""
+    link: "Lead, UX Design & IT Business Analysis"
+    href: /about/#career
+    after: " at S&P Dow Jones Indices."
+
+# The contact invitation, from the bio.
+contact_line: If you work on agent payments, stablecoin rails or the rules around them, I'd like to compare notes.
+
+# About: third person, for event organizers and journalists. Facts from spec section 8 only.
+press_bio: >-
+  Andrii Barabash is a product manager in New York who works on AI agents that
+  pay and stablecoin money movement. He writes Money, Moved, a weekly newsletter
+  on how AI agents will move money, and is building a stablecoin payout
+  prototype with Claude Code. He is Lead, UX Design & IT Business Analysis at
+  S&P Dow Jones Indices. Before that he was a product manager at American
+  Express, Intellis and Messapps, where he led Vola Finance, a fintech payments
+  product. In 12 years across product, design and research he has launched 17
+  web and mobile products.
+
+# Printed at the bottom of every page.
+disclosure: Views are my own and not those of my employer, S&P Dow Jones Indices. Public information only; not investment advice.
+
+# Hand-written title and meta description for each page that has no front matter of its own.
+pages:
+  home:
+    title: "Andrii Barabash: AI agents that pay and stablecoin money movement"
+    description: Andrii Barabash is a product manager in New York working on AI agents that pay and stablecoin money movement. Newsletter, prototype and contact.
+  about:
+    title: About Andrii Barabash
+    description: Bio, career and education of Andrii Barabash, a product manager in New York who writes about AI agents that pay and stablecoin money movement.
+  contact:
+    title: Contact Andrii Barabash
+    description: Email Andrii Barabash at andrii.barabash@gmail.com or download his contact card, to compare notes on agent payments and stablecoin rails.
+  notfound:
+    title: Page not found | Andrii Barabash
+    description: This page doesn't exist on andriibarabash.com. Links to the home page, writing and contact.
+---
+
+I'm a product manager who builds. In 12 years across product, design and research I've launched 17 web and mobile products, including Vola Finance, a fintech payments product for student micro loans, and a condition assessment platform that one client uses to keep most of New York City's public schools safe. At American Express I worked on taking Microsoft 365 Copilot from pilot to production.
+
+Today I lead design of a unified index platform at S&P Dow Jones Indices.
+
+What I care most about now is how AI agents will move money. I write about that every week in Money, Moved, and I'm building a small stablecoin payout prototype with Claude Code that caps each payout and waits for a person's yes before anything is signed.
+
+If you work on agent payments, stablecoin rails or the rules around them, I'd like to compare notes.
