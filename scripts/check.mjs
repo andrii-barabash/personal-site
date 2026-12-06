@@ -641,7 +641,7 @@ await check('13. Archived writing and the bio match their content files word for
       const url = s.slice(s.lastIndexOf(': http') + 2);
       if (!decode(sources).includes(`href="${url}"`)) out.problems.push(`${page.path}: source missing: ${s}`);
     }
-    if (data.type !== 'newsletter' && !data.sources?.length && !sources.includes(`href="${data.original.replace(/&/g, '&amp;')}"`)) {
+    if (data.type !== 'newsletter' && data.original && !data.sources?.length && !sources.includes(`href="${data.original.replace(/&/g, '&amp;')}"`)) {
       out.problems.push(`${page.path}: no sources list and no link to the original post's first comment`);
     }
   }

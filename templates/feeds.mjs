@@ -19,8 +19,9 @@ export function atomFeed(site, { path, title, subtitle, alternate, pieces }) {
   const newest = pieces.reduce((max, p) => (p.date > max ? p.date : max), pieces[0].date);
 
   const entries = pieces.map((piece) => {
-    const html = `${articleBody({ url }, piece)}
-<p>First published on LinkedIn: <a href="${esc(piece.original)}">${esc(piece.original)}</a></p>`;
+    const html = `${articleBody({ url }, piece)}${
+      piece.original ? `\n<p>First published on LinkedIn: <a href="${esc(piece.original)}">${esc(piece.original)}</a></p>` : ''
+    }`;
     return `<entry>
 <title>${esc(piece.title)}</title>
 <link rel="alternate" type="text/html" href="${esc(url(piece.path))}"/>

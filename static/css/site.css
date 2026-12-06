@@ -504,3 +504,29 @@ blockquote {
     color: #333;
   }
 }
+
+/* Wide comparison tables (reports): scroll sideways inside their own region. */
+.table-wrap {
+  overflow-x: auto;
+  margin: 1.5rem 0;
+}
+.table-wrap:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.table-wrap table {
+  border-collapse: collapse;
+  min-width: 68rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.table-wrap th,
+.table-wrap td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid currentColor;
+}
+.table-wrap th {
+  font-weight: 600;
+}

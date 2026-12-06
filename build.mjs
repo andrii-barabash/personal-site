@@ -35,7 +35,9 @@ const allowTodo = process.argv.includes('--allow-todo');
 const BASE_PATH = (process.env.BASE_PATH ?? '').replace(/\/+$/, '');
 
 const MONEY_MOVED_FEED = { href: '/money-moved/feed.xml', title: 'Money, Moved' };
-const TYPE_LABELS = { newsletter: 'Newsletter', 'build-note': 'Build note', post: 'Post' };
+const TYPE_LABELS = { newsletter: 'Newsletter', 'build-note': 'Build note', post: 'Post', report: 'Report' };
+// A report is first published on this site, so it has no LinkedIn original and carries its own sources.
+const OWN_TYPES = new Set(['report']);
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
@@ -85,6 +87,14 @@ function renderMarkdown(source, { breaks = false, newTab = false } = {}) {
     },
   });
   return md.parse(text);
+}
+
+/** Wide tables scroll sideways inside a focusable region, so the page itself never scrolls sideways. */
+function wrapTables(html) {
+  let n = 0;
+  return html
+    .replace(/<table>/g, () => `<div class="table-wrap" role="region" aria-label="Comparison table ${++n}" tabindex="0"><table>`)
+    .replace(/<\/table>/g, '</table></div>');
 }
 
 /** "2026-11-02" -> "Nov 2, 2026" */
@@ -140,7 +150,8 @@ async function loadWriting() {
     const date = data.date instanceof Date ? data.date.toISOString().slice(0, 10) : String(data.date);
     const slug = name.replace(/^\d{4}-\d{2}-\d{2}-/, '');
     const where = `content/writing/${name}/index.md`;
-    for (const field of ['title', 'description', 'date', 'type', 'original']) {
+    const required = OWN_TYPES.has(data.type) ? ['title', 'description', 'date', 'type'] : ['title', 'description', 'date', 'type', 'original'];
+    for (const field of required) {
       if (!data[field]) throw new Error(`${where}: missing "${field}" in front matter`);
     }
     if (!name.startsWith(date)) throw new Error(`${where}: folder date and front matter date differ`);
@@ -161,7 +172,7 @@ async function loadWriting() {
       path: `/writing/${slug}/`,
       dateText: dateText(date),
       typeLabel: TYPE_LABELS[data.type],
-      html: renderMarkdown(body, { breaks: data.type !== 'newsletter' }),
+      html: wrapTables(renderMarkdown(body, { breaks: data.type !== 'newsletter' && !OWN_TYPES.has(data.type) })),
     });
   }
   return pieces.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug < b.slug ? -1 : 1));
