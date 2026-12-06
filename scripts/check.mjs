@@ -1,0 +1,661 @@
+// npm run check: the acceptance checks from spec section 10, plus a
+// word-for-word check of the archived writing.
+//
+//   npm run check                         every check, Lighthouse included
+//   npm run check -- --skip-lighthouse    without Lighthouse (no network needed)
+//   npm run check -- --skip-clone         without the clean-clone build
+//
+// Builds the working tree into dist/ first. Exits with 1 if any check fails;
+// warnings are printed but don't fail the run.
+
+import { execFile, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { dirname, join, relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { gzipSync } from 'node:zlib';
+import { parse as parseYaml } from 'yaml';
+import { serve } from './serve.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const DIST = join(ROOT, 'dist');
+const args = new Set(process.argv.slice(2));
+
+// Lighthouse is fetched on demand with npx, pinned here; it is not a dependency of the site.
+const LIGHTHOUSE = 'lighthouse@13.7.0';
+const LIGHTHOUSE_MIN = 95;
+const WEIGHT_LIMIT = 100_000; // bytes per page, images excluded (spec section 5)
+
+// ---------------------------------------------------------------- helpers
+
+const byName = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+async function walk(dir) {
+  const out = [];
+  for (const entry of (await readdir(dir, { withFileTypes: true })).sort((a, b) => byName(a.name, b.name))) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...(await walk(path)));
+    else out.push(path);
+  }
+  return out;
+}
+
+function run(command, argv, cwd = ROOT) {
+  const result = spawnSync(command, argv, { cwd, encoding: 'utf8' });
+  if (result.status !== 0) {
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`.trim().split('\n').slice(-8).join('\n    ');
+    throw new Error(`\`${command} ${argv.join(' ')}\` failed:\n    ${output}`);
+  }
+  return result.stdout;
+}
+
+async function readFrontMatter(path) {
+  const text = (await readFile(path, 'utf8')).replace(/\r\n/g, '\n');
+  const match = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  return match ? { data: parseYaml(match[1]) ?? {}, body: match[2] } : { data: {}, body: text };
+}
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+function decode(text) {
+  return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, ref) => {
+    if (ref[0] === '#') return String.fromCodePoint(ref[1].toLowerCase() === 'x' ? parseInt(ref.slice(2), 16) : Number(ref.slice(1)));
+    return ENTITIES[ref.toLowerCase()] ?? match;
+  });
+}
+
+/** Visible text of an HTML fragment, whitespace collapsed. */
+const textOf = (html) => decode(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+
+/** Letters and digits only: the words a reader sees, without markup or punctuation. */
+const wordsOf = (text) => text.match(/[\p{L}\p{N}]+/gu) ?? [];
+
+/** Every tag in an HTML document: its name and its attributes. */
+function tagsOf(html) {
+  const tags = [];
+  for (const match of html.matchAll(/<([a-zA-Z][\w-]*)((?:\s+[^\s=>]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?)*)\s*\/?>/g)) {
+    const attrs = {};
+    for (const a of match[2].matchAll(/([^\s=>]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+)))?/g)) {
+      attrs[a[1].toLowerCase()] = decode(a[2] ?? a[3] ?? a[4] ?? '');
+    }
+    tags.push({ name: match[1].toLowerCase(), attrs, index: match.index });
+  }
+  return tags;
+}
+
+/** Small well-formedness test for XML: balanced tags, one root, escaped "<" and "&". */
+function xmlProblems(xml) {
+  const problems = [];
+  const body = xml
+    .replace(/^<\?xml[^?]*\?>\s*/, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<!\[CDATA\[[\s\S]*?\]\]>/g, '');
+  const stack = [];
+  let roots = 0;
+  const token = /<(\/?)([A-Za-z_][\w.:-]*)((?:\s+[A-Za-z_][\w.:-]*\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*(\/?)>|<|&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g;
+  for (const m of body.matchAll(token)) {
+    if (m[0] === '<') problems.push(`stray "<" at character ${m.index}`);
+    else if (m[0] === '&') problems.push(`unescaped "&" at character ${m.index}`);
+    else if (m[1]) {
+      const open = stack.pop();
+      if (open !== m[2]) problems.push(`</${m[2]}> closes <${open}>`);
+    } else {
+      if (!stack.length) roots += 1;
+      if (!m[4]) stack.push(m[2]);
+    }
+  }
+  if (stack.length) problems.push(`<${stack.at(-1)}> is never closed`);
+  if (roots !== 1) problems.push(`${roots} root elements instead of 1`);
+  return problems;
+}
+
+/** WCAG relative luminance and contrast ratio of two #rrggbb colors. */
+function contrast(a, b) {
+  const lum = (hex) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const lin = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(bl);
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+const kb = (bytes) => `${(bytes / 1000).toFixed(1)} KB`;
+
+// ---------------------------------------------------------------- the site
+
+const { data: site, body: bio } = await readFrontMatter(join(ROOT, 'content', 'site.md'));
+const HOST = new URL(site.url).host;
+
+/** Map a URL on this site to the file in dist/ that serves it, or null. */
+function fileForUrl(url) {
+  if (url.host !== HOST) return null;
+  let path = decodeURIComponent(url.pathname);
+  if (path.endsWith('/')) path += 'index.html';
+  const file = join(DIST, path);
+  return file.startsWith(DIST + sep) && existsSync(file) ? file : null;
+}
+
+function pathOf(file) {
+  const rel = relative(DIST, file).split(sep).join('/');
+  if (rel === 'index.html') return '/';
+  return rel.endsWith('/index.html') ? `/${rel.slice(0, -'index.html'.length)}` : `/${rel}`;
+}
+
+// ---------------------------------------------------------------- checks
+
+const results = [];
+
+async function check(title, fn) {
+  const out = { problems: [], warnings: [], notes: [] };
+  try {
+    await fn(out);
+  } catch (error) {
+    out.problems.push(error.message);
+  }
+  results.push({ title, ...out });
+  const mark = out.problems.length ? '✗' : '✓';
+  console.log(`\n${mark} ${title}`);
+  for (const p of out.problems.slice(0, 15)) console.log(`    FAIL  ${p}`);
+  if (out.problems.length > 15) console.log(`    ... and ${out.problems.length - 15} more`);
+  for (const w of out.warnings) console.log(`    warn  ${w}`);
+  for (const n of out.notes) console.log(`          ${n}`);
+}
+
+/** Hash every file in a folder, so two builds can be compared byte for byte. */
+async function treeHash(dir) {
+  const hash = createHash('sha256');
+  for (const file of await walk(dir)) {
+    hash.update(relative(dir, file));
+    hash.update(await readFile(file));
+  }
+  return hash.digest('hex');
+}
+
+// 1. Build from a clean clone, twice, and compare.
+await check('1. Builds from a clean clone with only npm install and npm run build', async (out) => {
+  if (args.has('--skip-clone')) return out.warnings.push('skipped (--skip-clone)');
+  const head = run('git', ['rev-parse', '--short', 'HEAD']).trim();
+  const tmp = await mkdtemp(join(tmpdir(), 'site-check-'));
+  try {
+    run('git', ['clone', '--quiet', '--no-hardlinks', ROOT, tmp]);
+    run('npm', ['install', '--no-audit', '--no-fund', '--prefer-offline', '--loglevel=error'], tmp);
+    run('npm', ['run', 'build'], tmp);
+    const first = await treeHash(join(tmp, 'dist'));
+    run('npm', ['run', 'build'], tmp);
+    if ((await treeHash(join(tmp, 'dist'))) !== first) out.problems.push('two builds of the same commit are not identical');
+    out.notes.push(`commit ${head} builds, and building it twice gives byte-identical output`);
+  } finally {
+    await rm(tmp, { recursive: true, force: true });
+  }
+  if (run('git', ['status', '--porcelain']).trim()) {
+    out.notes.push('uncommitted changes are not in this test; the checks below use the working tree');
+  }
+});
+
+// The rest checks the working tree. --allow-todo lets the build finish so check 10 can list what's left.
+run(process.execPath, [join(ROOT, 'build.mjs'), '--allow-todo']);
+
+const files = await walk(DIST);
+const textFiles = files.filter((f) => /\.(html|xml|txt|vcf|css)$/.test(f));
+const text = new Map(await Promise.all(textFiles.map(async (f) => [f, await readFile(f, 'utf8')])));
+const pages = files
+  .filter((f) => f.endsWith('.html'))
+  .map((file) => ({ file, path: pathOf(file), html: text.get(file), tags: tagsOf(text.get(file)) }));
+const pieces = pages.filter((p) => /^\/writing\/[^/]+\/$/.test(p.path));
+const find = (path) => pages.find((p) => p.path === path);
+const metaContent = (page, key) =>
+  page.tags.filter((t) => t.name === 'meta' && (t.attrs.name === key || t.attrs.property === key)).map((t) => t.attrs.content);
+const linkHref = (page, rel) => page.tags.filter((t) => t.name === 'link' && t.attrs.rel === rel).map((t) => t.attrs.href);
+const isExternal = (url) => /^(https?:)?\/\//i.test(url) && new URL(url, site.url).host !== HOST;
+const articleBodyOf = (page) => page.html.match(/<article>[\s\S]*?<\/header>([\s\S]*?)<\/article>/)?.[1] ?? '';
+/** The Money, Moved issues, oldest first, as listed on /money-moved/. */
+const issuePaths = tagsOf(find('/money-moved/').html.match(/<ol class="entries">([\s\S]*?)<\/ol>/)?.[1] ?? '')
+  .filter((t) => t.name === 'a')
+  .map((t) => new URL(t.attrs.href, `${site.url}/money-moved/`).pathname);
+
+// 2. Nothing loads from another host.
+await check('2. Offline: no resource from another host (src, stylesheets, fonts, url(), @import)', async (out) => {
+  const RESOURCE_ATTRS = ['src', 'srcset', 'href', 'data', 'poster', 'action', 'formaction', 'background'];
+  for (const page of pages) {
+    for (const tag of page.tags) {
+      if (tag.name === 'a' || tag.name === 'meta') continue;
+      if (tag.name === 'link' && /^(canonical|alternate|me|author|license)$/.test(tag.attrs.rel)) continue;
+      for (const attr of RESOURCE_ATTRS) {
+        const value = tag.attrs[attr];
+        if (!value) continue;
+        for (const url of attr === 'srcset' ? value.split(',').map((s) => s.trim().split(/\s+/)[0]) : [value]) {
+          if (isExternal(url)) out.problems.push(`${page.path}: <${tag.name} ${attr}="${url}">`);
+        }
+      }
+      if (tag.attrs.style && /url\(|@import/i.test(tag.attrs.style)) out.problems.push(`${page.path}: inline style loads a resource`);
+    }
+    for (const style of page.html.match(/<style[\s\S]*?<\/style>/g) ?? []) {
+      out.problems.push(`${page.path}: inline <style> block (${style.slice(0, 40)}...)`);
+    }
+    if (!page.tags.some((t) => t.name === 'meta' && t.attrs['http-equiv'] === 'Content-Security-Policy' && /default-src 'self'/.test(t.attrs.content))) {
+      out.problems.push(`${page.path}: no Content-Security-Policy limiting resources to this site`);
+    }
+  }
+  for (const [file, css] of text) {
+    if (!file.endsWith('.css')) continue;
+    for (const m of css.matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)|@import\s+(?:url\()?\s*['"]?([^'")\s;]+)/g)) {
+      const url = m[1] ?? m[2];
+      if (m[2] || isExternal(url)) out.problems.push(`${relative(DIST, file)}: ${m[0]}`);
+    }
+  }
+  out.notes.push(`${pages.length} pages and their stylesheets load only files from this site`);
+});
+
+// 3. No JavaScript.
+await check('3. No JavaScript: no scripts, no event handlers, plain links for navigation', async (out) => {
+  for (const page of pages) {
+    for (const tag of page.tags) {
+      if (tag.name === 'script' && (tag.attrs.type !== 'application/ld+json' || tag.attrs.src)) {
+        out.problems.push(`${page.path}: <script${tag.attrs.src ? ` src="${tag.attrs.src}"` : ''}>`);
+      }
+      for (const attr of Object.keys(tag.attrs)) {
+        if (/^on/.test(attr)) out.problems.push(`${page.path}: ${attr}= on <${tag.name}>`);
+      }
+      if (/^\s*javascript:/i.test(tag.attrs.href ?? '')) out.problems.push(`${page.path}: javascript: link`);
+      if (['button', 'form', 'input', 'select', 'textarea'].includes(tag.name)) out.problems.push(`${page.path}: <${tag.name}> needs JS or a backend`);
+    }
+    const nav = page.html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? '';
+    for (const path of ['/writing/', '/projects/', '/about/', '/contact/']) {
+      if (!tagsOf(nav).some((t) => t.name === 'a' && t.attrs.href && fileForUrl(new URL(t.attrs.href, site.url + page.path))?.endsWith(join(path, 'index.html')))) {
+        out.problems.push(`${page.path}: main navigation has no working link to ${path}`);
+      }
+    }
+  }
+  out.notes.push('the only <script> elements are JSON-LD data blocks, which never run');
+});
+
+// 4. Head tags and headings.
+await check('4. Unique title and description, canonical URL, Open Graph tags, one h1 on every page', async (out) => {
+  const seen = { title: new Map(), description: new Map(), canonical: new Map() };
+  for (const page of pages) {
+    const titles = page.html.match(/<title>([\s\S]*?)<\/title>/g) ?? [];
+    const title = textOf(titles[0] ?? '');
+    const descriptions = metaContent(page, 'description');
+    const canonicals = linkHref(page, 'canonical');
+    const expected = site.url + page.path;
+    if (titles.length !== 1 || !title) out.problems.push(`${page.path}: ${titles.length} <title> elements`);
+    if (descriptions.length !== 1 || !descriptions[0]?.trim()) out.problems.push(`${page.path}: needs one meta description`);
+    if (canonicals.length !== 1 || canonicals[0] !== expected) out.problems.push(`${page.path}: canonical is ${canonicals.join(', ') || 'missing'}, expected ${expected}`);
+    for (const key of ['og:title', 'og:description', 'og:url', 'og:type', 'og:image', 'og:image:alt', 'twitter:card']) {
+      if (metaContent(page, key).filter(Boolean).length !== 1) out.problems.push(`${page.path}: ${key} missing or repeated`);
+    }
+    if (metaContent(page, 'og:url')[0] !== expected) out.problems.push(`${page.path}: og:url differs from the canonical URL`);
+    const h1 = page.tags.filter((t) => t.name === 'h1').length;
+    if (h1 !== 1) out.problems.push(`${page.path}: ${h1} h1 elements`);
+    for (const [key, value] of [['title', title], ['description', descriptions[0]], ['canonical', canonicals[0]]]) {
+      if (seen[key].has(value)) out.problems.push(`${page.path}: same ${key} as ${seen[key].get(value)}`);
+      seen[key].set(value, page.path);
+    }
+  }
+  out.notes.push(`${pages.length} pages checked`);
+});
+
+// 5. Structured data.
+await check('5. JSON-LD parses and has the required fields (Home, About, every piece)', async (out) => {
+  const nodesOf = (page) =>
+    [...page.html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => {
+      try {
+        const data = JSON.parse(m[1]);
+        return data['@graph'] ?? [data];
+      } catch (error) {
+        out.problems.push(`${page.path}: JSON-LD doesn't parse: ${error.message}`);
+        return [];
+      }
+    });
+  const need = (page, node, fields) => {
+    for (const f of fields) {
+      const v = node[f];
+      if (v === undefined || v === '' || (Array.isArray(v) && !v.length)) out.problems.push(`${page.path}: ${node['@type']} has no ${f}`);
+    }
+  };
+  const headshot = existsSync(join(ROOT, 'static', 'andrii-barabash.jpg'));
+  const person = (page) => {
+    const node = nodesOf(page).find((n) => n['@type'] === 'Person');
+    if (!node) return out.problems.push(`${page.path}: no Person`);
+    need(page, node, ['name', 'jobTitle', 'description', 'url', 'sameAs', 'knowsAbout', 'alumniOf']);
+    for (const s of site.social) if (!node.sameAs?.includes(s.url)) out.problems.push(`${page.path}: Person.sameAs lacks ${s.name}`);
+    if (!node.image) (headshot ? out.problems : out.warnings).push(`${page.path}: Person has no image${headshot ? '' : ' yet; it is added once static/andrii-barabash.jpg exists'}`);
+  };
+  const home = find('/');
+  person(home);
+  const website = nodesOf(home).find((n) => n['@type'] === 'WebSite');
+  if (website) need(home, website, ['name', 'url']);
+  else out.problems.push('/: no WebSite');
+  person(find('/about/'));
+  for (const page of pieces) {
+    const post = nodesOf(page).find((n) => n['@type'] === 'BlogPosting' || n['@type'] === 'Article');
+    if (!post) {
+      out.problems.push(`${page.path}: no BlogPosting`);
+      continue;
+    }
+    need(page, post, ['headline', 'datePublished', 'author', 'url']);
+    if (post.url !== site.url + page.path) out.problems.push(`${page.path}: BlogPosting.url is ${post.url}`);
+    if (!/^\d{4}-\d{2}-\d{2}/.test(post.datePublished ?? '')) out.problems.push(`${page.path}: datePublished isn't a date`);
+    if (!post.author?.name) out.problems.push(`${page.path}: BlogPosting.author has no name`);
+  }
+  out.notes.push(`Home, About and ${pieces.length} pieces checked`);
+});
+
+// 6. Sitemap, feeds and the other files.
+await check('6. Sitemap lists every page; feeds are valid with full text; robots.txt, llms.txt and the vCard exist', async (out) => {
+  const read = (name) => {
+    const body = text.get(join(DIST, name));
+    if (body === undefined) out.problems.push(`${name} is missing`);
+    return body ?? '';
+  };
+
+  const sitemap = read('sitemap.xml');
+  for (const p of xmlProblems(sitemap)) out.problems.push(`sitemap.xml: ${p}`);
+  const listed = new Set([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => decode(m[1])));
+  const indexable = pages.filter((p) => !metaContent(p, 'robots').some((c) => /noindex/.test(c)));
+  for (const p of indexable) if (!listed.has(site.url + p.path)) out.problems.push(`sitemap.xml doesn't list ${p.path}`);
+  for (const url of listed) if (!indexable.some((p) => site.url + p.path === url)) out.problems.push(`sitemap.xml lists ${url}, which isn't an indexable page`);
+
+  for (const [name, expected] of [
+    ['feed.xml', new Set(pieces.map((p) => p.path))],
+    ['money-moved/feed.xml', new Set(issuePaths)],
+  ]) {
+    const feed = read(name);
+    for (const p of xmlProblems(feed)) out.problems.push(`${name}: ${p}`);
+    if (!/<feed xmlns="http:\/\/www\.w3\.org\/2005\/Atom"/.test(feed)) out.problems.push(`${name}: not an Atom feed`);
+    for (const el of ['<id>', '<title>', '<updated>', '<author>', 'rel="self"']) {
+      if (!feed.split('<entry>')[0].includes(el)) out.problems.push(`${name}: feed has no ${el}`);
+    }
+    const entries = [...feed.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => m[1]);
+    const got = new Set();
+    for (const entry of entries) {
+      const path = new URL(decode(entry.match(/<link rel="alternate"[^>]*href="([^"]+)"/)?.[1] ?? '/'), site.url).pathname;
+      got.add(path);
+      for (const el of ['<id>', '<title>', '<updated>', '<published>']) if (!entry.includes(el)) out.problems.push(`${name}: entry ${path} has no ${el}`);
+      const page = find(path);
+      if (!page) continue;
+      const content = decode(entry.match(/<content type="html">([\s\S]*?)<\/content>/)?.[1] ?? '');
+      const full = textOf(articleBodyOf(page));
+      if (!textOf(content).startsWith(full) || full.length < 500) out.problems.push(`${name}: entry ${path} doesn't carry the page's full text`);
+      for (const img of tagsOf(content).filter((t) => t.name === 'img')) {
+        if (!img.attrs.alt?.trim()) out.problems.push(`${name}: image without alt text in ${path}`);
+      }
+    }
+    for (const p of expected) if (!got.has(p)) out.problems.push(`${name} has no entry for ${p}`);
+    for (const p of got) if (!expected.has(p)) out.problems.push(`${name} has an extra entry for ${p}`);
+    out.notes.push(`${name}: ${entries.length} entries, full text`);
+  }
+
+  const robots = read('robots.txt');
+  if (!/^User-agent: \*$/m.test(robots) || /^Disallow:\s*\/\s*$/m.test(robots)) out.problems.push('robots.txt must allow everything');
+  if (!robots.includes(`Sitemap: ${site.url}/sitemap.xml`)) out.problems.push('robots.txt has no Sitemap line');
+
+  const llms = read('llms.txt');
+  if (!llms.startsWith(`# ${site.name}\n`)) out.problems.push('llms.txt must start with "# <name>"');
+  for (const path of ['/about/', '/writing/', '/money-moved/', '/contact/']) {
+    if (!llms.includes(`(${site.url}${path})`)) out.problems.push(`llms.txt has no link to ${path}`);
+  }
+
+  const vcf = read('andrii-barabash.vcf');
+  for (const line of ['BEGIN:VCARD', 'FN:', 'TITLE:', 'EMAIL', 'URL:', 'END:VCARD']) {
+    if (!vcf.includes(line)) out.problems.push(`vCard has no ${line}`);
+  }
+  for (const line of ['TEL', 'ADR', 'BDAY', 'LABEL', 'GEO']) {
+    if (new RegExp(`^${line}[;:]`, 'm').test(vcf)) out.problems.push(`vCard has a ${line} line`);
+  }
+});
+
+// 7. Accessibility basics that can be read from the files.
+await check('7. Alt text on every image, AA color contrast, keyboard access', async (out) => {
+  for (const page of pages) {
+    for (const img of page.tags.filter((t) => t.name === 'img')) {
+      if (!img.attrs.alt?.trim()) out.problems.push(`${page.path}: <img src="${img.attrs.src}"> has no alt text`);
+    }
+    const focusable = page.tags.filter(
+      (t) => (t.name === 'a' && t.attrs.href) || ['button', 'input', 'select', 'textarea'].includes(t.name) || t.attrs.tabindex !== undefined,
+    );
+    const first = focusable.find((t) => t.index > page.html.indexOf('<body'));
+    if (!(first?.name === 'a' && first.attrs.href === '#main')) out.problems.push(`${page.path}: the first link isn't the skip link to #main`);
+    if (!page.tags.some((t) => t.name === 'main' && t.attrs.id === 'main')) out.problems.push(`${page.path}: no <main id="main">`);
+    for (const t of page.tags) {
+      if (Number(t.attrs.tabindex) > 0) out.problems.push(`${page.path}: tabindex="${t.attrs.tabindex}" changes the tab order`);
+      if (t.name === 'a' && !('href' in t.attrs)) out.problems.push(`${page.path}: <a> without href can't be reached by keyboard`);
+    }
+  }
+
+  const css = text.get(join(DIST, 'css', 'site.css'));
+  const color = (name) => css.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
+  const pairs = [
+    ['ink', 4.5, 'body text'],
+    ['gray', 4.5, 'dates, labels and the footer'],
+    ['blue', 4.5, 'links'],
+    ['red', 3, 'the home headline, large text only'],
+  ];
+  for (const [name, min, use] of pairs) {
+    const ratio = contrast(color(name), color('bg'));
+    const line = `--${name} on --bg: ${ratio.toFixed(2)}:1 (${use}, needs ${min}:1)`;
+    if (ratio < min) out.problems.push(line);
+    else out.notes.push(line);
+  }
+  // Red passes only as large text, so it may appear only on the large home headline.
+  const screenCss = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media print[\s\S]*$/, '');
+  for (const rule of screenCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (rule[2].includes('var(--red)') && rule[1].trim() !== '.op-red') out.problems.push(`red text outside the headline: ${rule[1].trim()}`);
+  }
+  if (!/:focus-visible\s*\{[^}]*outline:\s*\d/.test(css)) out.problems.push('no visible focus outline');
+  if (/outline:\s*(none|0)\b/.test(css)) out.problems.push('an outline is turned off');
+  if (!/\.skip:focus\s*\{[^}]*top:\s*0?\.?\d/.test(css)) out.problems.push('the skip link never comes into view on focus');
+  out.notes.push('keyboard: skip link first on every page, no tab-order changes, every link has an href, focus outline is visible');
+});
+
+// 8. Internal links.
+await check('8. No broken internal links (pages, assets, fragments, feeds, sitemap, llms.txt)', async (out) => {
+  const idsCache = new Map();
+  const idsOf = (file) => {
+    if (!idsCache.has(file)) idsCache.set(file, new Set(tagsOf(text.get(file)).map((t) => t.attrs.id).filter(Boolean)));
+    return idsCache.get(file);
+  };
+  let count = 0;
+  const test = (from, raw, base) => {
+    if (!raw || /^(mailto|tel|data):/i.test(raw)) return;
+    const url = new URL(raw, base);
+    if (url.host !== HOST || !/^https?:$/.test(url.protocol)) return;
+    count += 1;
+    const file = fileForUrl(url);
+    if (!file) {
+      const dir = join(DIST, decodeURIComponent(url.pathname));
+      const hint = existsSync(join(dir, 'index.html')) ? ' (add the trailing slash)' : '';
+      return out.problems.push(`${from}: ${raw} is broken${hint}`);
+    }
+    if (url.hash && file.endsWith('.html') && !idsOf(file).has(decodeURIComponent(url.hash.slice(1)))) {
+      out.problems.push(`${from}: ${raw} points to a missing #${url.hash.slice(1)}`);
+    }
+  };
+  for (const page of pages) {
+    const base = site.url + page.path;
+    for (const t of page.tags) {
+      if (t.name === 'a' || t.name === 'link') test(page.path, t.attrs.href, base);
+      if (['img', 'source', 'script'].includes(t.name)) test(page.path, t.attrs.src, base);
+      if (t.name === 'meta' && /^(og:image|og:url)$/.test(t.attrs.property)) test(page.path, t.attrs.content, base);
+    }
+  }
+  for (const name of ['feed.xml', 'money-moved/feed.xml', 'sitemap.xml']) {
+    const xml = text.get(join(DIST, name)) ?? '';
+    const decoded = decode(xml);
+    for (const m of decoded.matchAll(/(?:href|src)="([^"]+)"|<(?:loc|id|uri)>([^<]+)</g)) test(name, m[1] ?? m[2], site.url + '/');
+  }
+  for (const name of ['llms.txt', 'robots.txt']) {
+    for (const m of (text.get(join(DIST, name)) ?? '').matchAll(/https?:\/\/[^\s)]+/g)) test(name, m[0], site.url + '/');
+  }
+  out.notes.push(`${count} links to this site checked`);
+});
+
+// 9. Footer disclosure.
+await check('9. The footer disclosure is on every page', async (out) => {
+  for (const page of pages) {
+    const footer = page.html.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/)?.[1];
+    if (!footer || textOf(footer) !== site.disclosure) out.problems.push(`${page.path}: footer disclosure missing or changed`);
+  }
+  out.notes.push(`"${site.disclosure}"`);
+});
+
+// 10. Nothing unfinished.
+await check('10. No TODO(Andrii) in dist/', async (out) => {
+  for (const [file, body] of text) {
+    body.split('\n').forEach((line, n) => {
+      if (line.includes('TODO(Andrii)')) out.problems.push(`${relative(DIST, file)}:${n + 1}: ${line.trim().slice(0, 120)}`);
+    });
+  }
+});
+
+// 11. Words and numbers that must never appear.
+await check('11. No "open to work", "applying" or phone numbers in dist/', async (out) => {
+  const PATTERNS = [
+    [/open\s+to\s+work/i, '"open to work"'],
+    [/\bapplying\b/i, '"applying"'],
+    [/\btel:/i, 'a tel: link'],
+    [/(?<![\w./-])(?:\+?1[ .-]?)?\(?[2-9]\d{2}\)?[ .-]\d{3}[ .-]\d{4}(?![\w-])/, 'a US phone number'],
+    [/(?<![\w./-])\+\d{1,3}[ .-]\(?\d{1,4}\)?[ .-]\d{2,4}[ .-]\d{2,4}(?:[ .-]\d{2,4})?(?![\w-])/, 'an international phone number'],
+  ];
+  for (const [file, body] of text) {
+    const plain = file.endsWith('.html') ? textOf(body) : decode(body);
+    for (const [re, what] of PATTERNS) {
+      const m = plain.match(re) ?? body.match(re);
+      if (m) out.problems.push(`${relative(DIST, file)}: ${what}: "${m[0]}"`);
+    }
+  }
+});
+
+// 12. Page weight and Lighthouse.
+const FONT_USE = [
+  // [file, why a page downloads it]
+  ['IBMPlexSans-Regular-Latin1.woff2', () => true],
+  ['IBMPlexSansCondensed-SemiBold-Latin1.woff2', (html) => /<h[1-3]\b|class="site-name"/.test(html)],
+  ['IBMPlexMono-Regular-Latin1.woff2', (html) => /class="[^"]*\b(label|email-address)\b|<(code|pre|kbd|samp)\b/.test(html)],
+  ['IBMPlexSans-SemiBold-Latin1.woff2', (html) => /<(strong|b|h[4-6]|th)\b/.test(html)],
+  ['IBMPlexSans-Italic-Latin1.woff2', (html) => /<(em|i|cite|dfn|var)\b/.test(html)],
+];
+
+function weightOf(page) {
+  const body = page.html.slice(page.html.indexOf('<body'));
+  const preloaded = linkHref(page, 'preload').map((h) => h.split('/').pop());
+  const fonts = FONT_USE.filter(([file, used]) => used(body) || preloaded.includes(file)).map(([file]) => file);
+  const css = linkHref(page, 'stylesheet').map((h) => text.get(fileForUrl(new URL(h, site.url + page.path))));
+  const fontBytes = fonts.reduce((sum, f) => sum + fontSizes.get(f), 0);
+  const raw = Buffer.byteLength(page.html) + css.reduce((s, c) => s + Buffer.byteLength(c), 0) + fontBytes;
+  const transfer = gzipSync(page.html).length + css.reduce((s, c) => s + gzipSync(c).length, 0) + fontBytes;
+  return { raw, transfer, fonts: fonts.length };
+}
+
+const fontSizes = new Map(await Promise.all(FONT_USE.map(async ([f]) => [f, (await readFile(join(DIST, 'fonts', f))).length])));
+
+// The spec's acceptance pages: Home, About and one writing page. The writing
+// page is the newest Money, Moved issue, the heaviest kind of page on the site.
+const ACCEPTANCE = ['/', '/about/', issuePaths.at(-1)];
+
+await check(`12. Page weight under ${kb(WEIGHT_LIMIT)} (images excluded) and Lighthouse ${LIGHTHOUSE_MIN}+ on Home, About and the newest issue`, async (out) => {
+  const rows = pages.map((page) => ({ path: page.path, ...weightOf(page) })).sort((a, b) => b.transfer - a.transfer);
+  for (const row of rows) {
+    const line = `${row.path}: ${kb(row.transfer)} transferred (${kb(row.raw)} uncompressed, ${row.fonts} font files)`;
+    if (row.transfer <= WEIGHT_LIMIT) continue;
+    if (ACCEPTANCE.includes(row.path)) out.problems.push(line);
+    else out.warnings.push(line);
+  }
+  for (const path of ACCEPTANCE) {
+    const row = rows.find((r) => r.path === path);
+    if (row.transfer <= WEIGHT_LIMIT) out.notes.push(`${path}: ${kb(row.transfer)} transferred (${kb(row.raw)} uncompressed, ${row.fonts} font files)`);
+  }
+  out.notes.push('transferred = HTML and CSS gzipped (static hosts compress them) + WOFF2 fonts the page uses');
+
+  if (args.has('--skip-lighthouse')) return out.warnings.push('Lighthouse skipped (--skip-lighthouse)');
+  // Lighthouse runs in a child process while this process serves dist/, so it must not block.
+  const tmp = await mkdtemp(join(tmpdir(), 'site-lighthouse-'));
+  const server = await serve(DIST, 0);
+  const local = `http://localhost:${server.address().port}`;
+  try {
+    for (const path of ACCEPTANCE) {
+      const report = join(tmp, 'report.json');
+      await promisify(execFile)('npx', [
+        '--yes',
+        LIGHTHOUSE,
+        local + path,
+        '--quiet',
+        '--output=json',
+        `--output-path=${report}`,
+        '--only-categories=performance,accessibility,best-practices,seo',
+        '--chrome-flags=--headless=new',
+      ]).catch((error) => {
+        throw new Error(`Lighthouse failed on ${path}: ${String(error.stderr || error.message).trim().split('\n').at(-1)}`);
+      });
+      const { categories, audits } = JSON.parse(await readFile(report, 'utf8'));
+      const scores = Object.values(categories).map((c) => `${c.title} ${Math.round(c.score * 100)}`);
+      const low = Object.values(categories).filter((c) => Math.round(c.score * 100) < LIGHTHOUSE_MIN);
+      (low.length ? out.problems : out.notes).push(`Lighthouse ${path}: ${scores.join(', ')}`);
+      for (const c of low) {
+        const failing = c.auditRefs.filter((r) => r.weight > 0 && audits[r.id].score !== null && audits[r.id].score < 1);
+        for (const r of failing) out.problems.push(`    ${c.title}: ${audits[r.id].title}`);
+      }
+    }
+  } finally {
+    server.close();
+    await rm(tmp, { recursive: true, force: true });
+  }
+});
+
+// 13. Word for word.
+await check('13. Archived writing and the bio match their content files word for word; sources are kept', async (out) => {
+  const root = join(ROOT, 'content', 'writing');
+  for (const dir of (await readdir(root)).sort()) {
+    const { data, body } = await readFrontMatter(join(root, dir, 'index.md'));
+    const page = find(`/writing/${dir.replace(/^\d{4}-\d{2}-\d{2}-/, '')}/`);
+    if (!page) {
+      out.problems.push(`content/writing/${dir} has no page`);
+      continue;
+    }
+    const source = wordsOf(
+      decode(
+        body
+          .replace(/!\[[^\]]*\]\((?:[^()\s]|\([^()]*\))*\)/g, ' ') // images: alt text is not body text
+          .replace(/\]\((?:[^()\s]|\([^()]*\))+(?:\s+"[^"]*")?\)/g, '] ') // link targets; the link text stays
+          .replace(/\\([\\`*_{}[\]()#+\-.!|>~])/g, '$1'), // Markdown escapes
+      ),
+    );
+    const article = articleBodyOf(page);
+    const rendered = wordsOf(textOf(article.replace(/<section aria-labelledby="sources">[\s\S]*$/, '')));
+    const at = source.findIndex((w, i) => w !== rendered[i]);
+    if (at !== -1 || source.length !== rendered.length) {
+      const i = at === -1 ? Math.min(source.length, rendered.length) : at;
+      out.problems.push(
+        `${page.path}: differs at word ${i + 1}: source "${source.slice(i, i + 6).join(' ')}", page "${rendered.slice(i, i + 6).join(' ')}"`,
+      );
+    }
+    const sources = article.match(/<section aria-labelledby="sources">([\s\S]*?)<\/section>/)?.[1] ?? '';
+    for (const s of data.sources ?? []) {
+      const url = s.slice(s.lastIndexOf(': http') + 2);
+      if (!decode(sources).includes(`href="${url}"`)) out.problems.push(`${page.path}: source missing: ${s}`);
+    }
+    if (data.type !== 'newsletter' && !data.sources?.length && !sources.includes(`href="${data.original.replace(/&/g, '&amp;')}"`)) {
+      out.problems.push(`${page.path}: no sources list and no link to the original post's first comment`);
+    }
+  }
+  const about = wordsOf(textOf(find('/about/').html));
+  const bioWords = wordsOf(bio);
+  const joined = ` ${about.join(' ')} `;
+  if (!joined.includes(` ${bioWords.join(' ')} `)) out.problems.push('/about/: the bio differs from content/site.md');
+  out.notes.push(`${pieces.length} pieces and the bio compared word by word with content/`);
+});
+
+// ---------------------------------------------------------------- summary
+
+const failed = results.filter((r) => r.problems.length);
+const warned = results.reduce((n, r) => n + r.warnings.length, 0);
+console.log(
+  failed.length
+    ? `\n${failed.length} of ${results.length} checks failed${warned ? `, ${warned} warnings` : ''}.`
+    : `\nAll ${results.length} checks passed${warned ? `, ${warned} warnings` : ''}.`,
+);
+process.exit(failed.length ? 1 : 0);
