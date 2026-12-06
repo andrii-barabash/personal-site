@@ -32,7 +32,7 @@ ${issues.map((p) => entry(page, p, `Issue ${p.issue}`)).join('\n')}
 }
 
 function sources(piece) {
-  if (piece.type === 'newsletter') return '';
+  if (piece.type === 'newsletter' || !piece.original) return '';
   const items = (piece.sources ?? []).map((s) => {
     const at = s.lastIndexOf(': http');
     if (at === -1) return `<li>${esc(s)}</li>`;
@@ -72,7 +72,11 @@ ${next ? `<p>Next issue: <a href="${url(next.path)}" rel="next">${esc(next.title
 <header class="article-header">
 <p class="label">${esc(piece.typeLabel)}${series}</p>
 <h1>${esc(piece.title)}</h1>
-<p class="label"><time datetime="${piece.date}">${esc(piece.dateText)}</time> · <a href="${esc(piece.original)}">First published on LinkedIn<span aria-hidden="true">&nbsp;↗</span><span class="vh"> (external site)</span></a></p>
+<p class="label"><time datetime="${piece.date}">${esc(piece.dateText)}</time>${
+    piece.original
+      ? ` · <a href="${esc(piece.original)}">First published on LinkedIn<span aria-hidden="true">&nbsp;↗</span><span class="vh"> (external site)</span></a>`
+      : ' · First published here'
+  }</p>
 </header>
 ${articleBody(page, piece)}
 </article>
