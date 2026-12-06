@@ -253,10 +253,11 @@ The domain is the one thing that must never be lost.
 
 - Registrar: Squarespace Domains. Registered 2024-06-24, **expires
   2027-06-24**.
-- Auto-renew must be on, with a payment card that won't expire before the
-  renewal date. Andrii checks this at Squarespace (it can't be seen from
-  outside).
-- Registrar lock (`clientTransferProhibited`) is on; keep it on.
+- Auto-renew is on (checked at Squarespace on 2026-12-05): it renews on
+  **2027-06-09 for $20** a year plus tax. Keep a payment card there that
+  won't expire before that date.
+- Registrar lock (`clientTransferProhibited`) is on; keep it on. WHOIS
+  privacy is on.
 - If the domain ever lapses, renew it at Squarespace right away; there is a
   short grace period after the expiry date.
 
