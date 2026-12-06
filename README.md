@@ -68,6 +68,11 @@ The font files are IBM's own Latin1 WOFF2 files, unmodified, copied from the
 npm packages `@ibm/plex-sans` 2.0.0, `@ibm/plex-sans-condensed` 3.0.0 and
 `@ibm/plex-mono` 2.5.0. Those packages are not dependencies of this repo.
 
+Four files: Sans Regular and SemiBold, Sans Condensed SemiBold, Mono Regular.
+There is deliberately no italic file. The browser slants the regular face for
+italic text, which keeps the newsletter pages (the only ones with both bold and
+italic) under the 100 KB page-weight target.
+
 Everything else (the build, the templates, the dev server, the checks) is
 in-house code. The built site itself needs none of the tools above.
 

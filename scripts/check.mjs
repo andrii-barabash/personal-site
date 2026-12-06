@@ -537,7 +537,6 @@ const FONT_USE = [
   ['IBMPlexSansCondensed-SemiBold-Latin1.woff2', (html) => /<h[1-3]\b|class="site-name"/.test(html)],
   ['IBMPlexMono-Regular-Latin1.woff2', (html) => /class="[^"]*\b(label|email-address)\b|<(code|pre|kbd|samp)\b/.test(html)],
   ['IBMPlexSans-SemiBold-Latin1.woff2', (html) => /<(strong|b|h[4-6]|th)\b/.test(html)],
-  ['IBMPlexSans-Italic-Latin1.woff2', (html) => /<(em|i|cite|dfn|var)\b/.test(html)],
 ];
 
 function weightOf(page) {
