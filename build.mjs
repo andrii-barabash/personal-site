@@ -2,6 +2,9 @@
 //
 //   node build.mjs               build, and fail if any TODO(Andrii) is left
 //   node build.mjs --allow-todo  build anyway (used by `npm run dev` only)
+//   BASE_PATH=/personal-site node build.mjs
+//                                for a host that serves the site from a subfolder (the
+//                                GitHub Pages mirror); only the 404 page needs it
 //
 // Same input, same output: no timestamps, no randomness, sorted file walks.
 
@@ -29,6 +32,7 @@ const OUT = join(ROOT, `.dist-tmp-${process.pid}`);
 const HEADSHOT = join(STATIC, 'andrii-barabash.jpg');
 const SHARE_IMAGE = join(STATIC, 'share.png');
 const allowTodo = process.argv.includes('--allow-todo');
+const BASE_PATH = (process.env.BASE_PATH ?? '').replace(/\/+$/, '');
 
 const MONEY_MOVED_FEED = { href: '/money-moved/feed.xml', title: 'Money, Moved' };
 const TYPE_LABELS = { newsletter: 'Newsletter', 'build-note': 'Build note', post: 'Post' };
@@ -283,13 +287,14 @@ async function build() {
     }
   }
 
-  // The 404 page is served at any depth, so its links are root-relative.
+  // The 404 page is served at any depth, so its links are root-relative
+  // (under BASE_PATH when the host serves the site from a subfolder).
   const missing = {
     path: '/404.html',
     noindex: true,
     title: site.pages.notfound.title,
     description: site.pages.notfound.description,
-    url: (to) => to,
+    url: (to) => BASE_PATH + to,
     image: shareImage,
   };
   await writeFile(join(OUT, '404.html'), layout(site, missing, notFound(site, missing)));

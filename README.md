@@ -93,6 +93,7 @@ scripts/dev.mjs          local preview server (uses scripts/serve.mjs)
 scripts/check.mjs        npm run check
 scripts/share-image.*    renders static/share.png
 deploy/cloudflare/       Cloudflare Pages response headers (_headers)
+.github/workflows/       the GitHub Pages mirror
 docs/                    the spec
 ```
 
@@ -154,8 +155,14 @@ and long caching for the font files. That file is the only Cloudflare-specific
 piece; the build itself is host-neutral. Pushes to other branches get a
 preview address and never touch the live site.
 
-**Mirror: GitHub Pages.** Not set up yet: this repo is private, and GitHub
-Pages on a free account needs a public repo.
+**Mirror: GitHub Pages**, at https://andrii-barabash.github.io/personal-site/.
+On every push to `main`, `.github/workflows/mirror.yml` runs the same checks
+and publishes `dist/` there. (Free GitHub Pages needs a public repo, which is
+why this repo is public.) The mirror's pages keep their canonical URL on
+`andriibarabash.com`, so search engines treat the domain as the original. The
+workflow builds with `BASE_PATH` set to the subfolder GitHub serves the site
+from, so the 404 page's links work there too; every other link is relative
+and works anywhere.
 
 ## DNS
 
@@ -191,8 +198,9 @@ the problem back.
 
 1. Check that the mirror works at its default address, and that the problem
    is Cloudflare Pages (`andriibarabash.pages.dev` fails too).
-2. In the mirror repo on GitHub: Settings → Pages → Custom domain: enter
-   `andriibarabash.com` and save.
+2. In this repo on GitHub: Settings → Pages → Custom domain: enter
+   `andriibarabash.com` and save. Then Actions → Mirror on GitHub Pages →
+   Run workflow, so the 404 page drops the `/personal-site` subfolder.
 3. In Cloudflare DNS, delete the two CNAME records above and add GitHub's,
    all set to **DNS only** (grey cloud):
    `andriibarabash.com` A `185.199.108.153`, `185.199.109.153`,
@@ -202,8 +210,8 @@ the problem back.
 4. Wait until GitHub's Pages settings say the DNS check passed and the
    certificate is ready (minutes to an hour), then tick **Enforce HTTPS**.
 5. Open https://andriibarabash.com and https://www.andriibarabash.com. To go
-   back later: restore the two CNAME records, then remove the custom domain
-   on GitHub.
+   back later: restore the two CNAME records, remove the custom domain on
+   GitHub, and run the workflow again.
 
 If Cloudflare is down as a whole, its DNS is down too. Then do step 3 at
 Squarespace instead: Domains → `andriibarabash.com` → DNS → switch the
