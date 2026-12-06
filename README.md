@@ -4,6 +4,56 @@ Personal site of Andrii Barabash, rebuilt from scratch from
 [`docs/personal-site-spec.md`](docs/personal-site-spec.md). The previous version
 of this repo (an Astro site, last commit `10c4eeb`) lives in Git history only.
 
+The built site is plain HTML, CSS and fonts. It makes no requests to other
+hosts, ships no JavaScript, sets no cookies and has no analytics.
+
+## Build and preview
+
+Needs Node 24 (see `.nvmrc`).
+
+```bash
+npm install
+npm run build   # writes the site to dist/
+npm run dev     # serves dist/ at http://localhost:4000 and rebuilds on change
+```
+
+`npm run build` fails if any `TODO(Andrii)` is left in the output or an image
+has no alt text. `npm run dev` lists leftover TODOs but still serves the site.
+
+## Dependencies and costs
+
+| What | Why | Cost |
+|---|---|---|
+| [`marked`](https://github.com/markedjs/marked) 18.4.0 | Markdown to HTML | $0, MIT, no dependencies of its own |
+| [`yaml`](https://github.com/eemeli/yaml) 2.9.1 | Front matter (the YAML between `---` lines) | $0, ISC, no dependencies of its own |
+| IBM Plex Sans, Sans Condensed and Mono | Brand fonts, self-hosted in `static/fonts/` | $0, SIL Open Font License 1.1 (`static/fonts/LICENSE.txt`) |
+
+The font files are IBM's own Latin1 WOFF2 files, unmodified, copied from the
+npm packages `@ibm/plex-sans` 2.0.0, `@ibm/plex-sans-condensed` 3.0.0 and
+`@ibm/plex-mono` 2.5.0. Those packages are not dependencies of this repo.
+
+Everything else (the build, the templates, the dev server) is in-house code.
+
+## Where things are
+
+```
+content/site.md      name, positioning, bio texts, email, social links, page titles
+content/career.md    career timeline and education
+templates/           HTML templates (JavaScript template literals)
+static/              copied as-is into dist/: fonts, CSS, favicon, headshot
+build.mjs            reads content/, applies templates/, writes dist/
+scripts/dev.mjs      local preview server
+docs/                the spec
+```
+
+The contact email lives in one place, `content/site.md`.
+
+## Still to add
+
+- **Headshot:** save the LinkedIn profile photo as `static/andrii-barabash.jpg`.
+  The About page shows it, with a download link, once the file exists. Until
+  then the site has no photo.
+
 ## What served andriibarabash.com before the rebuild
 
 Checked on 2026-12-05 with `dig`, `whois` and `curl`, before any file was
