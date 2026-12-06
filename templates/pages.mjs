@@ -1,0 +1,142 @@
+import { esc, monthYearTimes, profileLink } from './util.mjs';
+
+function profileLinks(site) {
+  return `<ul class="inline-list">${site.social.map((s) => `<li>${profileLink(s)}</li>`).join('')}</ul>`;
+}
+
+function emailLink(site) {
+  return `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>`;
+}
+
+export function home(site, page, { latest = [] } = {}) {
+  const { url } = page;
+  const now = site.now
+    .map((item) => `<li>${esc(item.before)}<a href="${url(item.href)}">${esc(item.link)}</a>${esc(item.after)}</li>`)
+    .join('\n');
+
+  const writing = latest.length
+    ? `<section aria-labelledby="latest">
+<h2 id="latest">Latest writing</h2>
+<ul class="entries">
+${latest
+  .map(
+    (w) => `<li><a href="${url(w.path)}">${esc(w.title)}</a>
+<span class="label"><time datetime="${w.date}">${esc(w.dateText)}</time> · ${esc(w.typeLabel)}</span></li>`,
+  )
+  .join('\n')}
+</ul>
+<p><a href="${url('/writing/')}">All writing</a></p>
+</section>`
+    : '';
+
+  return `<h1 class="overprint"><span class="op op-blue">${esc(site.given_name)}</span> <span class="op op-red">${esc(site.family_name)}</span></h1>
+<p class="positioning">${esc(site.positioning)}</p>
+<p>${esc(site.home_intro)}</p>
+<section aria-labelledby="now">
+<h2 id="now">Now</h2>
+<ul class="now">
+${now}
+</ul>
+</section>
+${writing}
+<section aria-labelledby="contact">
+<h2 id="contact">Contact</h2>
+<p>${esc(site.contact_line)}</p>
+<p>Email: ${emailLink(site)}</p>
+${profileLinks(site)}
+</section>`;
+}
+
+export function about(site, page, { bioHtml, career, headshot }) {
+  const { url } = page;
+  const photo = headshot
+    ? `<img class="headshot" src="${url('/andrii-barabash.jpg')}" alt="${esc(site.name)}" width="${headshot.width}" height="${headshot.height}">`
+    : '';
+
+  const jobs = career.jobs
+    .map((job) => {
+      const roles = job.roles
+        .map((r) => `<p class="role">${esc(r.title)}<br><span class="label">${monthYearTimes(r.dates)}</span></p>`)
+        .join('\n');
+      const summary = job.summary ? `<p>${esc(job.summary)}</p>` : '';
+      return `<li>
+<h3>${esc(job.company)} <span class="label">${esc(job.place)}</span></h3>
+${roles}
+${summary}
+</li>`;
+    })
+    .join('\n');
+
+  const education = career.education
+    .map((e) => `<li>
+<h3>${esc(e.school)}</h3>
+${e.degrees.map((d) => `<p class="role">${esc(d)}</p>`).join('\n')}
+</li>`)
+    .join('\n');
+
+  const download = headshot
+    ? `<p class="no-print"><a href="${url('/andrii-barabash.jpg')}" download>Download headshot (JPEG, ${headshot.width} × ${headshot.height})</a></p>`
+    : '';
+
+  return `<h1 class="no-print">About</h1>
+<p class="print-only print-name">${esc(site.name)}</p>
+<p class="print-only">${esc(site.positioning)}<br>${esc(site.url.replace(/^https:\/\//, ''))} · ${esc(site.email)} · ${esc(site.location)}</p>
+${photo}
+${bioHtml}
+<section aria-labelledby="career">
+<h2 id="career">Career</h2>
+<ol class="timeline">
+${jobs}
+</ol>
+</section>
+<section aria-labelledby="education">
+<h2 id="education">Education</h2>
+<ul class="timeline">
+${education}
+</ul>
+</section>
+<section class="no-print" aria-labelledby="press-bio">
+<h2 id="press-bio">Press bio</h2>
+<p>${esc(site.press_bio)}</p>
+${download}
+</section>`;
+}
+
+export function contact(site, page) {
+  const { url } = page;
+  return `<h1>Contact</h1>
+<p>${esc(site.contact_line)}</p>
+<h2>Email</h2>
+<p class="email-address">${esc(site.email)}</p>
+<p><a href="mailto:${esc(site.email)}">Write an email</a></p>
+<h2>Contact card</h2>
+<p><a href="${url('/andrii-barabash.vcf')}" download>Download my contact card</a> (vCard with name, title, email and this site's address).</p>
+<h2>Elsewhere <span class="label">secondary</span></h2>
+${profileLinks(site)}`;
+}
+
+export function notFound(site, page) {
+  const { url } = page;
+  return `<h1>Page not found</h1>
+<p>There's no page at this address.</p>
+<ul>
+<li><a href="${url('/')}">Home</a></li>
+<li><a href="${url('/writing/')}">Writing</a></li>
+<li><a href="${url('/contact/')}">Contact</a></li>
+</ul>`;
+}
+
+/** vCard 3.0. Name, title, email and site address only: no phone, no address. */
+export function vcard(site) {
+  return [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    `N:${site.family_name};${site.given_name};;;`,
+    `FN:${site.name}`,
+    `TITLE:${site.job_title}`,
+    `EMAIL;TYPE=INTERNET:${site.email}`,
+    `URL:${site.url}/`,
+    'END:VCARD',
+    '',
+  ].join('\r\n');
+}

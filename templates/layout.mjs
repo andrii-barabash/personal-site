@@ -1,0 +1,65 @@
+import { esc } from './util.mjs';
+
+// Only same-origin resources may load. This also enforces "no third-party
+// requests at runtime". The site ships no JavaScript, so scripts are off.
+const CSP = "default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+
+const NAV = [
+  { href: '/writing/', label: 'Writing' },
+  { href: '/projects/', label: 'Projects' },
+  { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
+];
+
+/**
+ * The page shell shared by every page.
+ * `page.url(path)` turns a site path into a URL that works from this page.
+ */
+export function layout(site, page, main) {
+  const { url } = page;
+  const canonical = site.url + page.path;
+  const preloads = ['IBMPlexSans-Regular-Latin1.woff2', ...(page.preloadFonts ?? [])]
+    .map((file) => `<link rel="preload" href="${url(`/fonts/${file}`)}" as="font" type="font/woff2" crossorigin>`)
+    .join('\n');
+
+  const nav = NAV.map(({ href, label }) => {
+    const current = page.path === href ? ' aria-current="page"' : '';
+    return `<li><a href="${url(href)}"${current}>${label}</a></li>`;
+  }).join('');
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<title>${esc(page.title)}</title>
+<meta name="description" content="${esc(page.description)}">
+${page.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${esc(canonical)}">
+<meta property="og:type" content="${esc(page.ogType ?? 'website')}">
+<meta property="og:site_name" content="${esc(site.name)}">
+<meta property="og:title" content="${esc(page.title)}">
+<meta property="og:description" content="${esc(page.description)}">
+<meta property="og:url" content="${esc(canonical)}">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#F2F2F2">
+${preloads}
+<link rel="stylesheet" href="${url('/css/site.css')}">
+<link rel="icon" href="${url('/favicon.svg')}" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<a class="site-name" href="${url('/')}"${page.path === '/' ? ' aria-current="page"' : ''}>${esc(site.name)}</a>
+<nav aria-label="Main"><ul>${nav}</ul></nav>
+</header>
+<main id="main" class="${esc(page.mainClass ?? '')}">
+${main}
+</main>
+<footer class="site-footer">
+<p>${esc(site.disclosure)}</p>
+</footer>
+</body>
+</html>
+`;
+}
