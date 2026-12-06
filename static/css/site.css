@@ -219,8 +219,7 @@ img {
 }
 
 /* Dates and small labels */
-.label,
-time {
+.label {
   font-family: var(--mono);
   font-size: 0.875rem;
   font-weight: 400;
@@ -297,6 +296,53 @@ h2 .label {
 
 .entries .label {
   display: block;
+}
+
+/* Writing */
+.article-header {
+  margin: 2.5rem 0 2rem;
+}
+
+.article-header h1 {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.article-header p {
+  margin: 0;
+}
+
+article h2 {
+  margin-top: 2.25rem;
+}
+
+hr {
+  height: 0;
+  margin: 2.5rem 0;
+  border: 0;
+  border-top: 1px solid var(--gray);
+}
+
+blockquote {
+  margin: 0 0 1em;
+  padding-left: 1.25rem;
+  border-left: 3px solid var(--gray);
+}
+
+.sources {
+  overflow-wrap: anywhere;
+}
+
+.cover {
+  display: block;
+  margin: 0 0 2rem;
+}
+
+.pager {
+  margin-top: 3rem;
+}
+
+.pager p {
+  margin-bottom: 0.5em;
 }
 
 /* About */
@@ -407,8 +453,7 @@ h2 .label {
     font-size: 10.5pt;
   }
 
-  .label,
-  time {
+  .label {
     font-size: 8.5pt;
     color: #333;
   }

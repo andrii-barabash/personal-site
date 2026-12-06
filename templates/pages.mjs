@@ -8,26 +8,18 @@ function emailLink(site) {
   return `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>`;
 }
 
-export function home(site, page, { latest = [] } = {}) {
+/** `latest` is the rendered list of the newest pieces. */
+export function home(site, page, { latest }) {
   const { url } = page;
   const now = site.now
     .map((item) => `<li>${esc(item.before)}<a href="${url(item.href)}">${esc(item.link)}</a>${esc(item.after)}</li>`)
     .join('\n');
 
-  const writing = latest.length
-    ? `<section aria-labelledby="latest">
+  const writing = `<section aria-labelledby="latest">
 <h2 id="latest">Latest writing</h2>
-<ul class="entries">
-${latest
-  .map(
-    (w) => `<li><a href="${url(w.path)}">${esc(w.title)}</a>
-<span class="label"><time datetime="${w.date}">${esc(w.dateText)}</time> · ${esc(w.typeLabel)}</span></li>`,
-  )
-  .join('\n')}
-</ul>
+${latest}
 <p><a href="${url('/writing/')}">All writing</a></p>
-</section>`
-    : '';
+</section>`;
 
   return `<h1 class="overprint"><span class="op op-blue">${esc(site.given_name)}</span> <span class="op op-red">${esc(site.family_name)}</span></h1>
 <p class="positioning">${esc(site.positioning)}</p>

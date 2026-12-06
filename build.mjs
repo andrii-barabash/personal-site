@@ -5,15 +5,16 @@
 //
 // Same input, same output: no timestamps, no randomness, sorted file walks.
 
-import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { marked } from 'marked';
+import { Marked } from 'marked';
 import { parse as parseYaml } from 'yaml';
 
 import { layout } from './templates/layout.mjs';
 import { about, contact, home, notFound, vcard } from './templates/pages.mjs';
+import { latestList, moneyMoved, piecePage, writingIndex } from './templates/writing.mjs';
 import { relativeUrl } from './templates/util.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -23,12 +24,55 @@ const DIST = join(ROOT, 'dist');
 const HEADSHOT = join(STATIC, 'andrii-barabash.jpg');
 const allowTodo = process.argv.includes('--allow-todo');
 
+const TYPE_LABELS = { newsletter: 'Newsletter', 'build-note': 'Build note', post: 'Post' };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
+
 /** Split a Markdown file into its YAML front matter and its body. */
 async function readMarkdown(path) {
   const text = (await readFile(path, 'utf8')).replace(/\r\n/g, '\n');
   const match = text.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if (!match) return { data: {}, body: text };
   return { data: parseYaml(match[1]) ?? {}, body: match[2] };
+}
+
+/**
+ * Markdown to HTML without changing a word:
+ * - the highest heading level in a piece becomes h2 (the page title is the h1);
+ * - headings with no text are left out;
+ * - lines holding only spaces or non-breaking spaces count as blank lines,
+ *   so they separate paragraphs as they did in the original post;
+ * - with `breaks`, a single line break stays a line break (used for LinkedIn posts).
+ */
+function renderMarkdown(source, { breaks = false } = {}) {
+  const text = source
+    .split('\n')
+    .map((line) => (/^\s*$/.test(line) ? '' : line))
+    .join('\n');
+  const md = new Marked({ gfm: true, breaks });
+  const depths = md
+    .lexer(text)
+    .filter((t) => t.type === 'heading' && t.text.trim())
+    .map((t) => t.depth);
+  const shift = depths.length ? 2 - Math.min(...depths) : 0;
+  md.use({
+    renderer: {
+      heading({ tokens, depth }) {
+        const inner = this.parser.parseInline(tokens).trim();
+        if (!inner) return '';
+        const level = Math.min(6, depth + shift);
+        return `<h${level}>${inner}</h${level}>\n`;
+      },
+    },
+  });
+  return md.parse(text);
+}
+
+/** "2026-11-02" -> "Nov 2, 2026" */
+function dateText(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${MONTHS[m - 1]} ${d}, ${y}`;
 }
 
 /** Width and height of a baseline or progressive JPEG, read from its SOF marker. */
@@ -46,9 +90,14 @@ function jpegSize(buf) {
   return null;
 }
 
+/** Width and height of a PNG, from its IHDR chunk. */
+function pngSize(buf) {
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+
 async function walk(dir) {
   const out = [];
-  for (const entry of (await readdir(dir, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const entry of (await readdir(dir, { withFileTypes: true })).sort(byName)) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) out.push(...(await walk(path)));
     else out.push(path);
@@ -60,6 +109,44 @@ async function writePage(path, html) {
   const file = join(DIST, path, path.endsWith('/') ? 'index.html' : '');
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, html);
+}
+
+/** Every piece in content/writing/<date>-<slug>/index.md, newest first. */
+async function loadWriting() {
+  const root = join(CONTENT, 'writing');
+  const dirs = (await readdir(root, { withFileTypes: true })).filter((d) => d.isDirectory()).sort(byName);
+  const pieces = [];
+  for (const { name } of dirs) {
+    const dir = join(root, name);
+    const { data, body } = await readMarkdown(join(dir, 'index.md'));
+    const date = data.date instanceof Date ? data.date.toISOString().slice(0, 10) : String(data.date);
+    const slug = name.replace(/^\d{4}-\d{2}-\d{2}-/, '');
+    const where = `content/writing/${name}/index.md`;
+    for (const field of ['title', 'description', 'date', 'type', 'original']) {
+      if (!data[field]) throw new Error(`${where}: missing "${field}" in front matter`);
+    }
+    if (!name.startsWith(date)) throw new Error(`${where}: folder date and front matter date differ`);
+    if (!TYPE_LABELS[data.type]) throw new Error(`${where}: unknown type "${data.type}"`);
+
+    const coverFile = join(dir, 'cover.png');
+    const cover = existsSync(coverFile) ? pngSize(await readFile(coverFile)) : null;
+    const assets = (await readdir(dir)).filter((f) => f !== 'index.md').sort();
+
+    pieces.push({
+      ...data,
+      date,
+      slug,
+      dir,
+      assets,
+      cover,
+      coverAlt: data.issue ? `Cover of ${data.series}, issue ${data.issue}: ${data.title}` : `Cover image: ${data.title}`,
+      path: `/writing/${slug}/`,
+      dateText: dateText(date),
+      typeLabel: TYPE_LABELS[data.type],
+      html: renderMarkdown(body, { breaks: data.type !== 'newsletter' }),
+    });
+  }
+  return pieces.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug < b.slug ? -1 : 1));
 }
 
 /** Problems that stop the build: images without alt text, and unfinished content. */
@@ -83,6 +170,8 @@ async function audit() {
 async function build() {
   const { data: site, body: bio } = await readMarkdown(join(CONTENT, 'site.md'));
   const { data: career } = await readMarkdown(join(CONTENT, 'career.md'));
+  const pieces = await loadWriting();
+  const issues = pieces.filter((p) => p.type === 'newsletter').sort((a, b) => a.issue - b.issue);
 
   await rm(DIST, { recursive: true, force: true });
   await cp(STATIC, DIST, { recursive: true });
@@ -91,16 +180,39 @@ async function build() {
   const notes = [];
   if (!headshot) notes.push('No headshot yet: add static/andrii-barabash.jpg (the About page shows it once it exists).');
 
-  // Pages that read only site.md and career.md. Writing, projects and feeds come next.
   const pages = [
-    { path: '/', meta: site.pages.home, render: (p) => home(site, p), preloadFonts: ['IBMPlexSansCondensed-SemiBold-Latin1.woff2'], mainClass: 'home' },
-    { path: '/about/', meta: site.pages.about, ogType: 'profile', render: (p) => about(site, p, { bioHtml: marked.parse(bio), career, headshot }) },
+    {
+      path: '/',
+      meta: site.pages.home,
+      preloadFonts: ['IBMPlexSansCondensed-SemiBold-Latin1.woff2'],
+      render: (p) => home(site, p, { latest: latestList(p, pieces.slice(0, 3)) }),
+    },
+    { path: '/about/', meta: site.pages.about, ogType: 'profile', render: (p) => about(site, p, { bioHtml: renderMarkdown(bio), career, headshot }) },
     { path: '/contact/', meta: site.pages.contact, render: (p) => contact(site, p) },
+    { path: '/writing/', meta: site.pages.writing, render: (p) => writingIndex(site, p, { pieces }) },
+    { path: '/money-moved/', meta: site.pages.money_moved, render: (p) => moneyMoved(site, p, { issues }) },
+    ...pieces.map((piece) => {
+      const i = issues.indexOf(piece);
+      return {
+        path: piece.path,
+        meta: { title: `${piece.title} | ${site.name}`, description: piece.description },
+        ogType: 'article',
+        piece,
+        render: (p) => piecePage(site, p, { piece, prev: issues[i - 1], next: issues[i + 1] }),
+      };
+    }),
   ];
 
   for (const { path, meta, render, ...rest } of pages) {
     const page = { path, title: meta.title, description: meta.description, url: (to) => relativeUrl(path, to), ...rest };
     await writePage(path, layout(site, page, render(page)));
+  }
+
+  // Images and other files that sit next to a piece are published next to its page.
+  for (const piece of pieces) {
+    for (const asset of piece.assets) {
+      await copyFile(join(piece.dir, asset), join(DIST, piece.path, asset));
+    }
   }
 
   // The 404 page is served at any depth, so its links are root-relative.
