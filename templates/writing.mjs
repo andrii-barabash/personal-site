@@ -74,7 +74,7 @@ ${next ? `<p>Next issue: <a href="${url(next.path)}" rel="next">${esc(next.title
 <h1>${esc(piece.title)}</h1>
 <p class="label"><time datetime="${piece.date}">${esc(piece.dateText)}</time>${
     piece.original
-      ? ` · <a href="${esc(piece.original)}">First published on LinkedIn<span aria-hidden="true">&nbsp;↗</span><span class="vh"> (external site)</span></a>`
+      ? ` · <a href="${esc(piece.original)}">First published on LinkedIn<span aria-hidden="true">&nbsp;↗</span></a>`
       : ' · First published here'
   }</p>
 </header>

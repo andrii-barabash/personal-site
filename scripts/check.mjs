@@ -1,5 +1,6 @@
 // npm run check: the acceptance checks from spec section 10, plus a
-// word-for-word check of the archived writing.
+// word-for-word check of the archived writing (13) and the rule that links
+// to other sites open in a new tab (14).
 //
 //   npm run check                         every check, Lighthouse included
 //   npm run check -- --skip-lighthouse    without Lighthouse (no network needed)
@@ -223,6 +224,8 @@ const metaContent = (page, key) =>
 const linkHref = (page, rel) => page.tags.filter((t) => t.name === 'link' && t.attrs.rel === rel).map((t) => t.attrs.href);
 const isExternal = (url) => /^(https?:)?\/\//i.test(url) && new URL(url, site.url).host !== HOST;
 const articleBodyOf = (page) => page.html.match(/<article>[\s\S]*?<\/header>([\s\S]*?)<\/article>/)?.[1] ?? '';
+/** Text only screen readers hear, such as "(opens in a new tab)", isn't part of a piece. */
+const withoutAdditions = (html) => html.replace(/<span class="vh">[\s\S]*?<\/span>/g, '');
 /** The Money, Moved issues, oldest first, as listed on /money-moved/. */
 const issuePaths = tagsOf(find('/money-moved/').html.match(/<ol class="entries">([\s\S]*?)<\/ol>/)?.[1] ?? '')
   .filter((t) => t.name === 'a')
@@ -390,7 +393,7 @@ await check('6. Sitemap lists every page; feeds are valid with full text; robots
       const page = find(path);
       if (!page) continue;
       const content = decode(entry.match(/<content type="html">([\s\S]*?)<\/content>/)?.[1] ?? '');
-      const full = textOf(articleBodyOf(page));
+      const full = textOf(withoutAdditions(articleBodyOf(page)));
       if (!textOf(content).startsWith(full) || full.length < 500) out.problems.push(`${name}: entry ${path} doesn't carry the page's full text`);
       for (const img of tagsOf(content).filter((t) => t.name === 'img')) {
         if (!img.attrs.alt?.trim()) out.problems.push(`${name}: image without alt text in ${path}`);
@@ -628,7 +631,7 @@ await check('13. Archived writing and the bio match their content files word for
     }
     const source = markdownWords(body);
     const article = articleBodyOf(page);
-    const rendered = wordsOf(textOf(article.replace(/<section aria-labelledby="sources">[\s\S]*$/, '')));
+    const rendered = wordsOf(textOf(withoutAdditions(article.replace(/<section aria-labelledby="sources">[\s\S]*$/, ''))));
     const at = source.findIndex((w, i) => w !== rendered[i]);
     if (at !== -1 || source.length !== rendered.length) {
       const i = at === -1 ? Math.min(source.length, rendered.length) : at;
@@ -645,12 +648,33 @@ await check('13. Archived writing and the bio match their content files word for
       out.problems.push(`${page.path}: no sources list and no link to the original post's first comment`);
     }
   }
-  // Text only screen readers hear, such as "(opens in a new tab)", isn't part of the bio.
-  const about = wordsOf(textOf(find('/about/').html.replace(/<span class="vh">[\s\S]*?<\/span>/g, '')));
+  const about = wordsOf(textOf(withoutAdditions(find('/about/').html)));
   const bioWords = markdownWords(bio);
   const joined = ` ${about.join(' ')} `;
   if (!joined.includes(` ${bioWords.join(' ')} `)) out.problems.push('/about/: the bio differs from content/site.md');
   out.notes.push(`${pieces.length} pieces and the bio compared word by word with content/`);
+});
+
+// 14. Links to other sites open in a new tab (Andrii's rule, 2026-12-06).
+await check('14. Links to other sites open in a new tab and say so to screen readers', async (out) => {
+  const own = HOST.replace(/^www\./, '');
+  let count = 0;
+  for (const page of pages) {
+    for (const m of page.html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)) {
+      const { attrs } = tagsOf(`<a${m[1]}>`)[0];
+      const href = attrs.href ?? '';
+      const other = /^https?:\/\//i.test(href) && new URL(href).host.replace(/^www\./, '') !== own;
+      if (!other) {
+        if (attrs.target) out.problems.push(`${page.path}: a link to this site opens in a new tab: ${href}`);
+        continue;
+      }
+      count += 1;
+      if (attrs.target !== '_blank') out.problems.push(`${page.path}: ${href} doesn't open in a new tab`);
+      if (!(attrs.rel ?? '').split(/\s+/).includes('noopener')) out.problems.push(`${page.path}: ${href} has no rel="noopener"`);
+      if (!m[2].includes('<span class="vh"> (opens in a new tab)</span>')) out.problems.push(`${page.path}: ${href} doesn't tell screen readers it opens a new tab`);
+    }
+  }
+  out.notes.push(`${count} links to other sites, all opening in a new tab`);
 });
 
 // ---------------------------------------------------------------- summary

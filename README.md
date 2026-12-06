@@ -24,7 +24,7 @@ has no alt text. `npm run dev` lists leftover TODOs but still serves the site.
 ## Checks
 
 `npm run check` builds the site and runs the checks from spec section 10, plus
-one more:
+two more:
 
 1. A clean clone of the last commit builds with `npm install` and
    `npm run build`, and two builds are byte-identical.
@@ -49,6 +49,10 @@ one more:
     listed as a warning if it's over.
 13. Every archived piece and the bio match their files in `content/` word for
     word, and every source is kept.
+14. Every link to another site opens in a new tab (`target="_blank"`,
+    `rel="noopener"`) and tells screen readers so; no link to this site does.
+    The build adds this to every page itself (`newTabForOtherSites` in
+    `build.mjs`), so templates and pieces never need to.
 
 Lighthouse needs Google Chrome and is fetched with `npx` the first time (pinned
 in `scripts/check.mjs`). Without network, run `npm run check -- --skip-lighthouse`.

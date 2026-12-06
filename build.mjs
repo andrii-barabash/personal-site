@@ -56,10 +56,9 @@ async function readMarkdown(path) {
  * - headings with no text are left out;
  * - lines holding only spaces or non-breaking spaces count as blank lines,
  *   so they separate paragraphs as they did in the original post;
- * - with `breaks`, a single line break stays a line break (used for LinkedIn posts);
- * - with `newTab`, links to other sites open in a new tab and say so to screen readers.
+ * - with `breaks`, a single line break stays a line break (used for LinkedIn posts).
  */
-function renderMarkdown(source, { breaks = false, newTab = false } = {}) {
+function renderMarkdown(source, { breaks = false } = {}) {
   const text = source
     .split('\n')
     .map((line) => (/^\s*$/.test(line) ? '' : line))
@@ -78,15 +77,31 @@ function renderMarkdown(source, { breaks = false, newTab = false } = {}) {
         const level = Math.min(6, depth + shift);
         return `<h${level}>${inner}</h${level}>\n`;
       },
-      link({ href, title, tokens }) {
-        if (!newTab || !/^https?:\/\//.test(href)) return false; // marked's own link
-        const titleAttr = title ? ` title="${esc(title)}"` : '';
-        const text = this.parser.parseInline(tokens);
-        return `<a href="${esc(href)}"${titleAttr} target="_blank" rel="noopener">${text}<span class="vh"> (opens in a new tab)</span></a>`;
-      },
     },
   });
   return md.parse(text);
+}
+
+/**
+ * Every link to another site opens in a new tab and says so to screen readers.
+ * Applied to every page the build writes, so no template or piece can miss it;
+ * `npm run check` fails if a page breaks the rule. Feeds and llms.txt are left
+ * alone: readers there decide for themselves where a link opens.
+ */
+function newTabForOtherSites(html, ownHost) {
+  const own = ownHost.replace(/^www\./, '');
+  return html.replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/g, (whole, attrs, inner) => {
+    const href = attrs.match(/\bhref="([^"]*)"/)?.[1] ?? '';
+    if (!/^https?:\/\//i.test(href)) return whole;
+    if (new URL(href.replace(/&amp;/g, '&')).host.replace(/^www\./, '') === own) return whole;
+    const rel = attrs.match(/\brel="([^"]*)"/)?.[1];
+    const withRel = rel
+      ? attrs.replace(/\brel="[^"]*"/, `rel="${[...new Set([...rel.split(/\s+/), 'noopener'])].join(' ')}"`)
+      : `${attrs} rel="noopener"`;
+    const withTarget = /\btarget=/.test(withRel) ? withRel.replace(/\btarget="[^"]*"/, 'target="_blank"') : `${withRel} target="_blank"`;
+    const note = inner.includes('(opens in a new tab)') ? '' : '<span class="vh"> (opens in a new tab)</span>';
+    return `<a${withTarget}>${inner}${note}</a>`;
+  });
 }
 
 /** Wide tables scroll sideways inside a focusable region, so the page itself never scrolls sideways. */
@@ -217,6 +232,7 @@ async function build() {
   const pieces = await loadWriting();
   const issues = pieces.filter((p) => p.type === 'newsletter').sort((a, b) => a.issue - b.issue);
   const projects = await loadProjects();
+  const ownHost = new URL(site.url).host;
 
   await rm(OUT, { recursive: true, force: true });
   await cp(STATIC, OUT, { recursive: true });
@@ -245,7 +261,7 @@ async function build() {
       meta: site.pages.about,
       ogType: 'profile',
       jsonLd: aboutGraph(site, { headshot }),
-      render: (p) => about(site, p, { bioHtml: renderMarkdown(bio, { newTab: true }), career, headshot }),
+      render: (p) => about(site, p, { bioHtml: renderMarkdown(bio), career, headshot }),
     },
     { path: '/contact/', meta: site.pages.contact, render: (p) => contact(site, p) },
     { path: '/writing/', meta: site.pages.writing, lastmod: pieces[0].date, render: (p) => writingIndex(site, p, { pieces }) },
@@ -288,7 +304,7 @@ async function build() {
       image: shareImage,
       ...rest,
     };
-    await writePage(path, layout(site, page, render(page)));
+    await writePage(path, newTabForOtherSites(layout(site, page, render(page)), ownHost));
   }
 
   // Images and other files that sit next to a piece are published next to its page.
@@ -308,7 +324,7 @@ async function build() {
     url: (to) => BASE_PATH + to,
     image: shareImage,
   };
-  await writeFile(join(OUT, '404.html'), layout(site, missing, notFound(site, missing)));
+  await writeFile(join(OUT, '404.html'), newTabForOtherSites(layout(site, missing, notFound(site, missing)), ownHost));
 
   await writeFile(join(OUT, 'andrii-barabash.vcf'), vcard(site));
 

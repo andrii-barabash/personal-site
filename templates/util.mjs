@@ -30,7 +30,10 @@ export function monthYearTimes(text) {
   });
 }
 
-/** A link to an outside profile: rel="me", marked as external for sighted and screen-reader users. */
+/**
+ * A link to an outside profile: rel="me", with an arrow for sighted readers.
+ * The build opens it in a new tab and tells screen readers so (newTabForOtherSites).
+ */
 export function profileLink({ name, url }) {
-  return `<a href="${esc(url)}" rel="me external">${esc(name)}<span aria-hidden="true">&nbsp;↗</span><span class="vh"> (external site)</span></a>`;
+  return `<a href="${esc(url)}" rel="me external">${esc(name)}<span aria-hidden="true">&nbsp;↗</span></a>`;
 }

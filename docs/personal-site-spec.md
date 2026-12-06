@@ -100,6 +100,7 @@ Use his existing brand so the site, the newsletter covers and his post images re
 
 - **Type:** IBM Plex Sans Condensed for headings (uppercase for the main headline only), IBM Plex Sans for body text, IBM Plex Mono for dates and small labels. Self-host the font files (WOFF2) in the repo; include the font license file. System font fallbacks so the site still looks fine if fonts fail.
 - **Color:** background `#F2F2F2`, ink `#1D1B18`, gray `#55524D`, blue `#2B5BD7`, red `#E63B2E`. Red is used sparingly, only for the one thing on a page that carries the point. Links are blue and underlined.
+- **Links to other sites** always open in a new tab and tell screen readers so (Andrii's rule, 2026-12-06). The build adds this to every page, and `npm run check` fails if a link misses it.
 - **Layout:** one text column, about 65 characters wide, generous line height, large readable body size (18px or more). Mobile first. No boxes, cards, bands or panels behind text. No stock images, no icons libraries, no animations.
 - **Signature element:** the home page headline may use the newsletter's overprint style (two lines, blue over red, slightly rotated, printing dark where they overlap), done in CSS or inline SVG. Everything else stays quiet.
 - **Dark mode:** not in version 1.
