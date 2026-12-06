@@ -182,6 +182,8 @@ Domains.
 | `www.andriibarabash.com` | CNAME | `andriibarabash.pages.dev` | the same; the canonical URL on every page is the bare domain |
 | `andriibarabash.com` | TXT | `v=spf1 -all` | the domain sends no email, so no one can send as it |
 | `_dmarc.andriibarabash.com` | TXT | `v=DMARC1; p=reject;` | the same reason; change both if email on the domain is added |
+| `andriibarabash.com` | TXT | `google-site-verification=4orGzDpJJxedeXt3sbGYJbt4HMMt7U4-OD8mxuMnwjU` | proves ownership to Google Search Console; deleting it removes the verification |
+| `e43e5997aabc9bd9f50e44472df6e4ef.andriibarabash.com` | CNAME | `verify.bing.com` | proves ownership to Bing Webmaster Tools; **DNS only** (not proxied), or Bing can't see it |
 
 The Cloudflare zone is on the Free plan. Its records were entered by hand, so
 none of the old Wix records came across. Settings changed from Cloudflare's
@@ -261,8 +263,26 @@ The domain is the one thing that must never be lost.
 - If the domain ever lapses, renew it at Squarespace right away; there is a
   short grace period after the expiry date.
 
+## Search engines
+
+Set up on 2026-12-05, both under Andrii's own sign-in, both $0:
+
+- **Google Search Console:** a Domain property for `andriibarabash.com`
+  (covers `www` and `http`), verified by the TXT record above. Sitemap
+  submitted: `https://andriibarabash.com/sitemap.xml`.
+- **Bing Webmaster Tools:** the site `https://andriibarabash.com/`, verified
+  by the CNAME record above, added by hand rather than imported from Google
+  (an import would give Microsoft standing access to Search Console). Same
+  sitemap submitted.
+
+New pages are listed in the sitemap on every build, so nothing needs
+resubmitting. To ask for a page to be crawled sooner, use URL Inspection →
+Request indexing in Search Console.
+
 ## Still to add
 
+- **Site link on LinkedIn and X:** add https://andriibarabash.com to both
+  profiles (GitHub's profile already has it).
 - **Prototype repo link:** when the repo is public, put its URL in `repo:` in
   `content/projects/stablecoin-payout-prototype/index.md` and refresh the page
   from the live README. Until then the page says the code is being prepared.
