@@ -111,6 +111,14 @@ for AI assistants) and `andrii-barabash.vcf`.
    the piece's share image; it needs no other setup.
 4. `npm run check`, then commit.
 
+## Headshot
+
+`static/andrii-barabash.jpg` (800 × 800, sRGB, no camera or location data) is
+the LinkedIn profile photo, added 2026-12-05. The About page shows it with a
+download link for press, prints it small beside the name, and the Person
+structured data uses it. To replace it, save a new JPEG under the same name;
+the build reads its size from the file.
+
 ## Share image
 
 `static/share.png` (1200 × 630) is the image social sites show for every page
@@ -120,10 +128,6 @@ After changing either, run `npm run share-image` to render
 
 ## Still to add
 
-- **Headshot:** save the LinkedIn profile photo as `static/andrii-barabash.jpg`.
-  The About page shows it, with a download link, and the Person structured data
-  gets an image, once the file exists. Until then the site has no photo and
-  `npm run check` warns about it.
 - **Prototype repo link:** when the repo is public, put its URL in `repo:` in
   `content/projects/stablecoin-payout-prototype/index.md` and refresh the page
   from the live README. Until then the page says the code is being prepared.

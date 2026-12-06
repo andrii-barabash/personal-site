@@ -424,6 +424,13 @@ blockquote {
     font: 600 20pt/1.1 var(--condensed);
   }
 
+  /* A small photo in the top right corner, beside the name. */
+  .headshot {
+    float: right;
+    width: 2.4cm;
+    margin: 0 0 6pt 12pt;
+  }
+
   .site-header,
   main,
   .site-footer {

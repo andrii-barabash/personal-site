@@ -71,9 +71,9 @@ ${e.degrees.map((d) => `<p class="role">${esc(d)}</p>`).join('\n')}
     : '';
 
   return `<h1 class="no-print">About</h1>
+${photo}
 <p class="print-only print-name">${esc(site.name)}</p>
 <p class="print-only">${esc(site.positioning)}<br>${esc(site.url.replace(/^https:\/\//, ''))} · ${esc(site.email)} · ${esc(site.location)}</p>
-${photo}
 ${bioHtml}
 <section aria-labelledby="career">
 <h2 id="career">Career</h2>
