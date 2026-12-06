@@ -17,6 +17,7 @@ import { about, contact, home, notFound, vcard } from './templates/pages.mjs';
 import { latestList, moneyMoved, piecePage, writingIndex } from './templates/writing.mjs';
 import { projectPage, projectsIndex } from './templates/projects.mjs';
 import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
+import { aboutGraph, blogPosting, homeGraph } from './templates/structured-data.mjs';
 import { relativeUrl } from './templates/util.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -26,6 +27,7 @@ const DIST = join(ROOT, 'dist');
 // Build into a private folder and swap it in at the end, so dist/ is never half-written.
 const OUT = join(ROOT, `.dist-tmp-${process.pid}`);
 const HEADSHOT = join(STATIC, 'andrii-barabash.jpg');
+const SHARE_IMAGE = join(STATIC, 'share.png');
 const allowTodo = process.argv.includes('--allow-todo');
 
 const MONEY_MOVED_FEED = { href: '/money-moved/feed.xml', title: 'Money, Moved' };
@@ -201,15 +203,28 @@ async function build() {
   const notes = [];
   if (!headshot) notes.push('No headshot yet: add static/andrii-barabash.jpg (the About page shows it once it exists).');
 
+  // Every page shares the default image unless it has its own (a piece's cover.png).
+  if (!existsSync(SHARE_IMAGE)) throw new Error('static/share.png is missing: run `npm run share-image`.');
+  const shareImage = { path: '/share.png', ...pngSize(await readFile(SHARE_IMAGE)), alt: site.share_image_alt };
+  const imageFor = (piece) =>
+    piece.cover ? { path: `${piece.path}cover.png`, width: piece.cover.width, height: piece.cover.height, alt: piece.coverAlt } : shareImage;
+
   const pages = [
     {
       path: '/',
       meta: site.pages.home,
       lastmod: pieces[0].date,
       preloadFonts: ['IBMPlexSansCondensed-SemiBold-Latin1.woff2'],
+      jsonLd: homeGraph(site, { headshot }),
       render: (p) => home(site, p, { latest: latestList(p, pieces.slice(0, 3)) }),
     },
-    { path: '/about/', meta: site.pages.about, ogType: 'profile', render: (p) => about(site, p, { bioHtml: renderMarkdown(bio), career, headshot }) },
+    {
+      path: '/about/',
+      meta: site.pages.about,
+      ogType: 'profile',
+      jsonLd: aboutGraph(site, { headshot }),
+      render: (p) => about(site, p, { bioHtml: renderMarkdown(bio), career, headshot }),
+    },
     { path: '/contact/', meta: site.pages.contact, render: (p) => contact(site, p) },
     { path: '/writing/', meta: site.pages.writing, lastmod: pieces[0].date, render: (p) => writingIndex(site, p, { pieces }) },
     {
@@ -231,6 +246,9 @@ async function build() {
         path: piece.path,
         meta: { title: `${piece.title} | ${site.name}`, description: piece.description },
         ogType: 'article',
+        published: piece.date,
+        image: imageFor(piece),
+        jsonLd: blogPosting(site, piece, imageFor(piece)),
         piece,
         lastmod: piece.date,
         feeds: piece.type === 'newsletter' ? [MONEY_MOVED_FEED] : [],
@@ -240,7 +258,14 @@ async function build() {
   ];
 
   for (const { path, meta, render, ...rest } of pages) {
-    const page = { path, title: meta.title, description: meta.description, url: (to) => relativeUrl(path, to), ...rest };
+    const page = {
+      path,
+      title: meta.title,
+      description: meta.description,
+      url: (to) => relativeUrl(path, to),
+      image: shareImage,
+      ...rest,
+    };
     await writePage(path, layout(site, page, render(page)));
   }
 
@@ -252,7 +277,14 @@ async function build() {
   }
 
   // The 404 page is served at any depth, so its links are root-relative.
-  const missing = { path: '/404.html', noindex: true, title: site.pages.notfound.title, description: site.pages.notfound.description, url: (to) => to };
+  const missing = {
+    path: '/404.html',
+    noindex: true,
+    title: site.pages.notfound.title,
+    description: site.pages.notfound.description,
+    url: (to) => to,
+    image: shareImage,
+  };
   await writeFile(join(OUT, '404.html'), layout(site, missing, notFound(site, missing)));
 
   await writeFile(join(OUT, 'andrii-barabash.vcf'), vcard(site));

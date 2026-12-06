@@ -18,6 +18,20 @@ social:
   - name: GitHub
     url: https://github.com/andrii-barabash
 
+# Structured data (schema.org JSON-LD) only. Topics come from the positioning
+# line and the bio; alumniOf lists the university that gave his degrees.
+topics:
+  - AI agents that pay
+  - Agent payments
+  - Stablecoin money movement
+  - Stablecoin rails
+  - Product management
+alumni_of:
+  - Taras Shevchenko National University of Kyiv
+
+# The default share image (static/share.png, made by `npm run share-image`).
+share_image_alt: "Andrii Barabash. Product manager. AI agents that pay and stablecoin money movement."
+
 # Home: two sentences on what he does now, from the bio.
 home_intro: I'm a product manager who builds. What I care most about now is how AI agents will move money.
 

@@ -1,4 +1,5 @@
 import { esc } from './util.mjs';
+import { jsonLdScript } from './structured-data.mjs';
 
 // Only same-origin resources may load. This also enforces "no third-party
 // requests at runtime". The site ships no JavaScript, so scripts are off.
@@ -14,9 +15,10 @@ const NAV = [
 /**
  * The page shell shared by every page.
  * `page.url(path)` turns a site path into a URL that works from this page.
+ * `page.image` is the share image ({ path, width, height, alt }); `page.jsonLd` is optional.
  */
 export function layout(site, page, main) {
-  const { url } = page;
+  const { url, image } = page;
   const canonical = site.url + page.path;
   const preloads = ['IBMPlexSans-Regular-Latin1.woff2', ...(page.preloadFonts ?? [])]
     .map((file) => `<link rel="preload" href="${url(`/fonts/${file}`)}" as="font" type="font/woff2" crossorigin>`)
@@ -45,13 +47,17 @@ ${page.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="cano
 <meta property="og:title" content="${esc(page.title)}">
 <meta property="og:description" content="${esc(page.description)}">
 <meta property="og:url" content="${esc(canonical)}">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${esc(site.url + image.path)}">
+<meta property="og:image:width" content="${image.width}">
+<meta property="og:image:height" content="${image.height}">
+<meta property="og:image:alt" content="${esc(image.alt)}">
+${page.published ? `<meta property="article:published_time" content="${page.published}">\n` : ''}<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F2F2F2">
 ${preloads}
 <link rel="stylesheet" href="${url('/css/site.css')}">
 <link rel="icon" href="${url('/favicon.svg')}" type="image/svg+xml">
 ${feeds}
-</head>
+${page.jsonLd ? `${jsonLdScript(page.jsonLd)}\n` : ''}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
