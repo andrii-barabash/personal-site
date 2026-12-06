@@ -59,6 +59,9 @@ html {
   color: var(--ink);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Room for the scrollbar on every page, so nothing shifts sideways between
+     pages that scroll and pages that don't. */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -74,13 +77,21 @@ body {
   }
 }
 
-/* One column, about 65 characters wide. */
+/* One frame for every page (Andrii's call, 2026-12-06): the site name, the
+   menu and the footer span it, and the text is one column about 65 characters
+   wide at its left edge. The frame is 88rem at most and centred on very wide
+   screens, so every page starts at the same left edge. */
 .site-header,
 main,
 .site-footer {
-  max-width: calc(65ch + 2.5rem);
+  max-width: calc(88rem + 2.5rem);
   margin-inline: auto;
   padding-inline: 1.25rem;
+}
+
+main {
+  max-width: calc(65ch + 2.5rem);
+  margin-left: max(0px, (100% - (88rem + 2.5rem)) / 2);
 }
 
 /* Links: blue and underlined. */
@@ -232,7 +243,7 @@ h2 .label {
 
 /* Home */
 .overprint {
-  margin: 2.25rem 0 1.75rem;
+  margin: 2.5rem 0 1.75rem;
   font-size: clamp(3.75rem, 1.25rem + 13vw, 7.5rem);
   line-height: 0.8;
   letter-spacing: -0.01em;
@@ -506,10 +517,10 @@ blockquote {
 }
 
 /* Reports read like a paper (Andrii's call, 2026-12-06). The text keeps the
-   site's 65-character column, aligned left; the sections with tables use the
-   full page width, so no table scrolls, and each row's sources sit at its right
-   end, level with the row they back. Mobile first: one column, every table row
-   stacked; from 72em the page widens and tables are tables. */
+   site's 65-character column; the sections with tables use the whole frame, so
+   no table scrolls, and each row's sources sit at its right end, level with the
+   row they back. Mobile first: one column, every table row stacked; from 72em
+   the main area widens and tables are tables. */
 
 .notes {
   font-size: 0.9375rem;
@@ -600,11 +611,9 @@ blockquote {
 }
 
 @media (min-width: 72em) {
-  /* The header, the text and the footer share one left edge with the tables;
-     the site name sits above the text and the menu ends where the tables end. */
-  .wide .site-header,
-  .wide main,
-  .wide .site-footer {
+  /* A report's main area fills the whole frame, so its tables end where the
+     menu ends; its text keeps the column every other page has. */
+  .wide main {
     max-width: calc(88rem + 2.5rem);
   }
 
