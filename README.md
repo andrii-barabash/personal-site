@@ -275,14 +275,14 @@ Set up on 2026-12-05, both under Andrii's own sign-in, both $0:
   (an import would give Microsoft standing access to Search Console). Same
   sitemap submitted.
 
+The site address is also on Andrii's LinkedIn, X and GitHub profiles.
+
 New pages are listed in the sitemap on every build, so nothing needs
 resubmitting. To ask for a page to be crawled sooner, use URL Inspection →
 Request indexing in Search Console.
 
 ## Still to add
 
-- **Site link on LinkedIn and X:** add https://andriibarabash.com to both
-  profiles (GitHub's profile already has it).
 - **Prototype repo link:** when the repo is public, put its URL in `repo:` in
   `content/projects/stablecoin-payout-prototype/index.md` and refresh the page
   from the live README. Until then the page says the code is being prepared.
