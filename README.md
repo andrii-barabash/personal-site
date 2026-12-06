@@ -145,6 +145,10 @@ After changing either, run `npm run share-image` to render
 | Build output directory | `dist` |
 | Node version | 24, read from `.nvmrc` |
 | Custom domains | `andriibarabash.com` and `www.andriibarabash.com` |
+| Access to GitHub | the "Cloudflare Workers and Pages" GitHub app, installed on this repo only (change or revoke it on GitHub: Settings → Applications) |
+
+Set up on 2026-12-05. The default address, https://andriibarabash.pages.dev,
+keeps working next to the custom domains.
 
 `npm run build:cloudflare` runs `npm run check` (without Lighthouse and the
 clean-clone test, which need Chrome and Git history), so **a failing check
@@ -166,20 +170,35 @@ and works anywhere.
 
 ## DNS
 
-DNS moves from Wix to Cloudflare, because Cloudflare Pages can serve the bare
-domain (`andriibarabash.com`, not only `www.`) only when Cloudflare runs the
-domain's DNS. The registrar stays Squarespace Domains.
+Cloudflare runs the domain's DNS since 2026-12-05 (before that, Wix did).
+Cloudflare Pages can serve the bare domain (`andriibarabash.com`, not only
+`www.`) only when Cloudflare runs the DNS. The registrar stays Squarespace
+Domains.
 
 | Name | Type | Value | Note |
 |---|---|---|---|
-| (nameservers, at Squarespace) | NS | the two `*.ns.cloudflare.com` names Cloudflare assigns | replaces `ns8.wixdns.net` and `ns9.wixdns.net` |
-| `andriibarabash.com` | CNAME | `andriibarabash.pages.dev` | added by Pages when the custom domain is added; proxied |
+| (nameservers, at Squarespace) | NS | `cosmin.ns.cloudflare.com`, `natasha.ns.cloudflare.com` | replaced `ns8.wixdns.net` and `ns9.wixdns.net` |
+| `andriibarabash.com` | CNAME | `andriibarabash.pages.dev` | added by Pages when the custom domain was added; proxied |
 | `www.andriibarabash.com` | CNAME | `andriibarabash.pages.dev` | the same; the canonical URL on every page is the bare domain |
-| `andriibarabash.com` | TXT | `v=spf1 -all` | optional: the domain sends no email, so no one can send as it |
-| `_dmarc.andriibarabash.com` | TXT | `v=DMARC1; p=reject;` | optional, same reason |
+| `andriibarabash.com` | TXT | `v=spf1 -all` | the domain sends no email, so no one can send as it |
+| `_dmarc.andriibarabash.com` | TXT | `v=DMARC1; p=reject;` | the same reason; change both if email on the domain is added |
 
-The old Wix records (`185.230.63.107`, `.171`, `.186` and `cdn3.wixdns.net`)
-must be deleted from Cloudflare after it imports them.
+The Cloudflare zone is on the Free plan. Its records were entered by hand, so
+none of the old Wix records came across. Settings changed from Cloudflare's
+defaults, so that visitors get exactly the files the build writes:
+
+- **Email Address Obfuscation: off** (Security → Settings). When on, it
+  replaces the email address on Home, About and Contact with
+  "[email protected]" plus a decoding script, and the site's
+  Content-Security-Policy blocks every script, so visitors would see neither
+  the address nor a working mailto link.
+- **Bot Preference Sync: off**, so Cloudflare doesn't add its own lines to
+  `robots.txt`.
+
+The AI-crawler settings stay at Cloudflare's default, Allow, which matches
+`robots.txt` and `llms.txt`. To confirm the live site still matches the build,
+compare a page: `curl -s https://andriibarabash.com/contact/ | diff - dist/contact/index.html`
+after `npm run build` prints nothing.
 
 ## Runbooks
 
