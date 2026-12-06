@@ -113,12 +113,28 @@ for AI assistants) and `andrii-barabash.vcf`.
    URL: `/writing/<slug>/`. Never change it after publishing.
 2. Put the text in `index.md`, word for word, under front matter with `title`,
    `description` (the meta description, written by hand), `date`, `type`
-   (`newsletter`, `build-note` or `post`) and `original` (the LinkedIn URL).
-   Newsletter issues also have `series: Money, Moved` and `issue: <number>`.
+   (`newsletter`, `build-note`, `post` or `report`) and `original` (the LinkedIn
+   URL). Newsletter issues also have `series: Money, Moved` and `issue: <number>`.
    Posts list their first-comment links under `sources:`.
+   A `report` is first published here, so it has no `original`. It cites its
+   sources as notes, in Markdown's footnote form: `[^id]` where a source backs
+   the text (in a table, in the row's first cell), and `[^id]: Label: URL` on a
+   line of its own under `## Sources`. The build numbers the notes in the order
+   they are defined and fails on a note that is cited but not defined, or the
+   other way round.
 3. Images go in the same folder. A `cover.png` is shown at the top and used as
    the piece's share image; it needs no other setup.
 4. `npm run check`, then commit.
+
+A report gets a wider page than the rest of the site, laid out like a paper.
+From 72em (1152 px) up, the text and section headings stay in the usual
+65-character column, and the sections with tables break out to the full width
+(up to 88rem), so no table scrolls and every table's columns line up. Each
+row's notes sit in a "Sources" column at its right end, level with the row,
+and the full numbered list stays under `## Sources`. On narrower screens it is
+one column and each table row is stacked, every value under its column's name.
+The layout comes from the Markdown's `##` headings (`reportArticle` in
+`templates/writing.mjs`), so a new report needs no setup.
 
 ## Headshot
 

@@ -79,6 +79,8 @@ const markdownWords = (md) =>
   wordsOf(
     decode(
       md
+        .replace(/^\[\^[^\]\s]+\]:\s+/gm, '') // a note's id where it is defined
+        .replace(/\[\^[^\]\s]+\]/g, ' ') // where a note is cited
         .replace(/!\[[^\]]*\]\((?:[^()\s]|\([^()]*\))*\)/g, ' ') // images: alt text is not body text
         .replace(/\]\((?:[^()\s]|\([^()]*\))+(?:\s+"[^"]*")?\)/g, '] ') // link targets
         .replace(/\\([\\`*_{}[\]()#+\-.!|>~])/g, '$1'), // Markdown escapes
@@ -223,9 +225,17 @@ const metaContent = (page, key) =>
   page.tags.filter((t) => t.name === 'meta' && (t.attrs.name === key || t.attrs.property === key)).map((t) => t.attrs.content);
 const linkHref = (page, rel) => page.tags.filter((t) => t.name === 'link' && t.attrs.rel === rel).map((t) => t.attrs.href);
 const isExternal = (url) => /^(https?:)?\/\//i.test(url) && new URL(url, site.url).host !== HOST;
-const articleBodyOf = (page) => page.html.match(/<article>[\s\S]*?<\/header>([\s\S]*?)<\/article>/)?.[1] ?? '';
-/** Text only screen readers hear, such as "(opens in a new tab)", isn't part of a piece. */
-const withoutAdditions = (html) => html.replace(/<span class="vh">[\s\S]*?<\/span>/g, '');
+const articleBodyOf = (page) => page.html.match(/<article\b[^>]*>[\s\S]*?<\/header>([\s\S]*?)<\/article>/)?.[1] ?? '';
+/**
+ * What the build adds to a piece isn't part of its words: text only screen readers
+ * hear, such as "(opens in a new tab)", the numbers where notes are cited, and the
+ * "Sources" cell that repeats a table row's notes (the full list is checked).
+ */
+const withoutAdditions = (html) =>
+  html
+    .replace(/<(td|th)\b[^>]*class="row-sources"[^>]*>[\s\S]*?<\/\1>/g, '')
+    .replace(/<sup class="note-ref">[\s\S]*?<\/sup>/g, '')
+    .replace(/<span class="vh">[\s\S]*?<\/span>/g, '');
 /** The Money, Moved issues, oldest first, as listed on /money-moved/. */
 const issuePaths = tagsOf(find('/money-moved/').html.match(/<ol class="entries">([\s\S]*?)<\/ol>/)?.[1] ?? '')
   .filter((t) => t.name === 'a')
@@ -394,7 +404,7 @@ await check('6. Sitemap lists every page; feeds are valid with full text; robots
       if (!page) continue;
       const content = decode(entry.match(/<content type="html">([\s\S]*?)<\/content>/)?.[1] ?? '');
       const full = textOf(withoutAdditions(articleBodyOf(page)));
-      if (!textOf(content).startsWith(full) || full.length < 500) out.problems.push(`${name}: entry ${path} doesn't carry the page's full text`);
+      if (!textOf(withoutAdditions(content)).startsWith(full) || full.length < 500) out.problems.push(`${name}: entry ${path} doesn't carry the page's full text`);
       for (const img of tagsOf(content).filter((t) => t.name === 'img')) {
         if (!img.attrs.alt?.trim()) out.problems.push(`${name}: image without alt text in ${path}`);
       }

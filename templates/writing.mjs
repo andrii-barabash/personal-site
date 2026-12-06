@@ -68,8 +68,7 @@ ${next ? `<p>Next issue: <a href="${url(next.path)}" rel="next">${esc(next.title
 </nav>`
       : `<nav class="pager" aria-label="More writing"><p><a href="${url('/writing/')}">All writing</a></p></nav>`;
 
-  return `<article>
-<header class="article-header">
+  const header = `<header class="article-header">
 <p class="label">${esc(piece.typeLabel)}${series}</p>
 <h1>${esc(piece.title)}</h1>
 <p class="label"><time datetime="${piece.date}">${esc(piece.dateText)}</time>${
@@ -77,8 +76,37 @@ ${next ? `<p>Next issue: <a href="${url(next.path)}" rel="next">${esc(next.title
       ? ` · <a href="${esc(piece.original)}">First published on LinkedIn<span aria-hidden="true">&nbsp;↗</span></a>`
       : ' · First published here'
   }</p>
-</header>
+</header>`;
+
+  const article =
+    piece.type === 'report'
+      ? reportArticle(piece, header)
+      : `<article>
+${header}
 ${articleBody(page, piece)}
-</article>
+</article>`;
+  return `${article}
 ${issueNav}`;
+}
+
+/**
+ * A report reads like a paper. On a wide screen the text keeps the site's
+ * 65-character column, and the sections with tables break out to the full
+ * width of the page, so no table scrolls; each row's sources sit at its right
+ * end, level with the row they back. On a narrow screen everything is one
+ * column and each table row is stacked. The page keeps the Markdown's order,
+ * so screen readers and the feeds read it in the same order as the source file.
+ */
+function reportArticle(piece, header) {
+  const sections = piece.html.split(/(?=<h2[\s>])/);
+  const blocks = [];
+  for (const html of sections) {
+    const wide = html.includes('<table');
+    if (blocks.at(-1)?.wide === wide) blocks.at(-1).html += html;
+    else blocks.push({ wide, html });
+  }
+  return `<article class="report">
+${header}
+${blocks.map((b) => `<div class="${b.wide ? 'report-wide' : 'report-text'}">\n${b.html}</div>`).join('\n')}
+</article>`;
 }

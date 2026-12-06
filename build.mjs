@@ -56,20 +56,46 @@ async function readMarkdown(path) {
  * - headings with no text are left out;
  * - lines holding only spaces or non-breaking spaces count as blank lines,
  *   so they separate paragraphs as they did in the original post;
- * - with `breaks`, a single line break stays a line break (used for LinkedIn posts).
+ * - with `breaks`, a single line break stays a line break (used for LinkedIn posts);
+ * - tables name each cell's column in `data-label` and keep explicit ARIA roles, so on a
+ *   narrow screen the CSS can stack every row and still say which column each value is from;
+ * - notes (footnotes in Markdown's usual form: `[^id]` where a source backs the text,
+ *   `[^id]: Label: https://...` on a line of its own) are numbered in the order they are
+ *   defined and listed where their definitions stand. A note cited in a table row goes
+ *   into the row's own "Sources" cell, next to the row it backs; a note cited in running
+ *   text becomes a superscript number that links to its place in the list.
  */
 function renderMarkdown(source, { breaks = false } = {}) {
-  const text = source
-    .split('\n')
-    .map((line) => (/^\s*$/.test(line) ? '' : line))
-    .join('\n');
+  const { text, notes } = takeNotes(
+    source
+      .split('\n')
+      .map((line) => (/^\s*$/.test(line) ? '' : line))
+      .join('\n'),
+  );
   const md = new Marked({ gfm: true, breaks });
   const depths = md
     .lexer(text)
     .filter((t) => t.type === 'heading' && t.text.trim())
     .map((t) => t.depth);
   const shift = depths.length ? 2 - Math.min(...depths) : 0;
+  const note = (id) => {
+    if (!notes.has(id)) throw new Error(`note [^${id}] is cited but never defined`);
+    notes.get(id).cited = true;
+    return notes.get(id);
+  };
   md.use({
+    extensions: [
+      {
+        name: 'noteRef',
+        level: 'inline',
+        start: (src) => src.indexOf('[^'),
+        tokenizer(src) {
+          const m = /^\[\^([^\]\s]+)\]/.exec(src);
+          return m ? { type: 'noteRef', raw: m[0], id: m[1] } : undefined;
+        },
+        renderer: ({ id }) => `${NOTE_OPEN}${id}${NOTE_CLOSE}`,
+      },
+    ],
     renderer: {
       heading({ tokens, depth }) {
         const inner = this.parser.parseInline(tokens).trim();
@@ -77,9 +103,84 @@ function renderMarkdown(source, { breaks = false } = {}) {
         const level = Math.min(6, depth + shift);
         return `<h${level}>${inner}</h${level}>\n`;
       },
+      table({ header, rows }) {
+        const labels = header.map((cell) => this.parser.parseInline(cell.tokens));
+        const rendered = rows.map((row) => row.map((cell) => this.parser.parseInline(cell.tokens)));
+        const cited = rendered.map((cells) => cells.flatMap((html) => [...html.matchAll(NOTE_RE)].map((m) => note(m[1]))));
+        const withSources = cited.some((list) => list.length);
+        const head = labels.map((label) => `<th role="columnheader" scope="col">${label}</th>`).join('');
+        const body = rendered.map((cells, r) => {
+          const tds = cells.map((html, i) => {
+            const inner = html.replace(NOTE_RE, '').trim();
+            const label = esc(plainText(labels[i] ?? ''));
+            // The first column names the row (the product), so it is the row's header.
+            return i === 0
+              ? `<th role="rowheader" scope="row" data-label="${label}">${inner}</th>`
+              : `<td role="cell" data-label="${label}">${inner}</td>`;
+          });
+          if (withSources) {
+            const items = cited[r].map((n) => `<li><span class="note-number">${n.number}</span> ${n.short}</li>`);
+            tds.push(`<td role="cell" class="row-sources" data-label="Sources">${items.length ? `<ol>${items.join('')}</ol>` : ''}</td>`);
+          }
+          return `<tr role="row">${tds.join('')}</tr>`;
+        });
+        return `<table role="table">
+<thead role="rowgroup"><tr role="row">${head}${withSources ? '<th role="columnheader" scope="col" class="row-sources">Sources</th>' : ''}</tr></thead>
+<tbody role="rowgroup">
+${body.join('\n')}
+</tbody>
+</table>
+`;
+      },
     },
   });
-  return md.parse(text);
+
+  for (const n of notes.values()) {
+    const at = n.text.lastIndexOf(': http');
+    n.full = md.parseInline(n.text);
+    n.short = at === -1 ? md.parseInline(n.text) : `<a href="${esc(n.text.slice(at + 2))}">${md.parseInline(n.text.slice(0, at))}</a>`;
+  }
+  const html = md
+    .parse(text)
+    .replace(NOTE_RE, (m, id) => `<sup class="note-ref"><a href="#note-${note(id).number}">${note(id).number}</a></sup>`)
+    .replace(
+      NOTES_PLACE,
+      () => `<ol class="notes">\n${[...notes.values()].map((n) => `<li id="note-${n.number}">${n.full}</li>`).join('\n')}\n</ol>\n`,
+    );
+  const unused = [...notes.keys()].filter((id) => !notes.get(id).cited);
+  if (unused.length) throw new Error(`notes defined but never cited: ${unused.map((id) => `[^${id}]`).join(', ')}`);
+  return html;
+}
+
+// Where a note is cited, between rendering and placing it (private-use characters never occur in the content).
+const NOTE_OPEN = '';
+const NOTE_CLOSE = '';
+const NOTE_RE = /([^]+)/g;
+const NOTES_PLACE = '<!-- notes -->\n';
+
+/** Pull `[^id]: text` lines out of a Markdown text; the list goes where the first one stood. */
+function takeNotes(markdown) {
+  const notes = new Map();
+  const lines = [];
+  for (const line of markdown.split('\n')) {
+    const m = line.match(/^\[\^([^\]\s]+)\]:\s+(.+)$/);
+    if (!m) {
+      lines.push(line);
+      continue;
+    }
+    if (notes.has(m[1])) throw new Error(`note [^${m[1]}] is defined twice`);
+    if (!notes.size) lines.push(NOTES_PLACE.trim());
+    notes.set(m[1], { number: notes.size + 1, text: m[2], cited: false });
+  }
+  return { text: lines.join('\n'), notes };
+}
+
+/** The text of an HTML fragment, tags and entities removed. */
+function plainText(html) {
+  return html
+    .replace(/<[^>]*>/g, '')
+    .replace(/&[#\w]+;/g, ' ')
+    .trim();
 }
 
 /**
@@ -102,14 +203,6 @@ function newTabForOtherSites(html, ownHost) {
     const note = inner.includes('(opens in a new tab)') ? '' : '<span class="vh"> (opens in a new tab)</span>';
     return `<a${withTarget}>${inner}${note}</a>`;
   });
-}
-
-/** Wide tables scroll sideways inside a focusable region, so the page itself never scrolls sideways. */
-function wrapTables(html) {
-  let n = 0;
-  return html
-    .replace(/<table>/g, () => `<div class="table-wrap" role="region" aria-label="Comparison table ${++n}" tabindex="0"><table>`)
-    .replace(/<\/table>/g, '</table></div>');
 }
 
 /** "2026-11-02" -> "Nov 2, 2026" */
@@ -187,7 +280,7 @@ async function loadWriting() {
       path: `/writing/${slug}/`,
       dateText: dateText(date),
       typeLabel: TYPE_LABELS[data.type],
-      html: wrapTables(renderMarkdown(body, { breaks: data.type !== 'newsletter' && !OWN_TYPES.has(data.type) })),
+      html: renderMarkdown(body, { breaks: data.type !== 'newsletter' && !OWN_TYPES.has(data.type) }),
     });
   }
   return pieces.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.slug < b.slug ? -1 : 1));
@@ -288,6 +381,8 @@ async function build() {
         image: imageFor(piece),
         jsonLd: blogPosting(site, piece, imageFor(piece)),
         piece,
+        // A report's tables and side column use the width beside the text column.
+        wide: piece.type === 'report',
         lastmod: piece.date,
         feeds: piece.type === 'newsletter' ? [MONEY_MOVED_FEED] : [],
         render: (p) => piecePage(site, p, { piece, prev: issues[i - 1], next: issues[i + 1] }),

@@ -505,28 +505,194 @@ blockquote {
   }
 }
 
-/* Wide comparison tables (reports): scroll sideways inside their own region. */
-.table-wrap {
-  overflow-x: auto;
-  margin: 1.5rem 0;
+/* A length, so 65ch is worked out in the font where it's set, not where it's used. */
+@property --measure {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
 }
-.table-wrap:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
+
+/* Reports read like a paper (Andrii's call, 2026-12-06). The text keeps the
+   site's 65-character column; the sections with tables break out to the full
+   page width, so no table scrolls, and each row's sources sit at its right end,
+   level with the row they back. Mobile first: one column, every table row
+   stacked; from 72em the page widens and tables are tables. */
+
+.notes {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
-.table-wrap table {
-  border-collapse: collapse;
-  min-width: 68rem;
-  font-size: 0.85rem;
-  line-height: 1.4;
+
+.note-number {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--gray);
 }
-.table-wrap th,
-.table-wrap td {
+
+/* Tables, stacked: one block per row, each value next to its column's name. */
+.report table,
+.report thead,
+.report tbody,
+.report tr,
+.report th,
+.report td {
+  display: block;
+}
+
+.report table {
+  margin: 1rem 0 2.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+/* The header row is read by screen readers, not shown: every value carries its column's name. */
+.report thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.report tbody tr {
+  padding: 0.9rem 0 0.6rem;
+  border-top: 1px solid var(--gray);
+}
+
+.report tbody th {
+  margin-bottom: 0.4rem;
+  font-size: 1.0625rem;
+  font-weight: 400;
   text-align: left;
-  vertical-align: top;
-  padding: 0.5rem 0.75rem 0.5rem 0;
-  border-bottom: 1px solid currentColor;
 }
-.table-wrap th {
-  font-weight: 600;
+
+.report td {
+  padding: 0.25rem 0;
+}
+
+.report td::before {
+  content: attr(data-label);
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  color: var(--gray);
+}
+
+.row-sources ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row-sources li + li {
+  margin-top: 0.3em;
+}
+
+/* Room for the column's name on the left of each value. */
+@media (min-width: 36em) {
+  .report td {
+    display: flow-root;
+    padding-left: 10rem;
+  }
+
+  .report td::before {
+    float: left;
+    width: 9rem;
+    margin-left: -10rem;
+    padding-top: 0.15em;
+  }
+}
+
+@media (min-width: 72em) {
+  .wide main {
+    max-width: calc(88rem + 2.5rem);
+  }
+
+  /* Text and section headings stay where they are on every other page; only
+     the tables, each under its own title, are wider. The column is 65ch of body
+     text, worked out once on .report, so the larger h2 lines up with it. */
+  .report {
+    --measure: 65ch;
+  }
+
+  .report > .article-header,
+  .report-text,
+  .report-wide > h2 {
+    max-width: var(--measure);
+    margin-inline: auto;
+  }
+
+  /* Fixed columns, so the columns of every table on the page line up. */
+  .report table {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin: 0.75rem 0 2.75rem;
+    font-size: 0.875rem;
+  }
+
+  .report thead {
+    display: table-header-group;
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+
+  .report tbody {
+    display: table-row-group;
+  }
+
+  .report tr,
+  .report tbody tr {
+    display: table-row;
+    padding: 0;
+    border: 0;
+  }
+
+  .report th,
+  .report td,
+  .report tbody th {
+    display: table-cell;
+    margin: 0;
+    padding: 0.65rem 1.25rem 0.65rem 0;
+    font-size: inherit;
+    text-align: left;
+    vertical-align: top;
+    border-top: 1px solid var(--gray);
+  }
+
+  .report thead th {
+    padding-block: 0 0.5rem;
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--gray);
+    border-top: 0;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .report tbody tr:first-child > * {
+    border-top: 0;
+  }
+
+  .report td::before {
+    content: none;
+  }
+
+  /* The sources, like notes in a paper's margin: smaller, set apart by space. */
+  .report .row-sources {
+    width: 15%;
+    padding-left: 1.25rem;
+    padding-right: 0;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
 }

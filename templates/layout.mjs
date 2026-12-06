@@ -16,6 +16,7 @@ const NAV = [
  * The page shell shared by every page.
  * `page.url(path)` turns a site path into a URL that works from this page.
  * `page.image` is the share image ({ path, width, height, alt }); `page.jsonLd` is optional.
+ * `page.wide` widens the page for a report, whose tables and side column need the room.
  */
 export function layout(site, page, main) {
   const { url, image } = page;
@@ -58,7 +59,7 @@ ${preloads}
 <link rel="icon" href="${url('/favicon.svg')}" type="image/svg+xml">
 ${feeds}
 ${page.jsonLd ? `${jsonLdScript(page.jsonLd)}\n` : ''}</head>
-<body>
+<body${page.wide ? ' class="wide"' : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
 <a class="site-name" href="${url('/')}"${page.path === '/' ? ' aria-current="page"' : ''}>${esc(site.name)}</a>
