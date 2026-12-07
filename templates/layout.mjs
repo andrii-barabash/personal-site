@@ -1,5 +1,14 @@
 import { esc } from './util.mjs';
 import { jsonLdScript } from './structured-data.mjs';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+// A short hash of the stylesheet, added to its URL so a browser that cached an
+// older copy fetches the new one whenever the styles change.
+const CSS_VERSION = createHash('sha256')
+  .update(readFileSync(new URL('../static/css/site.css', import.meta.url)))
+  .digest('hex')
+  .slice(0, 8);
 
 // Only same-origin resources may load. This also enforces "no third-party
 // requests at runtime". The site ships no JavaScript, so scripts are off.
@@ -57,7 +66,7 @@ ${page.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="cano
 ${page.published ? `<meta property="article:published_time" content="${page.published}">\n` : ''}<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F2F2F2">
 ${preloads}
-<link rel="stylesheet" href="${url('/css/site.css')}">
+<link rel="stylesheet" href="${url('/css/site.css')}?v=${CSS_VERSION}">
 <link rel="icon" href="${url('/favicon.svg')}" type="image/svg+xml">
 ${feeds}
 ${page.jsonLd ? `${jsonLdScript(page.jsonLd)}\n` : ''}</head>
