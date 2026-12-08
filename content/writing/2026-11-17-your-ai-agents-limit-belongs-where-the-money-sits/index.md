@@ -24,8 +24,6 @@ On Thursday night I added a rolling 24-hour cap of 50 test USDC to my personal p
 
 #### 
 
----
-
 #### Key numbers
 
 **$287.0 billion.** How much people and companies held in dollar stablecoins on November 14, per [DefiLlama](https://defillama.com/stablecoins) (read November 15). That's about 4.5 billion dollars less than on November 8.
@@ -38,8 +36,6 @@ On Thursday night I added a rolling 24-hour cap of 50 test USDC to my personal p
 
 #### 
 
----
-
 #### How fast money can be stopped
 
 Around October 29, North Korean hackers the FBI calls TraderTraitor took more than $6 billion from Binance, [the Justice Department says](https://www.justice.gov/opa/pr/justice-department-announces-actions-disrupt-north-koreas-massive-theft-cryptocurrency). By November 2 Tether said it had [frozen over 1.5 billion USDT](https://www.mitrade.com/insights/news/live-news/article-3-2226615-20261104) tied to the attack. Government and private-sector efforts have now frozen over 2.7 billion dollars, less than half the theft, two weeks in. By November 12 the department had court approval to seize or restrain more than 1.2 billion dollars of that.
@@ -47,8 +43,6 @@ Around October 29, North Korean hackers the FBI calls TraderTraitor took more th
 A credit card puts the time limit on the customer instead. You have [60 days from the statement](https://www.consumerfinance.gov/ask-cfpb/how-do-i-dispute-a-charge-on-my-credit-card-bill-en-61/) to dispute a billing error, and if a lost card is used before you report it, [the most you owe is $50](https://www.consumerfinance.gov/ask-cfpb/am-i-responsible-for-charges-on-a-lost-or-stolen-credit-card-en-29/).
 
 #### 
-
----
 
 #### Three signals
 
@@ -61,8 +55,6 @@ A credit card puts the time limit on the customer instead. You have [60 days fro
 **So what.** If your company holds a New York virtual currency license or charter, DFS expects the written policies by May 10, 2027, including checks on the promoters you pay.
 
 #### 
-
----
 
 #### On the calendar
 
@@ -78,8 +70,6 @@ From November 9 to 15, 80 documents filed with the SEC mentioned "stablecoin" ([
 
 #### 
 
----
-
 #### Scorecard
 
 **My bet.** AI agents will pay through checks run by banks, card networks and payment firms, not with a password or card number the customer hands over.
@@ -92,13 +82,9 @@ From November 9 to 15, 80 documents filed with the SEC mentioned "stablecoin" ([
 
 #### 
 
----
-
 #### Building log
 
 **November 12.** A payments product lead had commented under my November 7 build note that the risky moment sits between submitted and confirmed. He was right. A send that errored left me no transaction hash to look up. The prototype now saves the hash when it signs, before broadcasting, and rebroadcasting a dropped payout asks me for a yes. It passes on a local test chain so far.
-
----
 
 #### Your turn
 
@@ -107,7 +93,3 @@ Last issue I said I'd cap an agent at $50. Ryan Dercksen, CEO of ValarIQ, answer
 > *"I'd go lower than $50"*
 
 Where should that cap live, at your bank, on your card or in the agent's app? Mine is the bank or the card, set before I connect anything.
-
----
-
-*Views are my own and not those of my employer, S&P Dow Jones Indices. Public information only; not investment advice.*

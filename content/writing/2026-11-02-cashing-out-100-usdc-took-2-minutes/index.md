@@ -93,7 +93,3 @@ OpenPayd, merging with Titan Acquisition Corp., [filed an interview](https://www
 #### Your turn
 
 What’s the longest a payment app has held your money for a fraud check? Mine was about three minutes, when Coinbase stopped my first send to a new wallet. I’ll share what you tell me in the comments in the next issue.
-
----
-
-*Views are my own and not those of my employer, S&P Dow Jones Indices. Public information only; not investment advice.*

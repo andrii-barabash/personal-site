@@ -22,8 +22,6 @@ After my test I don't think that proof can sit only with whoever runs the agent.
 
 **So what.** If your firm is answering the DFS request, say where a copy of each customer approval lives outside the agent's own system, and who could delete it.
 
----
-
 #### Key numbers
 
 **$269.52 billion.** The total value of stablecoins, by [rwa.xyz's count](https://app.rwa.xyz/) on December 6, down 4.40% from 30 days earlier. Tether's USDT is 171.0 billion of it and Circle's USDC 67.7 billion.
@@ -34,15 +32,11 @@ After my test I don't think that proof can sit only with whoever runs the agent.
 
 **So what.** In Black Friday week most agent orders came through the same checkout pages people use, not a separate agent route. If you run an online store, ask your fraud provider whether it can tell an agent's order from a person's on those pages.
 
----
-
 #### How fast money can be stopped
 
 On December 1 at 4:24 p.m. ET, an administrator of World Liberty's USD1 stablecoin moved about 27.8 million frozen USD1 out of a wallet tied to the October Binance hack and into a Binance deposit address, [CoinDesk reported](https://www.coindesk.com/markets/2026/12/02/trump-linked-usd1-s-administrator-moves-usd28-million-out-of-binance-hacker-s-wallet). USD1's controls let its administrator move frozen coins without the holder's approval. The amount matches USD1 covered by Abu Dhabi court orders dated November 18, but the blockchain doesn't show which order allowed it.
 
 Someone disputing a credit card charge runs on a written clock instead. You have 60 days after a charge appears on your statement to dispute it, and the card company has 30 days to confirm it received your dispute, [per the CFPB](https://www.consumerfinance.gov/ask-cfpb/how-do-i-dispute-a-charge-on-my-credit-card-bill-en-61/).
-
----
 
 #### Three signals
 
@@ -74,8 +68,6 @@ I read what 12 US products that let an AI agent pay say on their own pages about
 
 From November 30 to December 6, 46 SEC filings mentioned "stablecoin" ([EDGAR full-text search](https://efts.sec.gov/LATEST/search-index?q=%22stablecoin%22&dateRange=custom&startdt=2026-11-30&enddt=2026-12-06)). 75 used "agentic" with "payments", and 11 used "AI agent" with "payments". In the risk list of its [2026 MD&A](https://www.sec.gov/Archives/edgar/data/9631/000119312526484375/d168818dex992.htm), filed December 2, Scotiabank names autonomous AI agents and third-party access to banking information.
 
----
-
 #### Scorecard
 
 **My bet.** AI agents will pay through checks run by banks, card networks and payment firms, not with a password or card number the customer hands over.
@@ -86,14 +78,8 @@ From November 30 to December 6, 46 SEC filings mentioned "stablecoin" ([EDGAR fu
 
 **Strongest against.** In Korea a platform, not a bank, stopped the busiest new agent first. Naver [barred the Pickle app](https://www.koreatimes.co.kr/business/20261204/controversy-surrounding-ai-agents-grows-as-s-korean-companies-restrict-pickle-app) from connecting to its platform from the night of December 1, with Pickle at more than 540,000 downloads in November, and Musinsa restricted proxy use by automated services the same day.
 
----
-
 #### Your turn
 
 Last week's question, where one spending limit for all your agents should live, drew no public answers.
 
 This week, an easier one. Would you accept an AI agent's own log as proof that you approved a payment? Yes or no is enough. Mine is no.
-
----
-
-*Views are my own and not those of my employer, S&P Dow Jones Indices. Public information only; not investment advice.*
