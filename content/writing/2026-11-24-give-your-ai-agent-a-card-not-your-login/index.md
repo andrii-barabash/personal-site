@@ -22,8 +22,6 @@ I see why Citi did it. A login tells the bank someone typed your password, and n
 
 **So what.** Citi's new terms put losses from a shared login on the customer, as far as the law allows. If you build an agent that pays from someone's bank account, use a card token or a connection the bank approved, and never ask for the password.
 
----
-
 #### Key numbers
 
 **$283.4 billion.** Dollar stablecoins in circulation on November 20, by [DefiLlama's count](https://defillama.com/stablecoins) (read November 22). That's about 3.6 billion dollars less than on November 14 and 8.1 billion less than on November 8.
@@ -34,15 +32,11 @@ I see why Citi did it. A login tells the bank someone typed your password, and n
 
 **So what.** Visa is lining up both the banks that issue cards and the companies that accept them to recognize an agent. On Base, the USDC contract checks only the wallet's signature. If you build x402 or other signed-approval payments, check the agent's mandate in the contract or service that receives the money.
 
----
-
 #### The instant payments race
 
 FedNow settled [6.4 million payments worth $370.9 billion](https://www.frbservices.org/resources/financial-services/fednow/quarterly-volume-value-stats) in the third quarter, up from 2.5 million a year earlier, the Federal Reserve says. As volume grew, the average payment halved, from $122,616 to $58,161.
 
 The Clearing House's RTP network is still far ahead. It handled [150 million payments worth $621 billion](https://www.theclearinghouse.org/payment-systems/rtp) in the same quarter and counted more than 1,420 participating banks and credit unions as of October.
-
----
 
 #### Three signals
 
@@ -62,8 +56,6 @@ The Clearing House's RTP network is still far ahead. It handled [150 million pay
 
 From November 16 to 22, 55 documents filed with the SEC mentioned "stablecoin" ([EDGAR full-text search](https://efts.sec.gov/LATEST/search-index?q=%22stablecoin%22&dateRange=custom&startdt=2026-11-16&enddt=2026-11-22)). Another 72 used "agentic" with "payments", and 26 used "AI agent" with "payments". Klarna's [third-quarter release](https://www.sec.gov/Archives/edgar/data/2003292/000162828026074361/exhibitno992earningsrele.htm), filed November 17, lists among the risks in its forward-looking statements its ability to "develop, launch and monetize AI-enabled and agentic commerce products."
 
----
-
 #### Scorecard
 
 **My bet.** AI agents will pay through checks run by banks, card networks and payment firms, not with a password or card number the customer hands over.
@@ -74,12 +66,6 @@ From November 16 to 22, 55 documents filed with the SEC mentioned "stablecoin" (
 
 **Strongest against.** Coinbase is building for payments that no person approves one by one. Brian Armstrong [told CoinDesk on November 17](https://www.coindesk.com/markets/2026/11/17/coinbase-ceo-says-ai-agents-will-account-for-99-9-of-transactions-within-a-decade) that agents will make well over 99.9% of all transactions within a decade, many of them small, real-time payments.
 
----
-
 #### Your turn
 
 Would you give an AI agent your bank login, or only a card? One word works. Mine is card.
-
----
-
-*Views are my own and not those of my employer, S&P Dow Jones Indices. Public information only; not investment advice.*

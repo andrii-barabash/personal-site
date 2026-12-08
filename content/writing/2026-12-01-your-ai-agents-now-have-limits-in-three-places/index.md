@@ -22,8 +22,6 @@ My own payout prototype works that way on a small scale. Every payout counts tow
 
 **So what.** Walmart's limit lives in your Walmart account. If you build an agent that pays at more than one store, keep a running total across all of them in your app and show it before each purchase.
 
----
-
 #### Key numbers
 
 **$272.85 billion.** All the stablecoins people and companies hold, by [rwa.xyz](http://rwa.xyz/)['s count](https://app.rwa.xyz/) on November 29, down 4.97% from 30 days earlier. Tether's USDT is 172.9 billion dollars of it and Circle's USDC 68.4 billion.
@@ -34,8 +32,6 @@ My own payout prototype works that way on a small scale. Every payout counts tow
 
 **So what.** People already let AI help them shop, and far fewer let it pay. If you're building agent checkout for December, keep the step where the shopper sees the total and taps yes, because only 16% in Deloitte's survey said they'd hand that step over.
 
----
-
 #### What idle $10,000 earns
 
 **0.39%.** The FDIC's national average savings rate for November ([FDIC data on FRED](https://fred.stlouisfed.org/series/SNDR)). On 10,000 dollars that's about 39 dollars a year.
@@ -43,8 +39,6 @@ My own payout prototype works that way on a small scale. Every payout counts tow
 **3.78% and 3.84%.** The 7-day APYs of two tokenized US Treasury funds on [rwa.xyz](http://rwa.xyz/) on November 29, BlackRock's [BUIDL](https://app.rwa.xyz/assets/BUIDL) and Franklin Templeton's [BENJI](https://app.rwa.xyz/assets/BENJI), a share of the Franklin OnChain U.S. Government Money Fund. Only BENJI is open to someone with 10,000 dollars: BUIDL is for US qualified purchasers, a wealth test for large investors, with a 5 million dollar minimum, while BENJI takes US retail investors from 20 dollars.
 
 *This is a comparison, not investment advice.*
-
----
 
 #### Three signals
 
@@ -66,8 +60,6 @@ My own payout prototype works that way on a small scale. Every payout counts tow
 
 From November 23 to 29, 69 documents filed with the SEC mentioned "stablecoin" ([EDGAR full-text search](https://efts.sec.gov/LATEST/search-index?q=%22stablecoin%22&dateRange=custom&startdt=2026-11-23&enddt=2026-11-29)). 43 used "agentic" with "payments", and 8 used "AI agent" with "payments". One filer has "stablecoin" in its own name. Stablecoin Development Corp filed an S-3 on November 23, the form a public company uses to register securities for sale.
 
----
-
 #### Scorecard
 
 **My bet.** AI agents will pay through checks run by banks, card networks and payment firms, not with a password or card number the customer hands over.
@@ -78,12 +70,6 @@ From November 23 to 29, 69 documents filed with the SEC mentioned "stablecoin" (
 
 **Strongest against.** A retailer built the limit itself. Walmart keeps Muse's spending limit, purchase approvals and agent purchase history in the shopper's Walmart account, through its own Agent Gateway.
 
----
-
 #### Your turn
 
 If all your AI agents shared one spending limit, where would you want it kept? Your bank, your card or each store. One word works.
-
----
-
-*Views are my own and not those of my employer, S&P Dow Jones Indices. Public information only; not investment advice.*
