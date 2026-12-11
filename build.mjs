@@ -495,8 +495,28 @@ async function audit() {
   return { errors, todos };
 }
 
+/** The About page's press bio in two lengths, in words: [fewest, most]. */
+const PRESS_BIO_WORDS = { press_bio_short: [45, 55], press_bio: [90, 110] };
+const wordCount = (text) => String(text ?? '').trim().split(/\s+/).filter(Boolean).length;
+
+/** The press bios and topics in content/site.md: lengths in range, three topics, each linking to a page here. */
+function checkPressKit(site) {
+  for (const [key, [min, max]] of Object.entries(PRESS_BIO_WORDS)) {
+    const words = wordCount(site[key]);
+    if (words < min || words > max) throw new Error(`content/site.md: ${key} has ${words} words; it needs ${min} to ${max}`);
+  }
+  if (!Array.isArray(site.press_topics) || site.press_topics.length !== 3) throw new Error('content/site.md: press_topics needs three topics');
+  for (const [i, t] of site.press_topics.entries()) {
+    for (const field of ['title', 'text', 'href']) {
+      if (!t[field]) throw new Error(`content/site.md: press_topics ${i + 1} has no ${field}`);
+    }
+    if (!t.href.startsWith('/')) throw new Error(`content/site.md: press_topics ${i + 1} must link to a page on this site`);
+  }
+}
+
 async function build() {
   const { data: site, body: bio } = await readMarkdown(join(CONTENT, 'site.md'));
+  checkPressKit(site);
   const { data: career } = await readMarkdown(join(CONTENT, 'career.md'));
   const pieces = await loadWriting();
   const issues = pieces.filter((p) => p.type === 'newsletter').sort((a, b) => a.issue - b.issue);
@@ -627,7 +647,16 @@ async function build() {
       meta: site.pages.about,
       ogType: 'profile',
       jsonLd: aboutGraph(site, { headshot }),
-      render: (p) => about(site, p, { bioHtml: renderMarkdown(bio), career, headshot }),
+      render: (p) =>
+        about(site, p, {
+          bioHtml: renderMarkdown(bio),
+          career,
+          headshot,
+          pressBios: [
+            { label: 'Short', words: wordCount(site.press_bio_short), text: site.press_bio_short },
+            { label: 'Long', words: wordCount(site.press_bio), text: site.press_bio },
+          ],
+        }),
     },
     { path: '/contact/', meta: site.pages.contact, render: (p) => contact(site, p) },
     { path: '/writing/', meta: site.pages.writing, lastmod: pieces[0].date, render: (p) => writingIndex(site, p, { pieces }) },

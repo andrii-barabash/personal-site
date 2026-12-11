@@ -53,7 +53,15 @@ now:
 # The contact invitation, from the bio.
 contact_line: If you work on agent payments, stablecoin rails or the rules around them, I'd like to compare notes.
 
-# About: third person, for event organizers and journalists. Facts from spec section 8 only.
+# About, "Press bio": third person, in two lengths. Facts from spec section 8
+# and the site's own trackers and build notes only. The build checks the
+# lengths: press_bio_short 45 to 55 words, press_bio 90 to 110.
+press_bio_short: >-
+  Andrii Barabash is a product manager in New York who works on AI agents that
+  pay and stablecoin money movement. He writes Money, Moved, a weekly newsletter
+  on how AI agents will move money, keeps public trackers of AI agent spending
+  limits and bank terms, and tests attacks against his own stablecoin payout
+  prototype.
 press_bio: >-
   Andrii Barabash is a product manager in New York who works on AI agents that
   pay and stablecoin money movement. He writes Money, Moved, a weekly newsletter
@@ -63,6 +71,19 @@ press_bio: >-
   Express, Intellis and Messapps, where he led Vola Finance, a fintech payments
   product. In 12 years across product, design and research he has launched 17
   web and mobile products.
+
+# About, "Topics": three subjects he writes about, each linked to the page on
+# this site that keeps the evidence up to date.
+press_topics:
+  - title: Where an AI agent's spending limit belongs
+    text: who holds the limit when an agent pays, compared product by product
+    href: /trackers/agent-spending-limits/
+  - title: What banks' terms say about AI agents
+    text: who answers for what an agent does in your account, from US banks' own agreements
+    href: /trackers/bank-terms-for-ai-agents/
+  - title: How agent payments break
+    text: every attack he has published against his own payout prototype, with what it found
+    href: /attacks/
 
 # Printed at the bottom of every page.
 disclosure: Views are my own and not those of my employer, S&P Dow Jones Indices. Public information only; not investment advice.
