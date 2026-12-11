@@ -123,8 +123,8 @@ with front matter `title`, `description` (the meta description), `summary` (the
 line on `/trackers/` and in `llms.txt`), `first_published`, `last_checked` and,
 when it grew out of a report, `report` (that report's slug; the report's page
 then links to the tracker). The text is written like a report's: tables under
-`###` headings, the product in bold in each row's first cell with its scope in
-brackets after it, notes for sources, and the change log under
+`###` headings, the product (or bank) in bold in each row's first cell with its
+scope in brackets after it, notes for sources, and the change log under
 `## What changed`, newest date first.
 
 The build makes three things from that one file, so they can't disagree:
@@ -132,10 +132,14 @@ The build makes three things from that one file, so they can't disagree:
 - the page, laid out like a report, with the last-checked date, a CSV link and
   a one-line way to cite it at the top;
 - the CSV, `/trackers/<slug>/<slug>.csv`: one row per table row, with the
-  table's heading as `Group`, the product and its scope apart, every column as
-  plain text, the row's source links and the last-checked date;
+  table's heading as `Group`, the first column (`Product`, `Bank`) and its scope
+  apart, every column as plain text, the row's source links and the
+  last-checked date;
 - `Dataset` structured data, with the CSV as its download and every source
   as `isBasedOn`. No license is stated until Andrii picks one.
+
+Links to other pages on the site are written from the root (`/answers/...`)
+and made relative by the build.
 
 Each month: re-read every source, compare every cell with it, fix what
 changed, add a dated entry under `## What changed` (corrections, changes and
