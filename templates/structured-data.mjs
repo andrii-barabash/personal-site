@@ -67,6 +67,7 @@ export function blogPosting(site, piece, image) {
     headline: piece.title,
     description: piece.description,
     datePublished: piece.date,
+    dateModified: piece.date,
     url: site.url + piece.path,
     mainEntityOfPage: site.url + piece.path,
     inLanguage: 'en',

@@ -93,8 +93,8 @@ in-house code. The built site itself needs none of the tools above.
 content/site.md          name, positioning, bio texts, email, social links, page titles
 content/career.md        career timeline and education
 content/writing/         one folder per piece: <date>-<slug>/index.md (+ images)
-content/trackers/        one folder per tracker: <slug>/index.md
-content/answers/         one folder per answer page: <slug>/index.md
+content/trackers/        one folder per tracker: <slug>/index.md and share.png
+content/answers/         one folder per answer page: <slug>/index.md and share.png
 content/attacks/         the attack catalog: index.md
 content/projects/        one folder per project
 templates/               HTML templates (JavaScript template literals)
@@ -102,7 +102,8 @@ static/                  copied as-is into dist/: fonts, CSS, favicon, share ima
 build.mjs                reads content/, applies templates/, writes dist/
 scripts/dev.mjs          local preview server (uses scripts/serve.mjs)
 scripts/check.mjs        npm run check
-scripts/share-image.*    renders static/share.png
+scripts/share-image.*    renders static/share.png and each tracker's and answer's share.png
+scripts/png-text.mjs     the title stored inside those images, which the build checks
 scripts/indexnow.mjs     tells search engines which pages a deploy changed
 deploy/cloudflare/       Cloudflare Pages response headers (_headers)
 .github/workflows/       the GitHub Pages mirror and the IndexNow ping
@@ -122,7 +123,9 @@ A tracker is a table kept up to date: `/trackers/<slug>/`, listed on
 with front matter `title`, `description` (the meta description), `summary` (the
 line on `/trackers/` and in `llms.txt`), `first_published`, `last_checked` and,
 when it grew out of a report, `report` (that report's slug; the report's page
-then links to the tracker). The text is written like a report's: tables under
+then links to the tracker). `read_more` is optional: the site paths of the
+pieces behind the table, shown as "Read more" at the end, and each of those
+pieces links back to the tracker. The text is written like a report's: tables under
 `###` headings, the product (or bank) in bold in each row's first cell with its
 scope in brackets after it, notes for sources, and the change log under
 `## What changed`, newest date first.
@@ -146,13 +149,17 @@ changed, add a dated entry under `## What changed` (corrections, changes and
 moved sources, or that nothing changed), set `last_checked` to the day of the
 check, then `npm run check` and a pull request.
 
+A new tracker also needs its share image: see [Share image](#share-image).
+
 ## Answers
 
 An answer page takes one question people ask and answers it at
 `/answers/<slug>/`, listed on `/answers/` and in `llms.txt`. Its file is
 `content/answers/<slug>/index.md`, with front matter `title` (the question),
 `description`, `published`, `last_checked` and `read_more` (the site paths of
-the pieces and trackers behind it, shown as "Read more").
+the pieces and trackers behind it, shown as "Read more"; each piece there links
+back to the answer). A new answer, or a new title, needs its share image made
+again: see [Share image](#share-image).
 
 The first paragraph is the answer, 40 to 60 words, so it can be quoted on its
 own; the build fails if it's shorter or longer. Then `## The evidence`, each
@@ -201,7 +208,11 @@ prototype's code.
    other way round.
 3. Images go in the same folder. A `cover.png` is shown at the top and used as
    the piece's share image; it needs no other setup.
-4. `npm run check`, then commit.
+4. Add the piece's path (`/writing/<slug>/`) to the `read_more` of the tracker
+   or answer it supports. Every piece ends with "Kept up to date", a list of
+   the trackers and answers that list it and the attack catalog when an attack
+   comes from it, and the build fails on a piece that nothing lists.
+5. `npm run check`, then commit.
 
 Every page sits in one frame, 88rem wide at most and centred on very wide
 screens. The site name, the menu and the footer span the frame, and the text is
@@ -229,9 +240,18 @@ the build reads its size from the file.
 ## Share image
 
 `static/share.png` (1200 × 630) is the image social sites show for every page
-without its own cover. It repeats the home headline and the positioning line.
-After changing either, run `npm run share-image` to render
-`scripts/share-image.html` again with Chrome, and commit the new PNG.
+without an image of its own. It repeats the home headline and the positioning
+line.
+
+Each tracker and answer has its own `share.png` next to its `index.md`, in the
+same style: what the page is ("Tracker" or "Answer") in blue mono, its title,
+and the name in plain text beside the domain. The title shrinks to fit. Each image stores the text it shows, and the build fails
+if one is missing or its title is out of date.
+
+`npm run share-image` renders all of them again with Chrome (the default from
+`scripts/share-image.html`). Run it after changing the headline or the
+positioning line, adding a tracker or an answer, or changing one's title, and
+commit the new PNGs. Rendering the same text gives the same file.
 
 ## Hosting
 

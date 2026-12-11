@@ -56,8 +56,30 @@ export function articleBody(page, piece) {
   return `${cover}${piece.html}${sources(piece)}`;
 }
 
-export function piecePage(site, page, { piece, prev, next, tracker }) {
+/**
+ * The pages that keep a piece's subject up to date (trackers, answers, the
+ * attack catalog), listed after it. They sit outside the <article>, so the
+ * piece stays word for word as published, on the page and in the feeds.
+ */
+function keptList(page, kept) {
+  if (!kept.length) return '';
+  return `<aside class="kept" aria-labelledby="kept-up-to-date">
+<h2 id="kept-up-to-date">Kept up to date</h2>
+<ul class="entries">
+${kept
+  .map(
+    (k) => `<li><a href="${page.url(k.path)}">${esc(k.title)}</a>
+<span class="label">${esc(k.kind)}, ${esc(k.when)} <time datetime="${k.date}">${esc(k.dateText)}</time></span></li>`,
+  )
+  .join('\n')}
+</ul>
+</aside>
+`;
+}
+
+export function piecePage(site, page, { piece, prev, next, tracker, kept = [] }) {
   const { url } = page;
+  const more = keptList(page, kept);
   const series = piece.type === 'newsletter' ? ` · ${esc(piece.series)}, issue ${piece.issue}` : '';
   const issueNav =
     piece.type === 'newsletter'
@@ -90,7 +112,7 @@ ${header}
 ${articleBody(page, piece)}
 </article>`;
   return `${article}
-${issueNav}`;
+${more}${issueNav}`;
 }
 
 /**

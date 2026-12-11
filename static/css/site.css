@@ -360,6 +360,12 @@ blockquote {
   margin: 0 0 2rem;
 }
 
+/* After an archived piece: the trackers and answers that keep its subject up to date. */
+.kept {
+  max-width: 65ch;
+  margin-top: 3rem;
+}
+
 .pager {
   margin-top: 3rem;
 }

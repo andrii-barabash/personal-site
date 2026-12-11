@@ -25,6 +25,7 @@ import { ATTACK_FIELDS, attacksPage } from './templates/attacks.mjs';
 import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
 import { aboutGraph, answerArticle, blogPosting, dataset, homeGraph } from './templates/structured-data.mjs';
 import { esc, relativeUrl } from './templates/util.mjs';
+import { readPngText, shareText } from './scripts/png-text.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(ROOT, 'content');
@@ -322,10 +323,12 @@ async function loadTrackers() {
     for (const field of ['title', 'description', 'summary', 'first_published', 'last_checked']) {
       if (!data[field]) throw new Error(`${where}: missing "${field}" in front matter`);
     }
+    if (data.read_more && !Array.isArray(data.read_more)) throw new Error(`${where}: "read_more" must be a list of site paths`);
     const first_published = isoDate(data.first_published);
     const last_checked = isoDate(data.last_checked);
     trackers.push({
       ...data,
+      read_more: data.read_more ?? [],
       first_published,
       last_checked,
       slug: name,
@@ -521,12 +524,51 @@ async function build() {
   const imageFor = (piece) =>
     piece.cover ? { path: `${piece.path}cover.png`, width: piece.cover.width, height: piece.cover.height, alt: piece.coverAlt } : shareImage;
 
-  // What an answer's "Read more" links to: a piece or a tracker, by its path.
-  const titleOf = (path, answer) => {
+  // Each tracker and answer has a share image of its own, next to its index.md,
+  // made by `npm run share-image`. It stores the text it shows, so an image
+  // that still shows an old title stops the build.
+  const pageImage = async (section, item, kind) => {
+    const file = join(CONTENT, section, item.slug, 'share.png');
+    const text = shareText(kind, item.title);
+    const buf = existsSync(file) ? await readFile(file) : null;
+    if (!buf || readPngText(buf, 'Title') !== text) {
+      throw new Error(`content/${section}/${item.slug}/share.png is ${buf ? 'out of date' : 'missing'}: run \`npm run share-image\`.`);
+    }
+    return { path: `${item.path}share.png`, file, ...pngSize(buf), alt: text };
+  };
+  for (const tracker of trackers) tracker.image = await pageImage('trackers', tracker, 'Tracker');
+  for (const answer of answers) answer.image = await pageImage('answers', answer, 'Answer');
+
+  // What a tracker's or an answer's "Read more" links to: a piece or a tracker, by its path.
+  const titleOf = (path, where) => {
     const target = [...pieces, ...trackers].find((t) => t.path === path);
-    if (!target) throw new Error(`content/answers/${answer.slug}/index.md: read_more has ${path}, which is not a piece or a tracker`);
+    if (!target) throw new Error(`${where}: read_more has ${path}, which is not a piece or a tracker`);
     return { title: target.title, path };
   };
+
+  // Every archived piece links to the pages that keep its subject up to date:
+  // the trackers and answers that list it under read_more, and the attack
+  // catalog when one of its attacks comes from the piece. A report's own
+  // tracker is named in its header instead.
+  const keptUpToDate = (piece) => [
+    ...trackers
+      .filter((t) => t.read_more.includes(piece.path))
+      .map((t) => ({ kind: 'Tracker', title: t.title, path: t.path, when: 'last checked', date: t.last_checked, dateText: t.checkedText })),
+    ...answers
+      .filter((a) => a.read_more.includes(piece.path))
+      .map((a) => ({ kind: 'Answer', title: a.title, path: a.path, when: 'last checked', date: a.last_checked, dateText: a.checkedText })),
+    ...(catalog.attacks.some((a) => a.source === piece.path)
+      ? [{ kind: 'Attack catalog', title: catalog.title, path: catalog.path, when: 'updated', date: catalog.updated, dateText: catalog.updatedText }]
+      : []),
+  ];
+  const trackerOf = (piece) => trackers.find((t) => t.report && reportOf(t) === piece);
+  for (const piece of pieces) {
+    if (!trackerOf(piece) && keptUpToDate(piece).length === 0) {
+      throw new Error(
+        `${relative(ROOT, piece.dir)}/index.md: no tracker, answer or attack links to this piece. Add its path to the read_more of the tracker or answer it supports.`,
+      );
+    }
+  }
 
   const pages = [
     {
@@ -547,9 +589,15 @@ async function build() {
       path: tracker.path,
       meta: { title: `${tracker.title} | ${site.name}`, description: tracker.description },
       jsonLd: dataset(site, tracker),
+      image: tracker.image,
       wide: true,
       lastmod: tracker.last_checked,
-      render: (p) => trackerPage(site, p, { tracker, report: tracker.report ? reportOf(tracker) : null }),
+      render: (p) =>
+        trackerPage(site, p, {
+          tracker,
+          report: tracker.report ? reportOf(tracker) : null,
+          readMore: tracker.read_more.map((path) => titleOf(path, `content/trackers/${tracker.slug}/index.md`)),
+        }),
     })),
     {
       path: '/attacks/',
@@ -568,9 +616,11 @@ async function build() {
       meta: { title: `${answer.title} | ${site.name}`, description: answer.description },
       ogType: 'article',
       published: answer.published,
-      jsonLd: answerArticle(site, answer, shareImage),
+      image: answer.image,
+      jsonLd: answerArticle(site, answer, answer.image),
       lastmod: answer.last_checked,
-      render: (p) => answerPage(site, p, { answer, readMore: answer.read_more.map((path) => titleOf(path, answer)) }),
+      render: (p) =>
+        answerPage(site, p, { answer, readMore: answer.read_more.map((path) => titleOf(path, `content/answers/${answer.slug}/index.md`)) }),
     })),
     {
       path: '/about/',
@@ -608,7 +658,8 @@ async function build() {
         wide: piece.type === 'report',
         lastmod: piece.date,
         feeds: piece.type === 'newsletter' ? [MONEY_MOVED_FEED] : [],
-        render: (p) => piecePage(site, p, { piece, prev: issues[i - 1], next: issues[i + 1], tracker: trackers.find((t) => t.report && reportOf(t) === piece) }),
+        render: (p) =>
+          piecePage(site, p, { piece, prev: issues[i - 1], next: issues[i + 1], tracker: trackerOf(piece), kept: keptUpToDate(piece) }),
       };
     }),
   ];
@@ -619,14 +670,17 @@ async function build() {
       title: meta.title,
       description: meta.description,
       url: (to) => relativeUrl(path, to),
-      image: shareImage,
       ...rest,
+      image: rest.image ?? shareImage,
     };
     await writePage(path, newTabForOtherSites(layout(site, page, render(page)), ownHost));
   }
 
   // Each tracker's table as CSV, next to its page.
   for (const tracker of trackers) await writeFile(join(OUT, tracker.csvPath), trackerCsv(tracker));
+
+  // Each tracker's and answer's share image, next to its page.
+  for (const { image } of [...trackers, ...answers]) await copyFile(image.file, join(OUT, image.path));
 
   // Images and other files that sit next to a piece are published next to its page.
   for (const piece of pieces) {

@@ -7,6 +7,8 @@ read_more:
   - /writing/wells-fargo-says-what-your-ai-agent-does-is-on-you/
   - /writing/give-your-ai-agent-a-card-not-your-login/
   - /writing/rbi-limits-banks-own-ai-agents-citi-puts-yours-on-you/
+  - /writing/koreas-card-issuers-cant-tell-when-an-ai-agent-pays/
+  - /trackers/bank-terms-for-ai-agents/
   - /trackers/agent-spending-limits/
 ---
 
