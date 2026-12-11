@@ -9,7 +9,7 @@ read_more:
   - /trackers/agent-spending-limits/
 ---
 
-Mostly like any other purchase: a return to the merchant first, then your card's dispute process if the dispute is eligible. Link sends an agent's wrong pick to the agent's platform and says you're responsible for what your agent buys. American Express says that in the future it will cover a registered agent's errors, after you start a return.
+The same channels as any purchase: a merchant return first, then your card's dispute process. Most of these pages don't say whether an agent's wrong pick qualifies. Link sends a wrong pick to the agent's platform and says you're responsible for what your agent buys. American Express plans to cover registered agents' errors, after you start a return.
 
 *This page reports what the companies' terms say. It isn't legal advice.*
 
@@ -21,6 +21,7 @@ Mostly like any other purchase: a return to the merchant first, then your card's
 - **Walmart.** For purchases through Meta's Muse agent: "if something isn’t quite right, Walmart’s return policy still applies." ([Walmart](https://corporate.walmart.com/news/2026/11/black-friday-deals-with-meta-muse))
 - **American Express.** Its [agentic commerce page](https://www.americanexpress.com/en-us/company/agentic-commerce/) says that "In the future", for registered agents, it "will protect eligible customers from charges related to AI agent error". Eligible errors "include transactions where the purchase deviates from the Card Member-authenticated purchase intent", and the protection applies "only after the Card Member has initiated a return (where possible) with the merchant".
 - **Mastercard.** Its September 2026 [white paper](https://www.mastercard.com/content/dam/mccom/shared/news-and-trends/stories/2026/trust-for-agentic-commerce-white-paper/Trust%20for%20agentic%20commerce%20white%20paper.pdf) describes dispute and chargeback tools that use "intent evidence, and audit trails". When the wrong size ships, it says, its Agentic Disputes tool "uses Verifiable Intent’s embedded audit trail to show what was asked, provide clear evidence to resolve the dispute".
+- **Payments made with your bank login.** Several banks' terms count those as authorized by you. See [Who is liable when an AI agent makes a wrong payment?](/answers/who-is-liable-when-an-ai-agent-makes-a-wrong-payment/)
 - **Bank of America.** From January 25, 2027, you "must track any access, actions or instructions made through any AI Agent", and in a disputed transaction the bank may ask what instructions you gave the agent ([agreement, section 1.C](https://www.bankofamerica.com/content/documents/agreement/OBSAUpdateEN.pdf)).
 
 ## My view
