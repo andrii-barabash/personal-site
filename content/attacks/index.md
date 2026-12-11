@@ -13,8 +13,8 @@ attacks:
     source_title: "Break my agent 1 (LinkedIn)"
     asked_by: "A reader."
     question: >-
-      "Two agents each see $80 left in a shared budget and both start a $60
-      order. Does the limit hold?"
+      Two agents each see $80 left in a shared budget and both start a $60
+      order. Does the limit hold?
     test: >-
       Written as a test first: 80 cents left in the budget, and two 60-cent
       payments started at the same moment.
