@@ -1,5 +1,6 @@
 ---
 title: "Who is liable when an AI agent makes a wrong payment?"
+title_tag: "Who is liable when an AI agent makes a wrong payment?"
 description: "Who pays when an AI agent pays wrongly: what Citi, Wells Fargo, Bank of America, Coinbase, Circle, Stripe's Link and American Express say in their own terms."
 published: 2026-12-11
 last_checked: 2026-12-11

@@ -1,6 +1,6 @@
 ---
 title: "Wells Fargo says what your AI agent does is on you"
-description: "Visa tested how often AI shopping agents get it wrong. Wells Fargo decided who pays."
+description: "Visa tested how often AI shopping agents get it wrong. Wells Fargo decided who pays: from November 24, it counts every agent transaction as authorized by you."
 date: 2026-11-11
 type: newsletter
 series: "Money, Moved"

@@ -67,6 +67,9 @@ more for the archive, links, trackers and wording:
 17. No page offers Andrii as a speaker or guest ("available to speak",
     "invite me", "speaking inquiries" and the like). Andrii lifts this himself
     when he decides to.
+18. Every page search engines index has a title of at most 70 characters and a
+    description of 110 to 160, so neither is cut off in search results. See
+    "Titles and descriptions" below.
 
 Lighthouse needs Google Chrome and is fetched with `npx` the first time (pinned
 in `scripts/check.mjs`). Without network, run `npm run check -- --skip-lighthouse`.
@@ -132,6 +135,16 @@ The contact email lives in one place, `content/site.md`.
 The build also writes `feed.xml` (all writing, full text), `money-moved/feed.xml`
 (the newsletter only), `sitemap.xml`, `robots.txt`, `llms.txt` (a short summary
 for AI assistants), `andrii-barabash.vcf` and each tracker's CSV.
+
+## Titles and descriptions
+
+A page's `<title>` is its front matter `title` followed by " | Andrii Barabash".
+When that comes to more than 70 characters, add `title_tag` to the front matter:
+the whole `<title>`, written by hand (usually the title alone, or a shorter form
+of it). The page's `h1`, feeds and share image keep `title`. `description` is
+the meta description, 110 to 160 characters. Check 18 fails on anything longer
+or shorter. The pages in `content/site.md` (Home, About and the lists) set their
+titles there.
 
 ## Trackers
 

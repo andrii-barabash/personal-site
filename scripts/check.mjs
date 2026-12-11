@@ -1,7 +1,7 @@
 // npm run check: the acceptance checks from spec section 10, plus a
 // word-for-word check of the archived writing (13), the rule that links to
-// other sites open in a new tab (14), and checks on the trackers (15, 16) and
-// on what pages offer (17).
+// other sites open in a new tab (14), checks on the trackers (15, 16), on
+// what pages offer (17) and on the length of titles and descriptions (18).
 //
 //   npm run check                         every check, Lighthouse included
 //   npm run check -- --skip-lighthouse    without Lighthouse (no network needed)
@@ -948,6 +948,27 @@ await check('17. No page offers Andrii as a speaker or guest', async (out) => {
     }
   }
   out.notes.push(`${text.size} files searched`);
+});
+
+// 18. Titles and descriptions fit in search results. Ahrefs' Site Audit
+// (2026-12-11) flagged titles over 70 characters, descriptions over 160 and one
+// of 84; 110 is this site's own floor. A page whose "<title> | <site name>" is
+// too long sets `title_tag` by hand.
+await check('18. Titles at most 70 characters; descriptions 110 to 160 (pages search engines index)', async (out) => {
+  const TITLE_MAX = 70;
+  const [DESCRIPTION_MIN, DESCRIPTION_MAX] = [110, 160];
+  let counted = 0;
+  for (const page of pages) {
+    if (metaContent(page, 'robots').some((v) => /noindex/i.test(v ?? ''))) continue;
+    counted += 1;
+    const title = textOf(page.html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '');
+    const description = (metaContent(page, 'description')[0] ?? '').trim();
+    if (title.length > TITLE_MAX) out.problems.push(`${page.path}: title has ${title.length} characters, at most ${TITLE_MAX}: "${title}"`);
+    if (description.length < DESCRIPTION_MIN || description.length > DESCRIPTION_MAX) {
+      out.problems.push(`${page.path}: description has ${description.length} characters, needs ${DESCRIPTION_MIN} to ${DESCRIPTION_MAX}`);
+    }
+  }
+  out.notes.push(`${counted} pages checked`);
 });
 
 // ---------------------------------------------------------------- summary

@@ -1,5 +1,6 @@
 ---
 title: "How do disputes work when an AI agent buys the wrong thing?"
+title_tag: "How do disputes work when an AI agent buys the wrong thing?"
 description: "What happens when an AI agent buys the wrong thing: merchant returns, card disputes, what Link and American Express say, and the record a bank may ask you for."
 published: 2026-12-11
 last_checked: 2026-12-11

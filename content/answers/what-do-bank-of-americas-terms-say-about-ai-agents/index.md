@@ -1,6 +1,6 @@
 ---
 title: "What do Bank of America's terms say about AI agents?"
-description: "What Bank of America's online banking agreement from January 25, 2027 says about AI agents: what counts as one, what is barred, who is liable and how to cut one off."
+description: "Bank of America's online banking agreement from January 25, 2027 on AI agents: what counts as one, what is barred, who is liable and how to cut one off."
 published: 2026-12-11
 last_checked: 2026-12-11
 read_more:
