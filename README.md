@@ -322,7 +322,7 @@ Domains.
 |---|---|---|---|
 | (nameservers, at Squarespace) | NS | `cosmin.ns.cloudflare.com`, `natasha.ns.cloudflare.com` | replaced `ns8.wixdns.net` and `ns9.wixdns.net` |
 | `andriibarabash.com` | CNAME | `andriibarabash.pages.dev` | added by Pages when the custom domain was added; proxied |
-| `www.andriibarabash.com` | CNAME | `andriibarabash.pages.dev` | the same; the canonical URL on every page is the bare domain |
+| `www.andriibarabash.com` | CNAME | `andriibarabash.pages.dev` | the same; must stay proxied, so the redirect rule below can send it to the bare domain |
 | `andriibarabash.com` | TXT | `v=spf1 -all` | the domain sends no email, so no one can send as it |
 | `_dmarc.andriibarabash.com` | TXT | `v=DMARC1; p=reject;` | the same reason; change both if email on the domain is added |
 | `andriibarabash.com` | TXT | `google-site-verification=4orGzDpJJxedeXt3sbGYJbt4HMMt7U4-OD8mxuMnwjU` | proves ownership to Google Search Console; deleting it removes the verification |
@@ -339,6 +339,15 @@ defaults, so that visitors get exactly the files the build writes:
   the address nor a working mailto link.
 - **Bot Preference Sync: off**, so Cloudflare doesn't add its own lines to
   `robots.txt`.
+- **Redirect rule "Redirect www to the bare domain"** (Rules → Redirect
+  Rules, set up 2026-12-11; the Free plan allows 10): when the hostname equals
+  `www.andriibarabash.com`, a 301 to
+  `concat("https://andriibarabash.com", http.request.uri.path)`, with the query
+  string kept. `http://www.` goes straight to the bare domain in one hop.
+  Keep the `www` record and the Pages custom domain: the rule only runs on a
+  proxied hostname. To check it:
+  `curl -sI https://www.andriibarabash.com/about/` shows `301` and
+  `location: https://andriibarabash.com/about/`.
 
 The AI-crawler settings stay at Cloudflare's default, Allow, which matches
 `robots.txt` and `llms.txt`. To confirm the live site still matches the build,
