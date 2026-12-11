@@ -1,10 +1,15 @@
 // npm run check: the acceptance checks from spec section 10, plus a
-// word-for-word check of the archived writing (13) and the rule that links
-// to other sites open in a new tab (14).
+// word-for-word check of the archived writing (13), the rule that links to
+// other sites open in a new tab (14), and checks on the trackers (15, 16) and
+// on what pages offer (17).
 //
 //   npm run check                         every check, Lighthouse included
 //   npm run check -- --skip-lighthouse    without Lighthouse (no network needed)
 //   npm run check -- --skip-clone         without the clean-clone build
+//   npm run check -- --deploy             as the deploy builds run it: a tracker
+//                                         past its monthly check warns instead
+//                                         of failing, so a fix can still ship
+//   npm run check -- --today=2027-01-20   as if run on that day (check 15)
 //
 // Builds the working tree into dist/ first. Exits with 1 if any check fails;
 // warnings are printed but don't fail the run.
@@ -728,6 +733,218 @@ await check('14. Links to other sites open in a new tab and say so to screen rea
     }
   }
   out.notes.push(`${count} links to other sites, all opening in a new tab`);
+});
+
+// 15. Trackers are re-checked every month.
+const TRACKER_MAX_AGE = 35; // days since the last check before check 15 fails
+const TRACKER_DUE_SOON = 28; // days after which it warns that the check is due
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "2026-12-11" -> "Dec 11, 2026", the way the pages write dates. */
+const dateText = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return `${MONTH_NAMES[m - 1]} ${d}, ${y}`;
+};
+const dayMs = 86_400_000;
+const daysBetween = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / dayMs);
+const addDays = (iso, n) => new Date(Date.parse(`${iso}T00:00:00Z`) + n * dayMs).toISOString().slice(0, 10);
+/** Today in New York, where the checks are dated, unless --today=YYYY-MM-DD says otherwise. */
+const TODAY =
+  [...args].find((a) => a.startsWith('--today='))?.slice('--today='.length) ??
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const trackerPages = pages.filter((p) => /^\/trackers\/[^/]+\/$/.test(p.path));
+/** The date a page shows as "Last checked". */
+const lastCheckedOf = (html) => html.match(/Last checked <time datetime="(\d{4}-\d{2}-\d{2})">/)?.[1];
+
+await check(`15. Every tracker was last checked within ${TRACKER_MAX_AGE} days and shows that date the same everywhere`, async (out) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(TODAY) || Number.isNaN(Date.parse(TODAY))) throw new Error(`--today=${TODAY} isn't a date`);
+  const index = find('/trackers/');
+  const llms = text.get(join(DIST, 'llms.txt')) ?? '';
+  if (!trackerPages.length) out.problems.push('no tracker pages');
+  for (const page of trackerPages) {
+    const checked = lastCheckedOf(page.html);
+    if (!checked) {
+      out.problems.push(`${page.path}: no "Last checked" date at the top`);
+      continue;
+    }
+    const age = daysBetween(checked, TODAY);
+    const due = addDays(checked, TRACKER_MAX_AGE);
+    if (age < 0) {
+      out.problems.push(`${page.path}: last checked ${dateText(checked)}, after today (${dateText(TODAY)})`);
+    } else if (age > TRACKER_MAX_AGE) {
+      const line = `${page.path}: last checked ${dateText(checked)}, ${age} days ago; re-check it against its sources and set last_checked`;
+      (args.has('--deploy') ? out.warnings : out.problems).push(line);
+    } else if (age >= TRACKER_DUE_SOON) {
+      out.warnings.push(`${page.path}: the monthly check is due by ${dateText(due)}`);
+    }
+    // The same date on /trackers/ and in llms.txt.
+    const slug = page.path.split('/')[2];
+    const entry = index.html.match(new RegExp(`<li><a href="[^"]*${slug}/">[\\s\\S]*?</li>`))?.[0] ?? '';
+    if (lastCheckedOf(entry) !== checked) out.problems.push(`/trackers/: the entry for ${page.path} doesn't show last checked ${dateText(checked)}`);
+    const line = llms.split('\n').find((l) => l.includes(`](${site.url}${page.path})`)) ?? '';
+    if (!line.includes(`last checked ${dateText(checked)}`)) out.problems.push(`llms.txt: the line for ${page.path} doesn't say last checked ${dateText(checked)}`);
+    out.notes.push(`${page.path}: last checked ${dateText(checked)}, due by ${dateText(due)}`);
+  }
+});
+
+// 16. Each tracker's CSV and Dataset say what its page says.
+/** A cell's text as a reader sees it, without what the build adds (note numbers, screen-reader text). */
+const cellText = (html) => decode(withoutAdditions(html).replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
+
+/** RFC 4180: fields in double quotes, quotes doubled, rows ending in CRLF. */
+function parseCsv(csv) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let quoted = false;
+  for (let i = 0; i < csv.length; i += 1) {
+    const c = csv[i];
+    if (quoted) {
+      if (c !== '"') field += c;
+      else if (csv[i + 1] === '"') {
+        field += '"';
+        i += 1;
+      } else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') {
+      row.push(field);
+      field = '';
+    } else if (c === '\n' || (c === '\r' && csv[i + 1] === '\n')) {
+      if (c === '\r') i += 1;
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = '';
+    } else field += c;
+  }
+  if (field || row.length) rows.push([...row, field]);
+  return rows;
+}
+
+/**
+ * The tables on a tracker page, read back from the HTML: each row's group (the
+ * heading above its table), the bold name in its first cell and the scope in
+ * brackets after it, its other cells, and the links in its Sources cell.
+ */
+function trackerTables(html) {
+  const tables = [];
+  let group = '';
+  for (const m of html.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>|<table\b[^>]*>([\s\S]*?)<\/table>/g)) {
+    if (m[1] !== undefined) {
+      group = cellText(m[1]);
+      continue;
+    }
+    const head = [...(m[2].match(/<thead\b[\s\S]*?<\/thead>/)?.[0] ?? '').matchAll(/<th\b([^>]*)>([\s\S]*?)<\/th>/g)]
+      .filter((h) => !h[1].includes('class="row-sources"'))
+      .map((h) => cellText(h[2]));
+    const rows = [...(m[2].match(/<tbody\b[\s\S]*?<\/tbody>/)?.[0] ?? '').matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/g)].map((r) => {
+      const cells = [...r[1].matchAll(/<(th|td)\b([^>]*)>([\s\S]*?)<\/\1>/g)];
+      const sourcesCell = cells.find((c) => c[2].includes('class="row-sources"'));
+      const own = cells.filter((c) => c !== sourcesCell);
+      const first = own[0]?.[3] ?? '';
+      const named = first.match(/^<strong>([\s\S]*?)<\/strong>([\s\S]*)$/);
+      return {
+        group,
+        product: cellText(named ? named[1] : first),
+        scope: named ? cellText(named[2]).replace(/^\((.*)\)$/s, '$1') : '',
+        cells: own.slice(1).map((c) => cellText(c[3])),
+        sources: [...(sourcesCell?.[3] ?? '').matchAll(/href="([^"]+)"/g)].map((h) => decode(h[1])),
+      };
+    });
+    tables.push({ head, rows });
+  }
+  return tables;
+}
+
+const sameSet = (a, b) => a.length === b.length && new Set(a).size === new Set([...a, ...b]).size;
+
+await check("16. Each tracker's CSV and Dataset match its page: columns, rows, cells, sources and date", async (out) => {
+  for (const page of trackerPages) {
+    const checked = lastCheckedOf(page.html);
+    const tables = trackerTables(page.html);
+    if (!tables.length) {
+      out.problems.push(`${page.path}: no table`);
+      continue;
+    }
+    const head = tables[0].head;
+    for (const t of tables) if (t.head.join('|') !== head.join('|')) out.problems.push(`${page.path}: its tables have different columns`);
+    const rows = tables.flatMap((t) => t.rows);
+
+    // The Dataset in the page's JSON-LD.
+    const nodes = [...page.html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => {
+      try {
+        const data = JSON.parse(m[1]);
+        return data['@graph'] ?? [data];
+      } catch {
+        return []; // check 5 reports JSON that doesn't parse
+      }
+    });
+    const data = nodes.find((n) => n['@type'] === 'Dataset');
+    if (!data) {
+      out.problems.push(`${page.path}: no Dataset`);
+      continue;
+    }
+    const title = cellText(page.html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '');
+    if (data.name !== title) out.problems.push(`${page.path}: Dataset.name "${data.name}" isn't the page title`);
+    if (data.dateModified !== checked) out.problems.push(`${page.path}: Dataset.dateModified ${data.dateModified} isn't the last-checked date ${checked}`);
+    if (JSON.stringify(data.variableMeasured) !== JSON.stringify(head.slice(1))) {
+      out.problems.push(`${page.path}: Dataset.variableMeasured isn't the table's columns after the first`);
+    }
+    const notes = [...(page.html.match(/<ol class="notes">([\s\S]*?)<\/ol>/)?.[1] ?? '').matchAll(/href="([^"]+)"/g)]
+      .map((h) => decode(h[1]))
+      .filter(isExternal);
+    if (!sameSet([...new Set(notes)], data.isBasedOn ?? [])) out.problems.push(`${page.path}: Dataset.isBasedOn isn't the list of sources on the page`);
+
+    // The CSV: the Dataset's download, linked from the page.
+    const csvUrl = data.distribution?.[0]?.contentUrl ?? '';
+    const csvFile = csvUrl.startsWith(site.url) ? fileForUrl(new URL(csvUrl)) : null;
+    if (!csvFile) {
+      out.problems.push(`${page.path}: the Dataset's CSV ${csvUrl} isn't on this site`);
+      continue;
+    }
+    const linked = page.tags.some((t) => t.name === 'a' && 'download' in t.attrs && new URL(t.attrs.href, site.url + page.path).href === csvUrl);
+    if (!linked) out.problems.push(`${page.path}: no download link to ${csvUrl}`);
+    const [csvHead, ...csvRows] = parseCsv(text.get(csvFile) ?? '');
+    const wantHead = ['Group', head[0], 'Scope', ...head.slice(1), 'Sources', 'Last checked'];
+    if (JSON.stringify(csvHead) !== JSON.stringify(wantHead)) out.problems.push(`${pathOf(csvFile)}: the header isn't ${wantHead.join(', ')}`);
+    if (csvRows.length !== rows.length) out.problems.push(`${pathOf(csvFile)}: ${csvRows.length} rows, the page has ${rows.length}`);
+    rows.forEach((row, i) => {
+      const csv = csvRows[i];
+      if (!csv) return;
+      const at = `${pathOf(csvFile)}, row ${i + 1} (${row.product})`;
+      const want = [row.group, row.product, row.scope, ...row.cells];
+      want.forEach((value, j) => {
+        if (csv[j] !== value) out.problems.push(`${at}: ${wantHead[j]} differs from the page`);
+      });
+      const sources = csv[want.length]?.split(' ').filter(Boolean) ?? [];
+      if (!sameSet(sources, [...new Set(row.sources)])) out.problems.push(`${at}: Sources differ from the row's notes on the page`);
+      if (csv[want.length + 1] !== checked) out.problems.push(`${at}: Last checked is ${csv[want.length + 1]}, the page says ${checked}`);
+      if (csv.length !== wantHead.length) out.problems.push(`${at}: ${csv.length} fields, the header has ${wantHead.length}`);
+    });
+    out.notes.push(`${page.path}: ${rows.length} rows and ${head.length} columns compared with the CSV and the Dataset`);
+  }
+});
+
+// 17. Pages don't offer Andrii for talks, podcasts or interviews (Andrii's rule,
+// 2026-12-11). He lifts this himself when he decides to.
+await check('17. No page offers Andrii as a speaker or guest', async (out) => {
+  const PATTERNS = [
+    [/\bavailable\s+(?:to|for)\s+(?:speak|speaking|talks?|panels?|podcasts?|interviews?|keynotes?|events?|media|press|comment)\b/i, '"available to speak"'],
+    [/\b(?:invite|book|hire)\s+(?:me|Andrii)\b/i, '"invite me"'],
+    [/\bspeaking\s+(?:inquiries|enquiries|requests|engagements|opportunities)\b/i, '"speaking inquiries"'],
+    [/\bopen\s+to\s+(?:speaking|talks?|panels?|podcasts?|interviews?|guest)\b/i, '"open to speaking"'],
+    [/\b(?:I|Andrii)\s+(?:can|could|will|would|am happy to|'d be happy to|would love to)\s+(?:speak|talk|join|appear)\b/i, '"I can speak"'],
+    [/\b(?:contact|email|reach|write to|ask)\s+(?:me|Andrii)\b[^.]{0,60}?\b(?:speak|speaking|talks?|panels?|podcasts?|interviews?|keynotes?)\b/i, '"contact me to speak"'],
+    [/\b(?:me|Andrii)\s+(?:on|for|at)\s+(?:your|a)\s+(?:show|podcast|panel|event|conference|stage)\b/i, '"me on your podcast"'],
+    [/\b(?:me|Andrii)\s+as\s+a\s+(?:guest|speaker|panelist|panellist)\b/i, '"me as a speaker"'],
+  ];
+  for (const [file, body] of text) {
+    const plain = file.endsWith('.html') ? textOf(body) : decode(body);
+    for (const [re, what] of PATTERNS) {
+      const m = plain.match(re);
+      if (m) out.problems.push(`${relative(DIST, file)}: ${what}: "${m[0]}"`);
+    }
+  }
+  out.notes.push(`${text.size} files searched`);
 });
 
 // ---------------------------------------------------------------- summary
