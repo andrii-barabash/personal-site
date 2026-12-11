@@ -1,4 +1,4 @@
-import { esc } from './util.mjs';
+import { esc, siteLinks } from './util.mjs';
 import { reportArticle } from './writing.mjs';
 
 // Trackers: tables kept up to date and re-checked against their sources.
@@ -33,7 +33,7 @@ export function trackerPage(site, page, { tracker, report }) {
 <p class="label">Last checked <time datetime="${tracker.last_checked}">${esc(tracker.checkedText)}</time> · First published <time datetime="${tracker.first_published}">${esc(tracker.publishedText)}</time>${report ? ` as a <a href="${url(report.path)}">report</a>` : ''} · <a href="${url(tracker.csvPath)}" download>Download the table (CSV)</a></p>
 <p class="label">How to cite this page: ${esc(citation(site, tracker))}</p>
 </header>`;
-  return `${reportArticle(tracker, header)}
+  return `${reportArticle({ ...tracker, html: siteLinks(tracker.html, url) }, header)}
 <nav class="pager" aria-label="More trackers"><p><a href="${url('/trackers/')}">All trackers</a></p></nav>`;
 }
 
@@ -42,7 +42,7 @@ const field = (value) => `"${String(value).replaceAll('"', '""')}"`;
 
 /** The tracker's tables as one CSV: a group column, the table's own columns, sources and the check date. */
 export function trackerCsv(tracker) {
-  const head = ['Group', 'Product', 'Scope', ...tracker.columns.slice(1), 'Sources', 'Last checked'];
+  const head = ['Group', tracker.columns[0], 'Scope', ...tracker.columns.slice(1), 'Sources', 'Last checked'];
   const rows = tracker.rows.map((r) => [r.group, r.product, r.scope, ...r.cells, r.sources.join(' '), tracker.last_checked]);
   return `${[head, ...rows].map((row) => row.map(field).join(',')).join('\r\n')}\r\n`;
 }
