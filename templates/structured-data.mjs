@@ -79,6 +79,28 @@ export function blogPosting(site, piece, image) {
   };
 }
 
+/** A tracker's table as a Dataset, with its CSV as the download. */
+export function dataset(site, tracker) {
+  const url = site.url + tracker.path;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: tracker.title,
+    description: tracker.description,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: 'en',
+    isAccessibleForFree: true,
+    datePublished: tracker.first_published,
+    dateModified: tracker.last_checked,
+    creator: { '@type': 'Person', '@id': ids(site).person, name: site.name, url: `${site.url}/` },
+    isPartOf: { '@id': ids(site).website },
+    variableMeasured: tracker.columns.slice(1),
+    isBasedOn: tracker.sourceUrls,
+    distribution: [{ '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: site.url + tracker.csvPath }],
+  };
+}
+
 /** A <script> data block. "<" is escaped so no text can close the element early. */
 export function jsonLdScript(data) {
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;

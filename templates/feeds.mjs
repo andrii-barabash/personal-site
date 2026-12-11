@@ -71,7 +71,7 @@ Sitemap: ${site.url}/sitemap.xml
 }
 
 /** A short plain-text summary for AI assistants, in the llms.txt format (llmstxt.org). */
-export function llmsTxt(site, { pieces, projects }) {
+export function llmsTxt(site, { pieces, projects, trackers }) {
   const url = absolute(site);
   const link = (title, path, note) => `- [${title}](${url(path)})${note ? `: ${note}` : ''}`;
   const pieceLine = (p) => link(p.title, p.path, `${p.typeLabel}, ${p.dateText}. ${p.description}`);
@@ -88,9 +88,16 @@ Contact: ${site.email}. ${site.contact_line}
 
 ${site.disclosure}
 
+## Trackers
+
+${trackers
+  .map((t) => `${link(t.title, t.path, `last checked ${t.checkedText}. ${t.summary}`)}\n  - [The table as CSV](${url(t.csvPath)})`)
+  .join('\n')}
+
 ## Pages
 
 ${link('About', '/about/', 'bio, career timeline, education and press bio')}
+${link('Trackers', '/trackers/', 'tables kept up to date and re-checked every month, each with a CSV')}
 ${link('Writing', '/writing/', 'every newsletter issue, build note and selected post, in full')}
 ${link('Money, Moved', '/money-moved/', 'the weekly newsletter on how AI agents will move money, every issue in order')}
 ${link('Projects', '/projects/', projects.map((p) => p.title).join(', '))}

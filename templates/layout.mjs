@@ -16,6 +16,7 @@ const CSP = "default-src 'self'; script-src 'none'; object-src 'none'; base-uri 
 
 const NAV = [
   { href: '/writing/', label: 'Writing' },
+  { href: '/trackers/', label: 'Trackers' },
   { href: '/projects/', label: 'Projects' },
   { href: '/about/', label: 'About' },
   { href: '/contact/', label: 'Contact' },

@@ -214,7 +214,7 @@ await check('1. Builds from a clean clone with only npm install and npm run buil
 run(process.execPath, [join(ROOT, 'build.mjs'), '--allow-todo']);
 
 const files = await walk(DIST);
-const textFiles = files.filter((f) => /\.(html|xml|txt|vcf|css)$/.test(f));
+const textFiles = files.filter((f) => /\.(html|xml|txt|vcf|css|csv)$/.test(f));
 const text = new Map(await Promise.all(textFiles.map(async (f) => [f, await readFile(f, 'utf8')])));
 const pages = files
   .filter((f) => f.endsWith('.html'))
@@ -324,7 +324,7 @@ await check('4. Unique title and description, canonical URL, Open Graph tags, on
 });
 
 // 5. Structured data.
-await check('5. JSON-LD parses and has the required fields (Home, About, every piece)', async (out) => {
+await check('5. JSON-LD parses and has the required fields (Home, About, every piece, every tracker)', async (out) => {
   const nodesOf = (page) =>
     [...page.html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => {
       try {
@@ -366,7 +366,23 @@ await check('5. JSON-LD parses and has the required fields (Home, About, every p
     if (!/^\d{4}-\d{2}-\d{2}/.test(post.datePublished ?? '')) out.problems.push(`${page.path}: datePublished isn't a date`);
     if (!post.author?.name) out.problems.push(`${page.path}: BlogPosting.author has no name`);
   }
-  out.notes.push(`Home, About and ${pieces.length} pieces checked`);
+  // A tracker is a Dataset whose download is its CSV.
+  const trackers = pages.filter((p) => /^\/trackers\/[^/]+\/$/.test(p.path));
+  for (const page of trackers) {
+    const data = nodesOf(page).find((n) => n['@type'] === 'Dataset');
+    if (!data) {
+      out.problems.push(`${page.path}: no Dataset`);
+      continue;
+    }
+    need(page, data, ['name', 'description', 'url', 'creator', 'dateModified', 'distribution']);
+    if (data.url !== site.url + page.path) out.problems.push(`${page.path}: Dataset.url is ${data.url}`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data.dateModified ?? '')) out.problems.push(`${page.path}: dateModified isn't a date`);
+    for (const d of data.distribution ?? []) {
+      const file = d.contentUrl?.startsWith(site.url) && fileForUrl(new URL(d.contentUrl));
+      if (d.encodingFormat !== 'text/csv' || !file) out.problems.push(`${page.path}: distribution ${d.contentUrl} isn't a CSV on this site`);
+    }
+  }
+  out.notes.push(`Home, About, ${pieces.length} pieces and ${trackers.length} tracker(s) checked`);
 });
 
 // 6. Sitemap, feeds and the other files.

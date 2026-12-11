@@ -19,8 +19,9 @@ import { layout } from './templates/layout.mjs';
 import { about, contact, home, notFound, vcard } from './templates/pages.mjs';
 import { latestList, moneyMoved, piecePage, writingIndex } from './templates/writing.mjs';
 import { projectPage, projectsIndex } from './templates/projects.mjs';
+import { trackerCsv, trackerPage, trackersIndex } from './templates/trackers.mjs';
 import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
-import { aboutGraph, blogPosting, homeGraph } from './templates/structured-data.mjs';
+import { aboutGraph, blogPosting, dataset, homeGraph } from './templates/structured-data.mjs';
 import { esc, relativeUrl } from './templates/util.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -301,12 +302,100 @@ async function loadProjects() {
   return projects;
 }
 
+/** A front matter date (YAML reads 2026-12-11 as a Date) as YYYY-MM-DD. */
+const isoDate = (value) => (value instanceof Date ? value.toISOString().slice(0, 10) : String(value));
+
+/**
+ * Every tracker in content/trackers/<slug>/index.md: a table kept up to date,
+ * with the date of its last full check and a change log in the text. Its CSV is
+ * made from the same Markdown tables, so the download always matches the page.
+ */
+async function loadTrackers() {
+  const root = join(CONTENT, 'trackers');
+  const dirs = (await readdir(root, { withFileTypes: true })).filter((d) => d.isDirectory()).sort(byName);
+  const trackers = [];
+  for (const { name } of dirs) {
+    const where = `content/trackers/${name}/index.md`;
+    const { data, body } = await readMarkdown(join(root, name, 'index.md'));
+    for (const field of ['title', 'description', 'summary', 'first_published', 'last_checked']) {
+      if (!data[field]) throw new Error(`${where}: missing "${field}" in front matter`);
+    }
+    const first_published = isoDate(data.first_published);
+    const last_checked = isoDate(data.last_checked);
+    trackers.push({
+      ...data,
+      first_published,
+      last_checked,
+      slug: name,
+      path: `/trackers/${name}/`,
+      csvPath: `/trackers/${name}/${name}.csv`,
+      checkedText: dateText(last_checked),
+      publishedText: dateText(first_published),
+      ...tableData(body, where),
+      html: renderMarkdown(body),
+    });
+  }
+  return trackers.sort((a, b) => (a.last_checked < b.last_checked ? 1 : a.last_checked > b.last_checked ? -1 : 0));
+}
+
+/**
+ * A tracker's tables as data, for its CSV and its Dataset structured data. Each row
+ * has its group (the heading above its table), the product (the bold words in the
+ * first cell), its scope (the words in brackets after them), the other cells as
+ * plain text and the links of the sources cited in the row.
+ */
+function tableData(body, where) {
+  const sources = new Map();
+  const lines = [];
+  for (const line of body.split('\n')) {
+    const m = line.match(/^\[\^([^\]\s]+)\]:\s+(.+)$/);
+    if (!m) lines.push(line);
+    else if (m[2].includes(': http')) sources.set(m[1], m[2].slice(m[2].lastIndexOf(': http') + 2));
+  }
+  const md = new Marked({ gfm: true });
+  const plain = (markdown) => textOf(md.parseInline(markdown.replace(/\[\^[^\]\s]+\]/g, ''))).replace(/\s+/g, ' ').trim();
+  let group = '';
+  let columns = null;
+  const rows = [];
+  for (const token of md.lexer(lines.join('\n'))) {
+    if (token.type === 'heading') group = plain(token.text);
+    if (token.type !== 'table') continue;
+    const header = token.header.map((cell) => plain(cell.text));
+    if (columns && header.join('|') !== columns.join('|')) throw new Error(`${where}: every table needs the same columns`);
+    columns = header;
+    for (const cells of token.rows.map((row) => row.map((cell) => cell.text))) {
+      const first = cells[0].match(/^\*\*(.+?)\*\*(.*)$/s);
+      const ids = cells.flatMap((cell) => [...cell.matchAll(/\[\^([^\]\s]+)\]/g)].map((m) => m[1]));
+      for (const id of ids) if (!sources.has(id)) throw new Error(`${where}: [^${id}] has no link`);
+      rows.push({
+        group,
+        product: plain(first ? first[1] : cells[0]),
+        scope: first ? plain(first[2]).replace(/^\((.*)\)$/s, '$1') : '',
+        cells: cells.slice(1).map(plain),
+        sources: [...new Set(ids.map((id) => sources.get(id)))],
+      });
+    }
+  }
+  if (!rows.length) throw new Error(`${where}: no table`);
+  return { columns, rows, sourceUrls: [...new Set(sources.values())] };
+}
+
+/** The text of an HTML fragment, tags removed and entities decoded (for the CSV). */
+function textOf(html) {
+  const named = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00a0' };
+  return html
+    .replace(/<[^>]*>/g, '')
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) =>
+      e[0] !== '#' ? (named[e] ?? m) : String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1))),
+    );
+}
+
 /** Problems that stop the build: images without alt text, and unfinished content. */
 async function audit() {
   const errors = [];
   const todos = [];
   for (const file of await walk(OUT)) {
-    if (!/\.(html|xml|txt|vcf)$/.test(file)) continue;
+    if (!/\.(html|xml|txt|vcf|csv)$/.test(file)) continue;
     const text = await readFile(file, 'utf8');
     const name = relative(OUT, file);
     for (const img of text.match(/<img\b[^>]*>/g) ?? []) {
@@ -325,6 +414,12 @@ async function build() {
   const pieces = await loadWriting();
   const issues = pieces.filter((p) => p.type === 'newsletter').sort((a, b) => a.issue - b.issue);
   const projects = await loadProjects();
+  const trackers = await loadTrackers();
+  const reportOf = (tracker) => {
+    const piece = pieces.find((p) => p.slug === tracker.report);
+    if (!piece) throw new Error(`content/trackers/${tracker.slug}/index.md: report "${tracker.report}" is not a piece in content/writing/`);
+    return piece;
+  };
   const ownHost = new URL(site.url).host;
 
   await rm(OUT, { recursive: true, force: true });
@@ -348,6 +443,21 @@ async function build() {
       jsonLd: homeGraph(site, { headshot }),
       render: (p) => home(site, p, { latest: latestList(p, pieces.slice(0, 3)) }),
     },
+    {
+      path: '/trackers/',
+      meta: site.pages.trackers,
+      lastmod: trackers[0].last_checked,
+      render: (p) => trackersIndex(site, p, { trackers }),
+    },
+    // A tracker reads like a report: its tables use the width beside the text column.
+    ...trackers.map((tracker) => ({
+      path: tracker.path,
+      meta: { title: `${tracker.title} | ${site.name}`, description: tracker.description },
+      jsonLd: dataset(site, tracker),
+      wide: true,
+      lastmod: tracker.last_checked,
+      render: (p) => trackerPage(site, p, { tracker, report: tracker.report ? reportOf(tracker) : null }),
+    })),
     {
       path: '/about/',
       meta: site.pages.about,
@@ -384,7 +494,7 @@ async function build() {
         wide: piece.type === 'report',
         lastmod: piece.date,
         feeds: piece.type === 'newsletter' ? [MONEY_MOVED_FEED] : [],
-        render: (p) => piecePage(site, p, { piece, prev: issues[i - 1], next: issues[i + 1] }),
+        render: (p) => piecePage(site, p, { piece, prev: issues[i - 1], next: issues[i + 1], tracker: trackers.find((t) => t.report && reportOf(t) === piece) }),
       };
     }),
   ];
@@ -400,6 +510,9 @@ async function build() {
     };
     await writePage(path, newTabForOtherSites(layout(site, page, render(page)), ownHost));
   }
+
+  // Each tracker's table as CSV, next to its page.
+  for (const tracker of trackers) await writeFile(join(OUT, tracker.csvPath), trackerCsv(tracker));
 
   // Images and other files that sit next to a piece are published next to its page.
   for (const piece of pieces) {
@@ -439,7 +552,7 @@ async function build() {
   );
   await writeFile(join(OUT, 'sitemap.xml'), sitemap(site, pages));
   await writeFile(join(OUT, 'robots.txt'), robotsTxt(site));
-  await writeFile(join(OUT, 'llms.txt'), llmsTxt(site, { pieces, projects }));
+  await writeFile(join(OUT, 'llms.txt'), llmsTxt(site, { pieces, projects, trackers }));
 
   const { errors, todos } = await audit();
   const files = (await walk(OUT)).length;

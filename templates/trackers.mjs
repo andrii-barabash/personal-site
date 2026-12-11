@@ -1,0 +1,48 @@
+import { esc } from './util.mjs';
+import { reportArticle } from './writing.mjs';
+
+// Trackers: tables kept up to date and re-checked against their sources.
+// Each one lives in content/trackers/<slug>/index.md and gets a page, a CSV
+// of its table and Dataset structured data (see build.mjs and README).
+
+/** The one-line citation shown on the page. */
+export function citation(site, tracker) {
+  return `${site.name}, "${tracker.title}", ${site.url.replace(/^https:\/\//, '')}${tracker.path}, last checked ${tracker.checkedText}.`;
+}
+
+export function trackersIndex(site, page, { trackers }) {
+  return `<h1>Trackers</h1>
+<p>Tables I keep up to date. Each one is re-checked against the companies' own pages and terms, shows when it was last checked and what changed, and comes with a CSV of the table.</p>
+<ul class="entries">
+${trackers
+  .map(
+    (t) => `<li><a href="${page.url(t.path)}">${esc(t.title)}</a>
+<span class="entry-note">${esc(t.summary)}</span>
+<span class="label">Last checked <time datetime="${t.last_checked}">${esc(t.checkedText)}</time></span></li>`,
+  )
+  .join('\n')}
+</ul>`;
+}
+
+/** A tracker reads like a report: text in the column, tables across the frame. */
+export function trackerPage(site, page, { tracker, report }) {
+  const { url } = page;
+  const header = `<header class="article-header">
+<p class="label">Tracker</p>
+<h1>${esc(tracker.title)}</h1>
+<p class="label">Last checked <time datetime="${tracker.last_checked}">${esc(tracker.checkedText)}</time> · First published <time datetime="${tracker.first_published}">${esc(tracker.publishedText)}</time>${report ? ` as a <a href="${url(report.path)}">report</a>` : ''} · <a href="${url(tracker.csvPath)}" download>Download the table (CSV)</a></p>
+<p class="label">How to cite this page: ${esc(citation(site, tracker))}</p>
+</header>`;
+  return `${reportArticle(tracker, header)}
+<nav class="pager" aria-label="More trackers"><p><a href="${url('/trackers/')}">All trackers</a></p></nav>`;
+}
+
+/** One CSV field: always quoted, quotes doubled (RFC 4180). */
+const field = (value) => `"${String(value).replaceAll('"', '""')}"`;
+
+/** The tracker's tables as one CSV: a group column, the table's own columns, sources and the check date. */
+export function trackerCsv(tracker) {
+  const head = ['Group', 'Product', 'Scope', ...tracker.columns.slice(1), 'Sources', 'Last checked'];
+  const rows = tracker.rows.map((r) => [r.group, r.product, r.scope, ...r.cells, r.sources.join(' '), tracker.last_checked]);
+  return `${[head, ...rows].map((row) => row.map(field).join(',')).join('\r\n')}\r\n`;
+}
