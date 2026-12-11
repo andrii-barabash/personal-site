@@ -1,0 +1,53 @@
+# After every push to main, tells Bing and the other search engines that use
+# IndexNow which pages the push added, changed or removed
+# (scripts/indexnow.mjs). Cloudflare Pages deploys the same push on its own;
+# the script waits until the live site serves the new pages before it sends
+# them. On a pull request it only prints what it would send. See "Search
+# engines" in the README.
+
+name: IndexNow
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      # The commit to compare with: main before this push, or the pull
+      # request's base.
+      BEFORE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # A push that creates the branch or rewrites history has no earlier
+      # commit to build. The script then sends every page.
+      - name: Build the site as it was before
+        run: |
+          mkdir -p "$RUNNER_TEMP/before"
+          if git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            git worktree add --detach "$RUNNER_TEMP/src-before" "$BEFORE"
+            cd "$RUNNER_TEMP/src-before"
+            if npm ci && npm run build; then cp -R dist/. "$RUNNER_TEMP/before/"; fi
+          fi
+      - name: Build the site as it is now
+        run: npm run build
+      - name: Send the changed pages
+        if: github.event_name == 'push'
+        run: node scripts/indexnow.mjs "$RUNNER_TEMP/before" dist
+      - name: Show what would be sent
+        if: github.event_name == 'pull_request'
+        run: node scripts/indexnow.mjs "$RUNNER_TEMP/before" dist --dry-run
