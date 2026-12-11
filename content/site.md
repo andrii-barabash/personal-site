@@ -84,6 +84,9 @@ pages:
   trackers:
     title: Trackers | Andrii Barabash
     description: Tables Andrii Barabash keeps up to date on how AI agents pay, re-checked against each company's own pages every month, each with a CSV download.
+  answers:
+    title: Answers | Andrii Barabash
+    description: Short answers by Andrii Barabash to questions about AI agents that pay, each with the evidence from companies' and regulators' own pages.
   money_moved:
     title: Money, Moved | Andrii Barabash
     description: Every issue of Money, Moved, Andrii Barabash's weekly newsletter on how AI agents will move money, archived in full.
