@@ -24,7 +24,7 @@ has no alt text. `npm run dev` lists leftover TODOs but still serves the site.
 ## Checks
 
 `npm run check` builds the site and runs the checks from spec section 10, plus
-two more:
+more for the archive, links, trackers and wording:
 
 1. A clean clone of the last commit builds with `npm install` and
    `npm run build`, and two builds are byte-identical.
@@ -56,10 +56,26 @@ two more:
     `rel="noopener"`) and tells screen readers so; no link to this site does.
     The build adds this to every page itself (`newTabForOtherSites` in
     `build.mjs`), so templates and pieces never need to.
+15. Every tracker was last checked within 35 days (in New York time), and shows
+    the same date on its page, on `/trackers/` and in `llms.txt`. From day 28 it
+    warns that the monthly check is due.
+16. Each tracker's CSV and `Dataset` match its page, read back from the HTML:
+    the same columns, the same rows in the same order, every cell, each row's
+    sources and the last-checked date; the `Dataset`'s name, date, columns
+    (`variableMeasured`) and sources (`isBasedOn`), and a download link to its
+    CSV.
+17. No page offers Andrii as a speaker or guest ("available to speak",
+    "invite me", "speaking inquiries" and the like). Andrii lifts this himself
+    when he decides to.
 
 Lighthouse needs Google Chrome and is fetched with `npx` the first time (pinned
 in `scripts/check.mjs`). Without network, run `npm run check -- --skip-lighthouse`.
-`--skip-clone` skips check 1.
+`--skip-clone` skips check 1. `--today=YYYY-MM-DD` runs check 15 as if on that
+day.
+
+The Cloudflare build and the mirror run the checks with `--deploy`: there a
+tracker past its 35 days is a warning, not a failure, so a fix to any page can
+still go live. Run locally and before a pull request, it fails.
 
 ## Dependencies and costs
 
