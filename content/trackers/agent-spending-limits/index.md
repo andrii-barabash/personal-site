@@ -61,7 +61,7 @@ read_more:
 | Product | Approval | Limits you can set | Where the limit sits | Off switch | Record | Who pays for a mistake |
 |---|---|---|---|---|---|---|
 | **UK: Lloyds and NatWest pilot with TrueLayer and Papa Johns** (FCA sandbox)[^truelayer] | In advance: "The customer sets up the mandate once" | "Spending limits per merchant or over specific time periods" | At the bank: "the customer sets a spending limit with their bank". The bank declines anything above the limit | Cancel the mandate "with their merchant or from their banking app at any time" | Not stated | Not stated |
-| **India: UPI, planned Unified Agent Protocol** (reported by Reuters, Sep 1, 2026; not confirmed by NPCI in that report)[^india] | Planned: small payments without approving each one | Customers would set rules for when and how much. Today banks cap a Reserve Pay block at 10,000 rupees for up to 90 days | Planned on UPI's existing features, UPI Circle and Reserve Pay | Not stated | Planned: "audit trails", according to the report's sources | A liability framework is planned; no details |
+| **India: UPI, planned Unified Agent Protocol** (reported by Reuters, Sep 1, 2026; not confirmed by NPCI in that report)[^india] | Planned: small payments without approving each one | Customers would set rules for when and how much. Today banks cap a Reserve Pay block at 10,000 rupees for up to 90 days | Planned on UPI's existing features, UPI Circle and Reserve Pay | Not stated | Planned: "audit trails", per unnamed sources in a Reuters report | A liability framework is planned; no details |
 
 ## What changed
 
@@ -69,14 +69,14 @@ read_more:
 
 Every source was re-read and every cell compared with it.
 
-- **Corrected.** India, Record: this cell said "Not stated", but the Reuters report says the planned protocol would include audit trails. It was wrong when first published.
+- **Corrected.** India, Record: this cell said "Not stated", but the Reuters report says the planned protocol would include audit trails. It was wrong when first published. The report carries the same correction, with a dated note.
 - **Made exact.** ChatGPT Wallet, Approval: Face ID and a fingerprint are OpenAI's examples of the security check, not the only options. Wells Fargo, Approval: the quote now comes from section 15, which covers your own agent; the earlier quote came from a clause about agents used by people you authorize on your accounts.
 - **Sources.** TrueLayer's announcement moved to a new address and is now dated December 2, 2026. The Wells Fargo link now goes to the bank's current agreement, which has the same AI agent terms, effective November 24, 2026. OpenAI's help page on dots was renamed, moved and no longer mentions Wallet, so the Wallet row no longer cites it. That page now says a dot's purchases with a card you've saved on a merchant's website can be approved in advance; Wallet purchases still need a security check each time ([OpenAI help, "Dots privacy, security, and safety FAQs"](https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs)).
 - **Unchanged.** Every other cell still matches its source, including the quoted words. Coinbase updated its documentation on December 7, 2026, and its cells still hold.
 
 ### December 6, 2026
 
-- First published as a report, which stays online as it was.
+- First published as a report, which stays online as it was, apart from the dated correction to its India row on December 11, 2026.
 
 ## How this is checked
 

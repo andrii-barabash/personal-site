@@ -7,6 +7,8 @@ type: report
 
 *A cross-section of 14 products that let an AI agent pay or trade for you, 12 in the US and 2 outside it for contrast. Every cell comes from the company's own page, terms or documentation, read on December 6, 2026. "Not stated" means the page I read is silent, not that the feature doesn't exist.*
 
+*Correction, December 11, 2026: The India row's Record cell said "Not stated" when this report was published. The Reuters report that row rests on says the planned protocol would include "audit trails", and the cell now says so.*
+
 ## What this shows
 
 - **Eight of the 12 US products still want a yes for every purchase, or don't say.** ChatGPT Wallet and Stripe's Link ask you to approve each purchase. Only four let an agent act on its own inside limits you set: Google's Gemini, Visa CLI, Coinbase (through a custom connection) and Circle. Gemini is the only consumer assistant in this set whose page says you can switch the per-purchase confirmation off.
@@ -55,7 +57,7 @@ type: report
 | Product | Approval | Limits you can set | Where the limit sits | Off switch | Record | Who pays for a mistake |
 |---|---|---|---|---|---|---|
 | **UK: Lloyds and NatWest pilot with TrueLayer and Papa Johns** (FCA sandbox)[^truelayer] | In advance: "The customer sets up the mandate once" | "Spending limits per merchant or over specific time periods" | At the bank: "the customer sets a spending limit with their bank". The bank declines anything above the limit | Cancel the mandate "with their merchant or from their banking app at any time" | Not stated | Not stated |
-| **India: UPI, planned Unified Agent Protocol** (reported by Reuters, Sep 1, 2026; not confirmed by NPCI in that report)[^india] | Planned: small payments without approving each one | Customers would set rules for when and how much. Today banks cap a Reserve Pay block at 10,000 rupees for up to 90 days | Planned on UPI's existing features, UPI Circle and Reserve Pay | Not stated | Not stated | A liability framework is planned; no details |
+| **India: UPI, planned Unified Agent Protocol** (reported by Reuters, Sep 1, 2026; not confirmed by NPCI in that report)[^india] | Planned: small payments without approving each one | Customers would set rules for when and how much. Today banks cap a Reserve Pay block at 10,000 rupees for up to 90 days | Planned on UPI's existing features, UPI Circle and Reserve Pay | Not stated | Planned: "audit trails", per unnamed sources in a Reuters report | A liability framework is planned; no details |
 
 ## How I did this
 
