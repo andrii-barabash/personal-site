@@ -245,8 +245,7 @@ line.
 
 Each tracker and answer has its own `share.png` next to its `index.md`, in the
 same style: what the page is ("Tracker" or "Answer") in blue mono, its title,
-and the name in the home page's blue-over-red overprint beside the domain. The
-title shrinks to fit. Each image stores the text it shows, and the build fails
+and the name in plain text beside the domain. The title shrinks to fit. Each image stores the text it shows, and the build fails
 if one is missing or its title is out of date.
 
 `npm run share-image` renders all of them again with Chrome (the default from

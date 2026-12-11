@@ -49,8 +49,8 @@ const font = (file) => pathToFileURL(join(ROOT, 'static', 'fonts', file)).href;
 
 /**
  * One page's image, in the default image's style: the kind of page in blue
- * mono, the title in ink, and the name in the home page's blue-over-red
- * overprint, small, beside the domain. The title shrinks until it fits.
+ * mono, the title in ink, and the name in plain text beside the domain.
+ * The title shrinks until it fits.
  */
 const pageHtml = (kind, title) => `<!doctype html>
 <html lang="en">
@@ -65,10 +65,8 @@ const pageHtml = (kind, title) => `<!doctype html>
   .title-box { flex: 1; min-height: 0; display: flex; align-items: center; }
   h1 { margin: 0; font: 600 84px/1.04 "IBM Plex Sans Condensed", sans-serif; letter-spacing: -0.005em; max-width: 1000px; }
   footer { display: flex; align-items: flex-end; justify-content: space-between; }
-  .name { margin: 0; font: 600 52px/0.8 "IBM Plex Sans Condensed", sans-serif; text-transform: uppercase; isolation: isolate; }
-  .name span { display: block; width: fit-content; }
-  .blue { color: #2b5bd7; transform: rotate(-2.5deg); transform-origin: 0 100%; }
-  .red { color: #e63b2e; mix-blend-mode: multiply; margin-top: -0.36em; transform: translateX(0.06em) rotate(1.5deg); transform-origin: 0 0; }
+  footer { align-items: baseline; }
+  .name { margin: 0; font: 600 36px/1 "IBM Plex Sans Condensed", sans-serif; }
   .domain { margin: 0; font: 400 26px/1 "IBM Plex Mono", monospace; color: #55524d; }
 </style>
 </head>
@@ -76,7 +74,7 @@ const pageHtml = (kind, title) => `<!doctype html>
 <p class="kind">${esc(kind)}</p>
 <div class="title-box"><h1>${esc(title)}</h1></div>
 <footer>
-  <p class="name" aria-label="Andrii Barabash"><span class="blue">Andrii</span><span class="red">Barabash</span></p>
+  <p class="name">Andrii Barabash</p>
   <p class="domain">andriibarabash.com</p>
 </footer>
 <script>
