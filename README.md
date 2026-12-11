@@ -150,13 +150,17 @@ scope in brackets after it, notes for sources, and the change log under
 The build makes three things from that one file, so they can't disagree:
 
 - the page, laid out like a report, with the last-checked date, a CSV link and
-  a one-line way to cite it at the top;
+  a one-line way to cite it and its license at the top;
 - the CSV, `/trackers/<slug>/<slug>.csv`: one row per table row, with the
   table's heading as `Group`, the first column (`Product`, `Bank`) and its scope
   apart, every column as plain text, the row's source links and the
   last-checked date;
 - `Dataset` structured data, with the CSV as its download and every source
-  as `isBasedOn`. No license is stated until Andrii picks one.
+  as `isBasedOn`, and CC BY 4.0 as its `license`.
+
+The table and its CSV are under CC BY 4.0 (`TRACKER_LICENSE` in
+`templates/trackers.mjs`), stated in one line under the citation. The text
+around the table isn't covered.
 
 Links to other pages on the site are written from the root (`/answers/...`)
 and made relative by the build.

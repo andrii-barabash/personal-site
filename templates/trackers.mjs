@@ -5,6 +5,9 @@ import { reportArticle } from './writing.mjs';
 // Each one lives in content/trackers/<slug>/index.md and gets a page, a CSV
 // of its table and Dataset structured data (see build.mjs and README).
 
+/** The license for every tracker's table and CSV (Andrii's choice, 2026-12-11). The text around them isn't covered. */
+export const TRACKER_LICENSE = { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' };
+
 /** The one-line citation shown on the page. */
 export function citation(site, tracker) {
   return `${site.name}, "${tracker.title}", ${site.url.replace(/^https:\/\//, '')}${tracker.path}, last checked ${tracker.checkedText}.`;
@@ -35,6 +38,7 @@ export function trackerPage(site, page, { tracker, report, readMore = [] }) {
 <h1>${esc(tracker.title)}</h1>
 <p class="label">Last checked <time datetime="${tracker.last_checked}">${esc(tracker.checkedText)}</time> · First published <time datetime="${tracker.first_published}">${esc(tracker.publishedText)}</time>${report ? ` as a <a href="${url(report.path)}">report</a>` : ''} · <a href="${url(tracker.csvPath)}" download>Download the table (CSV)</a></p>
 <p class="label">How to cite this page: ${esc(citation(site, tracker))}</p>
+<p class="label">License: the table and its CSV are under <a href="${TRACKER_LICENSE.url}">${TRACKER_LICENSE.name}</a>. Reuse them with the citation above.</p>
 </header>`;
   const more = readMore.length
     ? `<h2 id="read-more">Read more</h2>\n<ul>\n${readMore.map((r) => `<li><a href="${url(r.path)}">${esc(r.title)}</a></li>`).join('\n')}\n</ul>\n`

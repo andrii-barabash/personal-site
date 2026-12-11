@@ -857,7 +857,7 @@ function trackerTables(html) {
 
 const sameSet = (a, b) => a.length === b.length && new Set(a).size === new Set([...a, ...b]).size;
 
-await check("16. Each tracker's CSV and Dataset match its page: columns, rows, cells, sources and date", async (out) => {
+await check("16. Each tracker's CSV and Dataset match its page: columns, rows, cells, sources, date and license", async (out) => {
   for (const page of trackerPages) {
     const checked = lastCheckedOf(page.html);
     const tables = trackerTables(page.html);
@@ -893,6 +893,9 @@ await check("16. Each tracker's CSV and Dataset match its page: columns, rows, c
       .map((h) => decode(h[1]))
       .filter(isExternal);
     if (!sameSet([...new Set(notes)], data.isBasedOn ?? [])) out.problems.push(`${page.path}: Dataset.isBasedOn isn't the list of sources on the page`);
+    const license = page.html.match(/<p class="label">License:[^<]*<a\b[^>]*\bhref="([^"]+)"/)?.[1];
+    if (!license) out.problems.push(`${page.path}: no license line`);
+    else if (data.license !== decode(license)) out.problems.push(`${page.path}: Dataset.license ${data.license} isn't the license linked on the page`);
 
     // The CSV: the Dataset's download, linked from the page.
     const csvUrl = data.distribution?.[0]?.contentUrl ?? '';
