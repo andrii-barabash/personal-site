@@ -1,3 +1,5 @@
+import { TRACKER_LICENSE } from './trackers.mjs';
+
 // schema.org JSON-LD: Person and WebSite on Home, Person on About,
 // BlogPosting on each piece. Facts come from content/site.md only.
 
@@ -111,6 +113,7 @@ export function dataset(site, tracker) {
     mainEntityOfPage: url,
     inLanguage: 'en',
     isAccessibleForFree: true,
+    license: TRACKER_LICENSE.url,
     datePublished: tracker.first_published,
     dateModified: tracker.last_checked,
     creator: { '@type': 'Person', '@id': ids(site).person, name: site.name, url: `${site.url}/` },
