@@ -1,11 +1,8 @@
-import { esc } from './util.mjs';
+import { esc, siteLinks } from './util.mjs';
 
 // Answer pages: one question each, answered in the first paragraph, then the
 // evidence with links to the primary sources, then links to the longer pieces.
 // Each one lives in content/answers/<slug>/index.md (see build.mjs and README).
-
-/** Links inside an answer's text are written from the site root; make them work from this page. */
-const siteLinks = (html, url) => html.replace(/href="(\/(?!\/)[^"]*)"/g, (m, path) => `href="${url(path)}"`);
 
 export function answersIndex(site, page, { answers }) {
   return `<h1>Answers</h1>

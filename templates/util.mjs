@@ -13,6 +13,9 @@ export function esc(value) {
  * same files work at the domain root and under a subpath such as the GitHub
  * Pages mirror's default address.
  */
+/** Links in Markdown content are written from the site root; make them work from the page they're on. */
+export const siteLinks = (html, url) => html.replace(/href="(\/(?!\/)[^"]*)"/g, (m, path) => `href="${url(path)}"`);
+
 export function relativeUrl(from, to) {
   const [path, hash] = to.split('#');
   const depth = from.split('/').filter(Boolean).length;

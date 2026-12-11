@@ -21,6 +21,7 @@ import { latestList, moneyMoved, piecePage, writingIndex } from './templates/wri
 import { projectPage, projectsIndex } from './templates/projects.mjs';
 import { trackerCsv, trackerPage, trackersIndex } from './templates/trackers.mjs';
 import { answerPage, answersIndex } from './templates/answers.mjs';
+import { ATTACK_FIELDS, attacksPage } from './templates/attacks.mjs';
 import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
 import { aboutGraph, answerArticle, blogPosting, dataset, homeGraph } from './templates/structured-data.mjs';
 import { esc, relativeUrl } from './templates/util.mjs';
@@ -379,6 +380,49 @@ async function loadAnswers() {
 }
 
 /**
+ * The attack catalog in content/attacks/index.md: front matter lists the attacks,
+ * newest first; the body is the introduction. Each attack's `id` is its anchor
+ * on /attacks/, so it must stay the same once published. `source` is a piece on
+ * this site (by path) or the full URL of the published note plus `source_title`.
+ */
+async function loadAttacks(pieces) {
+  const where = 'content/attacks/index.md';
+  const { data, body } = await readMarkdown(join(CONTENT, 'attacks', 'index.md'));
+  for (const field of ['title', 'description', 'updated', 'attacks']) {
+    if (!data[field]) throw new Error(`${where}: missing "${field}" in front matter`);
+  }
+  const inline = (text) => new Marked().parseInline(String(text).trim());
+  const ids = new Set();
+  const attacks = data.attacks.map((a, i) => {
+    const at = `${where}: attack ${i + 1}${a.id ? ` (${a.id})` : ''}`;
+    for (const field of ['id', 'title', 'published', 'source', 'asked_by', 'question', 'test', 'summary']) {
+      if (!a[field]) throw new Error(`${at}: missing "${field}"`);
+    }
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(a.id)) throw new Error(`${at}: the id must be lowercase words joined by hyphens`);
+    if (ids.has(a.id)) throw new Error(`${at}: the id is used twice`);
+    ids.add(a.id);
+    if (!a.after && !a.result) throw new Error(`${at}: needs "after" (what the fix changed) or "result" (when nothing was fixed)`);
+    if (a.before && !a.after) throw new Error(`${at}: "before" needs an "after"`);
+    let sourceTitle = a.source_title;
+    if (a.source.startsWith('/')) {
+      const piece = pieces.find((p) => p.path === a.source);
+      if (!piece) throw new Error(`${at}: source ${a.source} is not a piece on this site`);
+      sourceTitle ??= piece.title;
+    } else if (!/^https:\/\//.test(a.source) || !sourceTitle) {
+      throw new Error(`${at}: an outside source needs a full https URL and "source_title"`);
+    }
+    const published = isoDate(a.published);
+    const html = Object.fromEntries(ATTACK_FIELDS.map(([key]) => [key, a[key] ? inline(a[key]) : '']));
+    return { ...a, published, publishedText: dateText(published), sourceTitle, html };
+  });
+  attacks.forEach((a, i) => {
+    if (i && a.published > attacks[i - 1].published) throw new Error(`${where}: list the attacks newest first (${a.id})`);
+  });
+  const updated = isoDate(data.updated);
+  return { ...data, updated, updatedText: dateText(updated), path: '/attacks/', attacks, html: renderMarkdown(body) };
+}
+
+/**
  * A tracker's tables as data, for its CSV and its Dataset structured data. Each row
  * has its group (the heading above its table), the product (the bold words in the
  * first cell), its scope (the words in brackets after them), the other cells as
@@ -456,6 +500,7 @@ async function build() {
   const projects = await loadProjects();
   const trackers = await loadTrackers();
   const answers = await loadAnswers();
+  const catalog = await loadAttacks(pieces);
   const reportOf = (tracker) => {
     const piece = pieces.find((p) => p.slug === tracker.report);
     if (!piece) throw new Error(`content/trackers/${tracker.slug}/index.md: report "${tracker.report}" is not a piece in content/writing/`);
@@ -506,6 +551,12 @@ async function build() {
       lastmod: tracker.last_checked,
       render: (p) => trackerPage(site, p, { tracker, report: tracker.report ? reportOf(tracker) : null }),
     })),
+    {
+      path: '/attacks/',
+      meta: { title: `${catalog.title} | ${site.name}`, description: catalog.description },
+      lastmod: catalog.updated,
+      render: (p) => attacksPage(site, p, { catalog }),
+    },
     {
       path: '/answers/',
       meta: site.pages.answers,
@@ -615,7 +666,7 @@ async function build() {
   );
   await writeFile(join(OUT, 'sitemap.xml'), sitemap(site, pages));
   await writeFile(join(OUT, 'robots.txt'), robotsTxt(site));
-  await writeFile(join(OUT, 'llms.txt'), llmsTxt(site, { pieces, projects, trackers, answers }));
+  await writeFile(join(OUT, 'llms.txt'), llmsTxt(site, { pieces, projects, trackers, catalog, answers }));
 
   const { errors, todos } = await audit();
   const files = (await walk(OUT)).length;

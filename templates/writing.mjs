@@ -17,7 +17,7 @@ export function writingIndex(site, page, { pieces }) {
 <ul class="entries">
 ${pieces.map((p) => entry(page, p)).join('\n')}
 </ul>
-<p class="label">Every Money, Moved issue in order: <a href="${url('/money-moved/')}">Money, Moved</a>. Short answers with the evidence: <a href="${url('/answers/')}">Answers</a>. Tables kept up to date: <a href="${url('/trackers/')}">Trackers</a>. Feeds: <a href="${url('/feed.xml')}">all writing</a> · <a href="${url('/money-moved/feed.xml')}">Money, Moved only</a></p>`;
+<p class="label">Every Money, Moved issue in order: <a href="${url('/money-moved/')}">Money, Moved</a>. Short answers with the evidence: <a href="${url('/answers/')}">Answers</a>. Tables kept up to date: <a href="${url('/trackers/')}">Trackers</a>. Attacks on my own payout prototype: <a href="${url('/attacks/')}">Attacks</a>. Feeds: <a href="${url('/feed.xml')}">all writing</a> · <a href="${url('/money-moved/feed.xml')}">Money, Moved only</a></p>`;
 }
 
 export function moneyMoved(site, page, { issues }) {
