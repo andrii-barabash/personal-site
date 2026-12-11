@@ -56,7 +56,7 @@ export function articleBody(page, piece) {
   return `${cover}${piece.html}${sources(piece)}`;
 }
 
-export function piecePage(site, page, { piece, prev, next }) {
+export function piecePage(site, page, { piece, prev, next, tracker }) {
   const { url } = page;
   const series = piece.type === 'newsletter' ? ` · ${esc(piece.series)}, issue ${piece.issue}` : '';
   const issueNav =
@@ -75,7 +75,11 @@ ${next ? `<p>Next issue: <a href="${url(next.path)}" rel="next">${esc(next.title
     piece.original
       ? ` · <a href="${esc(piece.original)}">First published on LinkedIn<span aria-hidden="true">&nbsp;↗</span></a>`
       : ' · First published here'
-  }</p>
+  }</p>${
+    tracker
+      ? `\n<p class="label">This table is kept up to date in a tracker: <a href="${url(tracker.path)}">${esc(tracker.title)}</a>, last checked <time datetime="${tracker.last_checked}">${esc(tracker.checkedText)}</time>.</p>`
+      : ''
+  }
 </header>`;
 
   const article =
@@ -97,7 +101,7 @@ ${issueNav}`;
  * column and each table row is stacked. The page keeps the Markdown's order,
  * so screen readers and the feeds read it in the same order as the source file.
  */
-function reportArticle(piece, header) {
+export function reportArticle(piece, header) {
   const sections = piece.html.split(/(?=<h2[\s>])/);
   const blocks = [];
   for (const html of sections) {

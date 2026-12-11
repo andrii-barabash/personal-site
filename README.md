@@ -33,7 +33,8 @@ two more:
 3. No JavaScript: the only `<script>` elements are JSON-LD data blocks.
 4. Every page has a unique title and description, a canonical URL, Open Graph
    tags and one `h1`.
-5. JSON-LD parses and has the required fields on Home, About and every piece.
+5. JSON-LD parses and has the required fields on Home, About, every piece and
+   every tracker (a `Dataset` whose download is a CSV on this site).
 6. The sitemap lists every page; both feeds are valid Atom with full text;
    `robots.txt`, `llms.txt` and the vCard exist (the vCard has no phone or address);
    the IndexNow key file is at the root (see "Search engines").
@@ -91,6 +92,7 @@ in-house code. The built site itself needs none of the tools above.
 content/site.md          name, positioning, bio texts, email, social links, page titles
 content/career.md        career timeline and education
 content/writing/         one folder per piece: <date>-<slug>/index.md (+ images)
+content/trackers/        one folder per tracker: <slug>/index.md
 content/projects/        one folder per project
 templates/               HTML templates (JavaScript template literals)
 static/                  copied as-is into dist/: fonts, CSS, favicon, share image, headshot, IndexNow key
@@ -108,7 +110,34 @@ The contact email lives in one place, `content/site.md`.
 
 The build also writes `feed.xml` (all writing, full text), `money-moved/feed.xml`
 (the newsletter only), `sitemap.xml`, `robots.txt`, `llms.txt` (a short summary
-for AI assistants) and `andrii-barabash.vcf`.
+for AI assistants), `andrii-barabash.vcf` and each tracker's CSV.
+
+## Trackers
+
+A tracker is a table kept up to date: `/trackers/<slug>/`, listed on
+`/trackers/` and in the menu. Its file is `content/trackers/<slug>/index.md`,
+with front matter `title`, `description` (the meta description), `summary` (the
+line on `/trackers/` and in `llms.txt`), `first_published`, `last_checked` and,
+when it grew out of a report, `report` (that report's slug; the report's page
+then links to the tracker). The text is written like a report's: tables under
+`###` headings, the product in bold in each row's first cell with its scope in
+brackets after it, notes for sources, and the change log under
+`## What changed`, newest date first.
+
+The build makes three things from that one file, so they can't disagree:
+
+- the page, laid out like a report, with the last-checked date, a CSV link and
+  a one-line way to cite it at the top;
+- the CSV, `/trackers/<slug>/<slug>.csv`: one row per table row, with the
+  table's heading as `Group`, the product and its scope apart, every column as
+  plain text, the row's source links and the last-checked date;
+- `Dataset` structured data, with the CSV as its download and every source
+  as `isBasedOn`. No license is stated until Andrii picks one.
+
+Each month: re-read every source, compare every cell with it, fix what
+changed, add a dated entry under `## What changed` (corrections, changes and
+moved sources, or that nothing changed), set `last_checked` to the day of the
+check, then `npm run check` and a pull request.
 
 ## Adding a piece
 

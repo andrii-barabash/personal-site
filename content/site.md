@@ -81,6 +81,9 @@ pages:
   writing:
     title: Writing | Andrii Barabash
     description: Money, Moved newsletter issues, build notes and selected posts by Andrii Barabash on AI agents that pay and stablecoin money movement, in full.
+  trackers:
+    title: Trackers | Andrii Barabash
+    description: Tables Andrii Barabash keeps up to date on how AI agents pay, re-checked against each company's own pages every month, each with a CSV download.
   money_moved:
     title: Money, Moved | Andrii Barabash
     description: Every issue of Money, Moved, Andrii Barabash's weekly newsletter on how AI agents will move money, archived in full.
