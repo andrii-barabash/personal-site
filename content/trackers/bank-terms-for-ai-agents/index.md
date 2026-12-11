@@ -1,6 +1,7 @@
 ---
 title: "Bank terms for AI agents: what US banks' online banking agreements say"
-description: "Which big US banks' online banking agreements name AI agents, what they allow, who is liable, when the terms take effect, with a link to each bank's own text. Checked monthly."
+title_tag: "Bank terms for AI agents: what US banks' online banking agreements say"
+description: "What big US banks' online banking agreements say about AI agents: what they allow, who is liable, when the terms start, with each bank's text. Checked monthly."
 summary: "Eleven big US banks' online banking agreements, compared on whether they name AI agents, what they allow, who is liable, when the terms take effect and how you cut an agent off."
 first_published: 2026-12-11
 last_checked: 2026-12-11

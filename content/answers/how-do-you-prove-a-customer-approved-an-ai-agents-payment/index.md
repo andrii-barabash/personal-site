@@ -1,5 +1,6 @@
 ---
 title: "How do you prove a customer approved an AI agent's payment?"
+title_tag: "How do you prove a customer approved an AI agent's payment?"
 description: "What counts as proof that a customer approved an AI agent's payment: signed approvals, Mastercard's Verifiable Intent, and why the agent's own log isn't enough."
 published: 2026-12-11
 last_checked: 2026-12-11

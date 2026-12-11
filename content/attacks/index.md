@@ -1,6 +1,6 @@
 ---
 title: "Attacks on my payout prototype"
-description: "Every attack Andrii Barabash has published against his own stablecoin payout prototype: the question, who asked it, what the test did, and the result before and after the fix."
+description: "Every published attack on Andrii Barabash's own stablecoin payout prototype: the question, who asked it, the test and the result before and after the fix."
 updated: 2026-12-11
 # Newest first. Each `id` is the entry's anchor (/attacks/#<id>): once published, never change it.
 # `source` is a page on this site (/writing/<slug>/) or the full URL of the published note;

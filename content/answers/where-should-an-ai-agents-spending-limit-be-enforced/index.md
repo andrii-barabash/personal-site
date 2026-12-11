@@ -1,5 +1,6 @@
 ---
 title: "Where should an AI agent's spending limit be enforced?"
+title_tag: "Where should an AI agent's spending limit be enforced?"
 description: "Why an AI agent's spending limit belongs where the money sits, at the bank, card or wallet, and which products already enforce it there. With sources."
 published: 2026-12-11
 last_checked: 2026-12-11

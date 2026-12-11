@@ -1,6 +1,6 @@
 ---
 title: "How do you revoke an AI agent's permission to pay?"
-description: "How to stop an AI agent from paying: disconnecting it in Link, Coinbase or Visa CLI, cancelling a mandate at your bank, and what US banks' terms say about revoking one."
+description: "How to stop an AI agent from paying: disconnect it in Link, Coinbase or Visa CLI, cancel a mandate at your bank, and what US banks' terms say on revoking one."
 published: 2026-12-11
 last_checked: 2026-12-11
 read_more:

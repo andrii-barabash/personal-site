@@ -305,6 +305,13 @@ async function loadProjects() {
   return projects;
 }
 
+/**
+ * The <title> of a page made from front matter: "<title> | <site name>", or
+ * `title_tag` when the page sets one, written by hand, so the title in search
+ * results stays within 70 characters (check 18) while the h1 keeps the full title.
+ */
+const titleTag = (site, item) => item.title_tag ?? `${item.title} | ${site.name}`;
+
 /** A front matter date (YAML reads 2026-12-11 as a Date) as YYYY-MM-DD. */
 const isoDate = (value) => (value instanceof Date ? value.toISOString().slice(0, 10) : String(value));
 
@@ -607,7 +614,7 @@ async function build() {
     // A tracker reads like a report: its tables use the width beside the text column.
     ...trackers.map((tracker) => ({
       path: tracker.path,
-      meta: { title: `${tracker.title} | ${site.name}`, description: tracker.description },
+      meta: { title: titleTag(site, tracker), description: tracker.description },
       jsonLd: dataset(site, tracker),
       image: tracker.image,
       wide: true,
@@ -621,7 +628,7 @@ async function build() {
     })),
     {
       path: '/attacks/',
-      meta: { title: `${catalog.title} | ${site.name}`, description: catalog.description },
+      meta: { title: titleTag(site, catalog), description: catalog.description },
       lastmod: catalog.updated,
       render: (p) => attacksPage(site, p, { catalog }),
     },
@@ -633,7 +640,7 @@ async function build() {
     },
     ...answers.map((answer) => ({
       path: answer.path,
-      meta: { title: `${answer.title} | ${site.name}`, description: answer.description },
+      meta: { title: titleTag(site, answer), description: answer.description },
       ogType: 'article',
       published: answer.published,
       image: answer.image,
@@ -670,14 +677,14 @@ async function build() {
     { path: '/projects/', meta: site.pages.projects, render: (p) => projectsIndex(site, p, { projects }) },
     ...projects.map((project) => ({
       path: project.path,
-      meta: { title: `${project.title} | ${site.name}`, description: project.description },
+      meta: { title: titleTag(site, project), description: project.description },
       render: (p) => projectPage(site, p, { project }),
     })),
     ...pieces.map((piece) => {
       const i = issues.indexOf(piece);
       return {
         path: piece.path,
-        meta: { title: `${piece.title} | ${site.name}`, description: piece.description },
+        meta: { title: titleTag(site, piece), description: piece.description },
         ogType: 'article',
         published: piece.date,
         image: imageFor(piece),

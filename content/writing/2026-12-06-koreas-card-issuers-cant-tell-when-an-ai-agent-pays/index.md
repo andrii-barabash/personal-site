@@ -1,5 +1,6 @@
 ---
 title: "Korea's card issuers can't tell when an AI agent pays with a customer's card"
+title_tag: "Korea's card issuers can't tell when an AI agent pays"
 description: "Korea's card issuers can't tell when an AI agent pays with a customer's card, even though one of them tested Mastercard's fix for that in March."
 date: 2026-12-06
 type: post
