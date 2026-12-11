@@ -35,7 +35,8 @@ two more:
    tags and one `h1`.
 5. JSON-LD parses and has the required fields on Home, About and every piece.
 6. The sitemap lists every page; both feeds are valid Atom with full text;
-   `robots.txt`, `llms.txt` and the vCard exist (the vCard has no phone or address).
+   `robots.txt`, `llms.txt` and the vCard exist (the vCard has no phone or address);
+   the IndexNow key file is at the root (see "Search engines").
 7. Alt text on every image, AA contrast for every text color, skip link and
    keyboard access.
 8. No broken links to this site, including `#fragments`, from pages, feeds,
@@ -69,6 +70,7 @@ in `scripts/check.mjs`). Without network, run `npm run check -- --skip-lighthous
 | Google Chrome (already on the laptop) | Lighthouse, and `npm run share-image` | $0 |
 | Cloudflare Pages, free plan | Primary host, and DNS for the domain | $0 a month |
 | GitHub Pages | Mirror (backup host) | $0 a month on a public repo |
+| [IndexNow](https://www.indexnow.org/) | Tells Bing and other search engines which pages changed, after each deploy | $0, no account |
 | `andriibarabash.com` at Squarespace Domains | The domain | The yearly renewal fee Andrii already pays |
 
 The font files are IBM's own Latin1 WOFF2 files, unmodified, copied from the
@@ -91,13 +93,14 @@ content/career.md        career timeline and education
 content/writing/         one folder per piece: <date>-<slug>/index.md (+ images)
 content/projects/        one folder per project
 templates/               HTML templates (JavaScript template literals)
-static/                  copied as-is into dist/: fonts, CSS, favicon, share image, headshot
+static/                  copied as-is into dist/: fonts, CSS, favicon, share image, headshot, IndexNow key
 build.mjs                reads content/, applies templates/, writes dist/
 scripts/dev.mjs          local preview server (uses scripts/serve.mjs)
 scripts/check.mjs        npm run check
 scripts/share-image.*    renders static/share.png
+scripts/indexnow.mjs     tells search engines which pages a deploy changed
 deploy/cloudflare/       Cloudflare Pages response headers (_headers)
-.github/workflows/       the GitHub Pages mirror
+.github/workflows/       the GitHub Pages mirror and the IndexNow ping
 docs/                    the spec
 ```
 
@@ -303,8 +306,30 @@ Set up on 2026-12-05, both under Andrii's own sign-in, both $0:
 The site address is also on Andrii's LinkedIn, X and GitHub profiles.
 
 New pages are listed in the sitemap on every build, so nothing needs
-resubmitting. To ask for a page to be crawled sooner, use URL Inspection →
+resubmitting. To ask Google to crawl a page sooner, use URL Inspection →
 Request indexing in Search Console.
+
+**IndexNow** (added 2026-12-11, $0, no account) tells Bing and the other
+search engines that use it (Google doesn't) which pages changed, right after
+each deploy:
+
+- The key is the name and the content of the one `<key>.txt` file in
+  `static/`. The build copies it to the site root, where search engines fetch
+  it to confirm the ping comes from this site. Check 6 makes sure it's there.
+- After every push to `main`, `.github/workflows/indexnow.yml` builds the site
+  as it was before the push and as it is now, and lists the pages that were
+  added, changed (any byte of the HTML) or removed. `scripts/indexnow.mjs`
+  waits until Cloudflare serves those pages exactly as built (up to 15
+  minutes), then sends them to `api.indexnow.org`. The run's log lists what
+  was sent and the answer.
+- When the key is new, every page in the sitemap is sent once.
+- On a pull request the same workflow only prints what it would send.
+- The repo is public, so the key is too. Anyone could use it to ask search
+  engines to crawl this site's pages, and nothing more. To change the key,
+  replace the file in `static/` (the next deploy then sends every page).
+
+To see what a build would send without sending it:
+`node scripts/indexnow.mjs <old dist> dist --dry-run`.
 
 ## Still to add
 

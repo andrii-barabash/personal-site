@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative, sep } from 'node:path';
+import { basename, dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { gzipSync } from 'node:zlib';
@@ -370,7 +370,7 @@ await check('5. JSON-LD parses and has the required fields (Home, About, every p
 });
 
 // 6. Sitemap, feeds and the other files.
-await check('6. Sitemap lists every page; feeds are valid with full text; robots.txt, llms.txt and the vCard exist', async (out) => {
+await check('6. Sitemap lists every page; feeds are valid with full text; robots.txt, llms.txt, the vCard and the IndexNow key exist', async (out) => {
   const read = (name) => {
     const body = text.get(join(DIST, name));
     if (body === undefined) out.problems.push(`${name} is missing`);
@@ -430,6 +430,19 @@ await check('6. Sitemap lists every page; feeds are valid with full text; robots
   }
   for (const line of ['TEL', 'ADR', 'BDAY', 'LABEL', 'GEO']) {
     if (new RegExp(`^${line}[;:]`, 'm').test(vcf)) out.problems.push(`vCard has a ${line} line`);
+  }
+
+  // The IndexNow key (scripts/indexnow.mjs): one <key>.txt at the root whose
+  // content is the key: 8 to 128 letters, digits or dashes.
+  const keyFiles = files.filter((f) => dirname(f) === DIST && f.endsWith('.txt') && !['robots.txt', 'llms.txt'].includes(basename(f)));
+  if (keyFiles.length !== 1) {
+    out.problems.push(`expected one IndexNow key file (<key>.txt) at the root, found ${keyFiles.length}`);
+  } else {
+    const name = basename(keyFiles[0]);
+    const key = name.slice(0, -'.txt'.length);
+    if (!/^[A-Za-z0-9-]{8,128}$/.test(key)) out.problems.push(`${name}: not a valid IndexNow key name`);
+    else if (text.get(keyFiles[0]).trim() !== key) out.problems.push(`${name}: its content must be the key in its name`);
+    else out.notes.push(`IndexNow key file: /${name}`);
   }
 });
 
