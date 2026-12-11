@@ -33,8 +33,9 @@ two more:
 3. No JavaScript: the only `<script>` elements are JSON-LD data blocks.
 4. Every page has a unique title and description, a canonical URL, Open Graph
    tags and one `h1`.
-5. JSON-LD parses and has the required fields on Home, About, every piece and
-   every tracker (a `Dataset` whose download is a CSV on this site).
+5. JSON-LD parses and has the required fields on Home, About, every piece,
+   every tracker (a `Dataset` whose download is a CSV on this site) and every
+   answer (an `Article` with `dateModified`).
 6. The sitemap lists every page; both feeds are valid Atom with full text;
    `robots.txt`, `llms.txt` and the vCard exist (the vCard has no phone or address);
    the IndexNow key file is at the root (see "Search engines").
@@ -93,6 +94,7 @@ content/site.md          name, positioning, bio texts, email, social links, page
 content/career.md        career timeline and education
 content/writing/         one folder per piece: <date>-<slug>/index.md (+ images)
 content/trackers/        one folder per tracker: <slug>/index.md
+content/answers/         one folder per answer page: <slug>/index.md
 content/projects/        one folder per project
 templates/               HTML templates (JavaScript template literals)
 static/                  copied as-is into dist/: fonts, CSS, favicon, share image, headshot, IndexNow key
@@ -138,6 +140,22 @@ Each month: re-read every source, compare every cell with it, fix what
 changed, add a dated entry under `## What changed` (corrections, changes and
 moved sources, or that nothing changed), set `last_checked` to the day of the
 check, then `npm run check` and a pull request.
+
+## Answers
+
+An answer page takes one question people ask and answers it at
+`/answers/<slug>/`, listed on `/answers/` and in `llms.txt`. Its file is
+`content/answers/<slug>/index.md`, with front matter `title` (the question),
+`description`, `published`, `last_checked` and `read_more` (the site paths of
+the pieces and trackers behind it, shown as "Read more").
+
+The first paragraph is the answer, 40 to 60 words, so it can be quoted on its
+own; the build fails if it's shorter or longer. Then `## The evidence`, each
+point linking to the company's or regulator's own page, and `## My view`, taken
+from what Andrii has already published. Use only facts from his published
+pieces or re-read at the source, and set `last_checked` to the day of that
+reading. Links to this site are written from the root (`/writing/<slug>/`);
+the page template makes them work from the page.
 
 ## Adding a piece
 

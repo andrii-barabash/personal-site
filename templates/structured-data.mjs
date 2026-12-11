@@ -79,6 +79,25 @@ export function blogPosting(site, piece, image) {
   };
 }
 
+/** An answer page: an Article whose headline is the question, dated by its last check. */
+export function answerArticle(site, answer, image) {
+  const url = site.url + answer.path;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: answer.title,
+    description: answer.description,
+    datePublished: answer.published,
+    dateModified: answer.last_checked,
+    url,
+    mainEntityOfPage: url,
+    inLanguage: 'en',
+    image: { '@type': 'ImageObject', url: site.url + image.path, width: image.width, height: image.height },
+    author: { '@type': 'Person', '@id': ids(site).person, name: site.name, url: `${site.url}/` },
+    isPartOf: { '@id': ids(site).website },
+  };
+}
+
 /** A tracker's table as a Dataset, with its CSV as the download. */
 export function dataset(site, tracker) {
   const url = site.url + tracker.path;

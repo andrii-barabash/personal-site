@@ -324,7 +324,7 @@ await check('4. Unique title and description, canonical URL, Open Graph tags, on
 });
 
 // 5. Structured data.
-await check('5. JSON-LD parses and has the required fields (Home, About, every piece, every tracker)', async (out) => {
+await check('5. JSON-LD parses and has the required fields (Home, About, every piece, tracker and answer)', async (out) => {
   const nodesOf = (page) =>
     [...page.html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) => {
       try {
@@ -382,7 +382,21 @@ await check('5. JSON-LD parses and has the required fields (Home, About, every p
       if (d.encodingFormat !== 'text/csv' || !file) out.problems.push(`${page.path}: distribution ${d.contentUrl} isn't a CSV on this site`);
     }
   }
-  out.notes.push(`Home, About, ${pieces.length} pieces and ${trackers.length} tracker(s) checked`);
+  // An answer is an Article dated by its last check.
+  const answers = pages.filter((p) => /^\/answers\/[^/]+\/$/.test(p.path));
+  for (const page of answers) {
+    const article = nodesOf(page).find((n) => n['@type'] === 'Article');
+    if (!article) {
+      out.problems.push(`${page.path}: no Article`);
+      continue;
+    }
+    need(page, article, ['headline', 'datePublished', 'dateModified', 'author', 'url']);
+    if (article.url !== site.url + page.path) out.problems.push(`${page.path}: Article.url is ${article.url}`);
+    for (const f of ['datePublished', 'dateModified']) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(article[f] ?? '')) out.problems.push(`${page.path}: ${f} isn't a date`);
+    }
+  }
+  out.notes.push(`Home, About, ${pieces.length} pieces, ${trackers.length} tracker(s) and ${answers.length} answers checked`);
 });
 
 // 6. Sitemap, feeds and the other files.

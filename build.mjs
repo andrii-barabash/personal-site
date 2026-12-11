@@ -20,8 +20,9 @@ import { about, contact, home, notFound, vcard } from './templates/pages.mjs';
 import { latestList, moneyMoved, piecePage, writingIndex } from './templates/writing.mjs';
 import { projectPage, projectsIndex } from './templates/projects.mjs';
 import { trackerCsv, trackerPage, trackersIndex } from './templates/trackers.mjs';
+import { answerPage, answersIndex } from './templates/answers.mjs';
 import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
-import { aboutGraph, blogPosting, dataset, homeGraph } from './templates/structured-data.mjs';
+import { aboutGraph, answerArticle, blogPosting, dataset, homeGraph } from './templates/structured-data.mjs';
 import { esc, relativeUrl } from './templates/util.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -338,6 +339,45 @@ async function loadTrackers() {
   return trackers.sort((a, b) => (a.last_checked < b.last_checked ? 1 : a.last_checked > b.last_checked ? -1 : 0));
 }
 
+/** An answer starts with the answer itself: its first paragraph, this many words long. */
+const ANSWER_WORDS = [40, 60];
+
+/**
+ * Every answer page in content/answers/<slug>/index.md. The title is the question;
+ * the first paragraph is the answer, 40 to 60 words, so it can be quoted on its own;
+ * `read_more` lists the site paths of the longer pieces and trackers behind it.
+ */
+async function loadAnswers() {
+  const root = join(CONTENT, 'answers');
+  const dirs = (await readdir(root, { withFileTypes: true })).filter((d) => d.isDirectory()).sort(byName);
+  const answers = [];
+  for (const { name } of dirs) {
+    const where = `content/answers/${name}/index.md`;
+    const { data, body } = await readMarkdown(join(root, name, 'index.md'));
+    for (const field of ['title', 'description', 'published', 'last_checked', 'read_more']) {
+      if (!data[field]) throw new Error(`${where}: missing "${field}" in front matter`);
+    }
+    const first = new Marked().lexer(body).find((t) => t.type === 'paragraph');
+    const answer = first ? textOf(new Marked().parseInline(first.text)).replace(/\s+/g, ' ').trim() : '';
+    const words = answer.split(' ').filter(Boolean).length;
+    if (words < ANSWER_WORDS[0] || words > ANSWER_WORDS[1]) {
+      throw new Error(`${where}: the answer (first paragraph) has ${words} words; it needs ${ANSWER_WORDS[0]} to ${ANSWER_WORDS[1]}`);
+    }
+    const last_checked = isoDate(data.last_checked);
+    answers.push({
+      ...data,
+      published: isoDate(data.published),
+      last_checked,
+      slug: name,
+      path: `/answers/${name}/`,
+      checkedText: dateText(last_checked),
+      answer,
+      html: renderMarkdown(body),
+    });
+  }
+  return answers;
+}
+
 /**
  * A tracker's tables as data, for its CSV and its Dataset structured data. Each row
  * has its group (the heading above its table), the product (the bold words in the
@@ -415,6 +455,7 @@ async function build() {
   const issues = pieces.filter((p) => p.type === 'newsletter').sort((a, b) => a.issue - b.issue);
   const projects = await loadProjects();
   const trackers = await loadTrackers();
+  const answers = await loadAnswers();
   const reportOf = (tracker) => {
     const piece = pieces.find((p) => p.slug === tracker.report);
     if (!piece) throw new Error(`content/trackers/${tracker.slug}/index.md: report "${tracker.report}" is not a piece in content/writing/`);
@@ -434,6 +475,13 @@ async function build() {
   const shareImage = { path: '/share.png', ...pngSize(await readFile(SHARE_IMAGE)), alt: site.share_image_alt };
   const imageFor = (piece) =>
     piece.cover ? { path: `${piece.path}cover.png`, width: piece.cover.width, height: piece.cover.height, alt: piece.coverAlt } : shareImage;
+
+  // What an answer's "Read more" links to: a piece or a tracker, by its path.
+  const titleOf = (path, answer) => {
+    const target = [...pieces, ...trackers].find((t) => t.path === path);
+    if (!target) throw new Error(`content/answers/${answer.slug}/index.md: read_more has ${path}, which is not a piece or a tracker`);
+    return { title: target.title, path };
+  };
 
   const pages = [
     {
@@ -457,6 +505,21 @@ async function build() {
       wide: true,
       lastmod: tracker.last_checked,
       render: (p) => trackerPage(site, p, { tracker, report: tracker.report ? reportOf(tracker) : null }),
+    })),
+    {
+      path: '/answers/',
+      meta: site.pages.answers,
+      lastmod: answers.reduce((max, a) => (a.last_checked > max ? a.last_checked : max), answers[0].last_checked),
+      render: (p) => answersIndex(site, p, { answers }),
+    },
+    ...answers.map((answer) => ({
+      path: answer.path,
+      meta: { title: `${answer.title} | ${site.name}`, description: answer.description },
+      ogType: 'article',
+      published: answer.published,
+      jsonLd: answerArticle(site, answer, shareImage),
+      lastmod: answer.last_checked,
+      render: (p) => answerPage(site, p, { answer, readMore: answer.read_more.map((path) => titleOf(path, answer)) }),
     })),
     {
       path: '/about/',
@@ -552,7 +615,7 @@ async function build() {
   );
   await writeFile(join(OUT, 'sitemap.xml'), sitemap(site, pages));
   await writeFile(join(OUT, 'robots.txt'), robotsTxt(site));
-  await writeFile(join(OUT, 'llms.txt'), llmsTxt(site, { pieces, projects, trackers }));
+  await writeFile(join(OUT, 'llms.txt'), llmsTxt(site, { pieces, projects, trackers, answers }));
 
   const { errors, todos } = await audit();
   const files = (await walk(OUT)).length;
