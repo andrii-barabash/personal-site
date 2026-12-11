@@ -5,6 +5,10 @@ summary: "Fourteen products that let an AI agent pay or trade, compared on appro
 first_published: 2026-12-06
 last_checked: 2026-12-11
 report: agent-payments-who-holds-the-limit
+read_more:
+  - /writing/your-ai-agents-limit-belongs-where-the-money-sits/
+  - /writing/papa-johns-ai-agent-paid-by-bank-the-bank-held-the-limit/
+  - /writing/your-ai-agents-now-have-limits-in-three-places/
 ---
 
 *A cross-section of 14 products that let an AI agent pay or trade for you, 12 in the US and 2 outside it for contrast. Every cell comes from the company's own page, terms or documentation, and the whole table is re-checked against those sources every month. "Not stated" means the source is silent, not that the feature doesn't exist.*

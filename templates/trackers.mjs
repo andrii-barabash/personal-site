@@ -24,8 +24,11 @@ ${trackers
 </ul>`;
 }
 
-/** A tracker reads like a report: text in the column, tables across the frame. */
-export function trackerPage(site, page, { tracker, report }) {
+/**
+ * A tracker reads like a report: text in the column, tables across the frame.
+ * `readMore` is the list of { title, path } from its read_more, shown at the end.
+ */
+export function trackerPage(site, page, { tracker, report, readMore = [] }) {
   const { url } = page;
   const header = `<header class="article-header">
 <p class="label">Tracker</p>
@@ -33,7 +36,10 @@ export function trackerPage(site, page, { tracker, report }) {
 <p class="label">Last checked <time datetime="${tracker.last_checked}">${esc(tracker.checkedText)}</time> · First published <time datetime="${tracker.first_published}">${esc(tracker.publishedText)}</time>${report ? ` as a <a href="${url(report.path)}">report</a>` : ''} · <a href="${url(tracker.csvPath)}" download>Download the table (CSV)</a></p>
 <p class="label">How to cite this page: ${esc(citation(site, tracker))}</p>
 </header>`;
-  return `${reportArticle({ ...tracker, html: siteLinks(tracker.html, url) }, header)}
+  const more = readMore.length
+    ? `<h2 id="read-more">Read more</h2>\n<ul>\n${readMore.map((r) => `<li><a href="${url(r.path)}">${esc(r.title)}</a></li>`).join('\n')}\n</ul>\n`
+    : '';
+  return `${reportArticle({ ...tracker, html: siteLinks(tracker.html, url) + more }, header)}
 <nav class="pager" aria-label="More trackers"><p><a href="${url('/trackers/')}">All trackers</a></p></nav>`;
 }
 
