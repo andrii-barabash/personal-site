@@ -104,7 +104,7 @@ ${answers.map((a) => link(a.title, a.path, `${a.answer} (Last checked ${a.checke
 
 ## Pages
 
-${link('About', '/about/', 'bio, career timeline, education and press bio')}
+${link('About', '/about/', 'bio, career timeline, education, a press bio in two lengths, topics and a headshot')}
 ${link('Trackers', '/trackers/', 'tables kept up to date and re-checked every month, each with a CSV')}
 ${link('Attacks', '/attacks/', 'every attack Andrii has published against his own payout prototype, with the result before and after the fix')}
 ${link('Answers', '/answers/', 'short answers to questions about AI agents that pay, with the evidence')}

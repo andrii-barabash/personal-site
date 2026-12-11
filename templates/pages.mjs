@@ -39,7 +39,12 @@ ${profileLinks(site)}
 </section>`;
 }
 
-export function about(site, page, { bioHtml, career, headshot }) {
+/**
+ * `pressBios` is the press bio in two lengths ({ label, words, text }); the
+ * topics come from site.press_topics, each linking to the page that keeps the
+ * evidence up to date.
+ */
+export function about(site, page, { bioHtml, career, headshot, pressBios }) {
   const { url } = page;
   const photo = headshot
     ? `<img class="headshot" src="${url('/andrii-barabash.jpg')}" alt="${esc(site.name)}" width="${headshot.width}" height="${headshot.height}">`
@@ -89,8 +94,15 @@ ${education}
 </section>
 <section class="no-print" aria-labelledby="press-bio">
 <h2 id="press-bio">Press bio</h2>
-<p>${esc(site.press_bio)}</p>
+${pressBios.map((b) => `<h3>${esc(b.label)}, ${b.words} words</h3>\n<p>${esc(b.text)}</p>`).join('\n')}
 ${download}
+</section>
+<section class="no-print" aria-labelledby="topics">
+<h2 id="topics">Topics</h2>
+<p>What Andrii writes about, each with the page that keeps the evidence up to date:</p>
+<ul>
+${site.press_topics.map((t) => `<li><a href="${url(t.href)}">${esc(t.title)}</a>: ${esc(t.text)}.</li>`).join('\n')}
+</ul>
 </section>`;
 }
 

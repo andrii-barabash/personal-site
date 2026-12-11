@@ -106,7 +106,8 @@ in-house code. The built site itself needs none of the tools above.
 ## Where things are
 
 ```
-content/site.md          name, positioning, bio texts, email, social links, page titles
+content/site.md          name, positioning, bio texts (the About bio, the press bio in two
+                         lengths and its three topics), email, social links, page titles
 content/career.md        career timeline and education
 content/writing/         one folder per piece: <date>-<slug>/index.md (+ images)
 content/trackers/        one folder per tracker: <slug>/index.md and share.png
