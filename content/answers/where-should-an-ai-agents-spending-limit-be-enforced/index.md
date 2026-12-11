@@ -10,7 +10,7 @@ read_more:
   - /trackers/agent-spending-limits/
 ---
 
-Outside the agent, where the money sits: at the bank, card network or wallet that moves the payment, so the agent's instructions can't change the limit and only the account holder can raise it. Coinbase, Visa CLI, Circle and a UK bank pilot already check limits there. A limit kept only in the agent's instructions is the weak spot.
+Outside the agent, where the money sits: at the bank, card network or wallet that moves the payment, so the agent's instructions can't change the limit and only the account holder can raise it. Coinbase, Circle, a UK bank pilot and Visa's CLI sandbox already check limits there. A limit kept only in the agent's instructions is the weak spot.
 
 ## The evidence
 
@@ -18,7 +18,7 @@ Outside the agent, where the money sits: at the bank, card network or wallet tha
 - **Visa CLI** (a sandbox). Visa "checks every payment against your settings before anything is signed". "That check runs where your approval is verified, not inside the app", and "An agent can't raise its own limit or approve itself." ([Visa CLI](https://app.visacli.sh/docs/limits-and-approvals))
 - **Circle.** "Policies are enforced at the wallet layer" ([Circle](https://www.circle.com/blog/introducing-circle-agent-stack-financial-infrastructure-for-the-agentic-economy)).
 - **A UK bank pilot.** With Lloyds and NatWest, the customer sets a spending limit with their bank, "which cannot be exceeded by any AI agent", and the bank declines anything above it ([TrueLayer](https://truelayer.com/newsroom/papa-johns-truelayer-agentic-pay-by-bank/)).
-- **Citi and Wells Fargo.** Their terms give you no limit for an agent you connect, and Wells Fargo says "we do not monitor, screen, or review AI Agent activities" ([Wells Fargo](https://www.wellsfargo.com/online-banking/online-access-agreement/), [Citi](https://www.citi.com/tandc/view-printable-version), [tracker](/trackers/agent-spending-limits/)).
+- **Citi and Wells Fargo.** Their terms name no limit for an agent you connect, and Wells Fargo says "we do not monitor, screen, or review AI Agent activities" ([Wells Fargo](https://www.wellsfargo.com/online-banking/online-access-agreement/), [Citi](https://www.citi.com/tandc/view-printable-version), [tracker](/trackers/agent-spending-limits/)).
 - **Totals across agents.** Each product sees only its own slice. Payments from different agents still land at a card issuer or a bank, so that's where I'd want a total across all of them to live ([Dec 1 issue](/writing/your-ai-agents-now-have-limits-in-three-places/)).
 - **My own test.** In my payout prototype the agent "never sees a key or the mandate, and code checks each payment against the mandate before signing" ([build note, Nov 30](/writing/build-note-the-agent-stopped-at-my-limit/)).
 
