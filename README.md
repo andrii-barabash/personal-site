@@ -95,6 +95,7 @@ content/career.md        career timeline and education
 content/writing/         one folder per piece: <date>-<slug>/index.md (+ images)
 content/trackers/        one folder per tracker: <slug>/index.md
 content/answers/         one folder per answer page: <slug>/index.md
+content/attacks/         the attack catalog: index.md
 content/projects/        one folder per project
 templates/               HTML templates (JavaScript template literals)
 static/                  copied as-is into dist/: fonts, CSS, favicon, share image, headshot, IndexNow key
@@ -156,6 +157,28 @@ from what Andrii has already published. Use only facts from his published
 pieces or re-read at the source, and set `last_checked` to the day of that
 reading. Links to this site are written from the root (`/writing/<slug>/`);
 the page template makes them work from the page.
+
+## Attacks
+
+`/attacks/` lists every attack Andrii has published against his own payout
+prototype, newest first, and `llms.txt` links each one. The entries are in the
+front matter of `content/attacks/index.md`; its body is the introduction, and
+`updated` is the date shown on the page.
+
+Each attack has an `id`, which is its anchor (`/attacks/#<id>`). Once published,
+an id never changes, because other sites may link to it. Each attack also has:
+- `title`, `published` (the date of the note it comes from) and `summary`, one
+  sentence for `llms.txt`;
+- `source`, either a piece on this site by path (`/writing/<slug>/`) or the full
+  URL of the published note together with `source_title`;
+- `asked_by`, `question` and `test`;
+- either `before` and `after` (what the fix changed) or `result` (when nothing
+  was fixed), and optionally `open` (what's still missing).
+
+The build fails if a field is missing, an id is used twice or the list isn't
+newest first. Everything in an entry comes from the published note. Name whoever
+asked only with their consent; otherwise write "A reader". Never link the
+prototype's code.
 
 ## Adding a piece
 
