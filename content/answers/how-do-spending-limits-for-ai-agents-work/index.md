@@ -1,6 +1,6 @@
 ---
 title: "How do spending limits for AI agents work?"
-description: "How AI agent spending limits work in Gemini, Coinbase, Visa CLI, Circle, Walmart and a UK bank pilot: what you can cap, and who checks each payment."
+description: "How spending limits for agentic payments work in Gemini, Coinbase, Visa CLI, Circle, Walmart and a UK bank pilot: what you can cap, and who checks each payment."
 published: 2026-12-11
 last_checked: 2026-12-11
 read_more:

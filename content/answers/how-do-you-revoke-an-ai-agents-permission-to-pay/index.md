@@ -1,6 +1,6 @@
 ---
 title: "How do you revoke an AI agent's permission to pay?"
-description: "How to stop an AI agent from paying: disconnect it in Link, Coinbase or Visa CLI, cancel a mandate at your bank, and what US banks' terms say on revoking one."
+description: "How to deactivate an AI agent or stop it paying: disconnect it in Link, Coinbase or Visa CLI, cancel a mandate at your bank, and what US banks' terms say."
 published: 2026-12-11
 last_checked: 2026-12-11
 read_more:
@@ -10,7 +10,7 @@ read_more:
   - /trackers/agent-spending-limits/
 ---
 
-Disconnect the agent in the wallet or app it pays through, or cancel its mandate in your banking app, where your bank offers one. If it has your bank login, revoke its access, change your login and tell the bank. Several banks' terms hold you responsible until you do, and Truist's make stopping it your job.
+To deactivate an AI agent, disconnect it in the wallet or app it pays through, or cancel its mandate in your banking app, where your bank offers one. If it has your bank login, revoke its access, change your login and tell the bank. Several banks' terms hold you responsible until you do, and Truist's make stopping it your job.
 
 *This page reports what the companies' terms say. It isn't legal advice.*
 
