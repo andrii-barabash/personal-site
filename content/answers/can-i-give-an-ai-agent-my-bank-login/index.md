@@ -1,6 +1,6 @@
 ---
 title: "Can I give an AI agent my bank login?"
-description: "What Citi's, Wells Fargo's and Bank of America's terms say about giving an AI agent your bank login, what Singapore's central bank advises, and safer options."
+description: "Can I give AI access to my bank account, and is it safe? What Citi's, Wells Fargo's and Bank of America's terms say, and safer options than your login."
 published: 2026-12-11
 last_checked: 2026-12-11
 read_more:
@@ -12,7 +12,7 @@ read_more:
   - /trackers/agent-spending-limits/
 ---
 
-Some banks' terms warn against it, like Citi's, or don't permit it without approval, like Bank of America's from January 25, 2027. If you do it anyway, their terms and Wells Fargo's treat what the agent does as yours, though consumer law can override them. A capped card or bank connection is safer, because the agent never sees your password.
+Some banks' terms warn against giving an AI agent your bank account login, like Citi's, or don't permit it without approval, like Bank of America's from January 25, 2027. Their terms and Wells Fargo's treat an agent's actions as yours, though consumer law can override them. A capped card or bank connection is safer: the agent never sees your password.
 
 *This page reports what the companies' terms say. It isn't legal advice.*
 
