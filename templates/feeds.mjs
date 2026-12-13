@@ -19,7 +19,10 @@ export function atomFeed(site, { path, title, subtitle, alternate, pieces }) {
   const newest = pieces.reduce((max, p) => (p.date > max ? p.date : max), pieces[0].date);
 
   const entries = pieces.map((piece) => {
-    const html = `${articleBody({ url }, piece)}${
+    // A note number in running text links to "#note-N" on the piece's own page;
+    // in a feed that fragment would point at the feed, so it gets the page's URL.
+    const body = articleBody({ url }, piece).replace(/href="#/g, `href="${url(piece.path)}#`);
+    const html = `${body}${
       piece.original ? `\n<p>First published on LinkedIn: <a href="${esc(piece.original)}">${esc(piece.original)}</a></p>` : ''
     }`;
     return `<entry>
