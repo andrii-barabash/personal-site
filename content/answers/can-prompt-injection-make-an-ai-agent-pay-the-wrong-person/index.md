@@ -21,7 +21,7 @@ Yes, if nothing outside the model checks who gets paid. Prompt injection is text
 
 ## The model alone doesn't stop it
 
-- **AP2**, the protocol created at Google for agent payments: "Given the current state of agent security, AP2 assumes that preventing prompt injection attacks is infeasible. Therefore, all LLMs and Agents MUST be considered potential attackers" ([AP2 security considerations](https://github.com/google-agentic-commerce/AP2/blob/main/docs/ap2/security_and_privacy_considerations.md)).
+- **AP2**, the protocol created at Google for agent payments: "Given the current state of agent security, AP2 assumes that preventing prompt injection attacks is infeasible. Therefore, all LLMs and Agents MUST be considered potential attackers" ([AP2 security considerations](https://github.com/google-agentic-commerce/AP2/blob/main/docs/ap2/security_and_privacy_considerations.md)). How AP2's mandates work is on [a separate page](/answers/what-is-an-ap2-payment-mandate/).
 - **OpenAI:** its protections "help reduce the risk of malicious instructions causing an unwanted action, but they do not eliminate it" ([OpenAI](https://help.openai.com/en/articles/20001529-dots-privacy-security-and-safety-faqs)).
 - **Google:** its safety features for Gemini's agent tasks "do not guarantee protection against all risks" ([Google](https://support.google.com/gemini/answer/17094507?hl=en)).
 
