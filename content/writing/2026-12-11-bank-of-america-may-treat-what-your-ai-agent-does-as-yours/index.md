@@ -4,7 +4,7 @@ title_tag: "Bank of America may treat what your AI agent does as yours"
 description: "From January 25, Bank of America may treat anything your AI agent does in your online banking as something you authorized."
 date: 2026-12-11
 type: post
-original: https://www.linkedin.com/in/andriibarabash/recent-activity/all/
+original: https://www.linkedin.com/feed/update/urn:li:activity:7537139985238556673/
 sources:
   - "Bank of America's revised Online Banking Service Agreement, effective Jan 25, 2027 (the AI Agent part is section 1.C): https://www.bankofamerica.com/content/documents/agreement/OBSAUpdateEN.pdf"
   - "PYMNTS on Gunjan Kedia's remarks at the Goldman Sachs conference, Dec 9: https://pymnts.com/news/banking/2026/u-s-bank-finds-ai-agents-shopping-but-not-moving-deposits"

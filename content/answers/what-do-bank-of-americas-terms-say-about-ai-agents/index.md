@@ -4,6 +4,7 @@ description: "Bank of America's online banking agreement from January 25, 2027 o
 published: 2026-12-11
 last_checked: 2026-12-11
 read_more:
+  - /writing/bank-of-america-may-treat-what-your-ai-agent-does-as-yours/
   - /writing/cashing-out-100-usdc-took-2-minutes/
   - /writing/your-ai-agents-limit-belongs-where-the-money-sits/
   - /trackers/bank-terms-for-ai-agents/
