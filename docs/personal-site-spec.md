@@ -262,7 +262,7 @@ Everything Claude Code needs to fill the site is below. Each block between a `<<
 - The front matter fields are facts; keep them. Write the `description` (meta description, under 160 characters) for each piece yourself from its first lines, without adding claims.
 - Each piece's page shows a "First published on LinkedIn" link to `original`.
 - The newsletter issues already end with the disclosure line; do not print the site footer disclosure twice on those pages in a way that looks duplicated (keep the article's own line, and the site footer stays).
-- Sources: the newsletter issues carry their source links inline. For posts, a `sources` list is given where it was verified; where it is absent, the page says "Sources are in the first comment of the original post" and links to it.
+- Sources: the newsletter issues carry their source links inline. Every post has a `sources` list, shown as the page's Sources section. A build note reports Andrii's own test; it has a `sources` list only when it cites outside sources, and without one the page has no Sources section.
 
 <<<FILE content/writing/2026-11-02-cashing-out-100-usdc-took-2-minutes/index.md
 ---
