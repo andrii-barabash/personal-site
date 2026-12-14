@@ -6,6 +6,7 @@ published: 2026-12-12
 last_checked: 2026-12-12
 read_more:
   - /writing/your-agents-approval-record-belongs-at-the-bank/
+  - /writing/bank-of-america-may-treat-what-your-ai-agent-does-as-yours/
   - /trackers/agent-spending-limits/
   - /trackers/bank-terms-for-ai-agents/
 ---

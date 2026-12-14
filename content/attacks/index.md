@@ -9,8 +9,7 @@ attacks:
   - id: shared-budget-race
     title: "Two agents spend one budget at the same moment"
     published: 2026-12-10
-    source: https://www.linkedin.com/feed/update/urn:li:activity:7536770596169424897/
-    source_title: "Break my agent 1 (LinkedIn)"
+    source: /writing/build-note-a-spending-limit-has-to-count-payments-in-flight/
     asked_by: "A reader."
     question: >-
       Two agents each see $80 left in a shared budget and both start a $60

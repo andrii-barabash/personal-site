@@ -4,6 +4,7 @@ description: "Two payments raced one budget in my test and both were signed. Why
 published: 2026-12-11
 last_checked: 2026-12-11
 read_more:
+  - /writing/build-note-a-spending-limit-has-to-count-payments-in-flight/
   - /writing/build-note-six-attacks-against-my-own-payout-prototype/
   - /writing/your-ai-agents-limit-belongs-where-the-money-sits/
   - /trackers/agent-spending-limits/
