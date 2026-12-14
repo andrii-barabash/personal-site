@@ -5,6 +5,8 @@ description: "Big US banks gave outside AI agents two settings: read-only or blo
 date: 2026-10-25
 type: post
 original: https://www.linkedin.com/feed/update/urn:li:activity:7520239416611676160/
+sources:
+  - "Preprint 'Preference Is Not Permission' (Shimizu, HtaungKham, Fan), not yet peer reviewed: https://arxiv.org/abs/2610.29216"
 ---
 
 Big US banks gave outside AI agents two settings this month: read-only or blocked.

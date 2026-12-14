@@ -31,20 +31,21 @@ ${issues.map((p) => entry(page, p, `Issue ${p.issue}`)).join('\n')}
 <p class="label">Feed: <a href="${url('/money-moved/feed.xml')}">Money, Moved</a> · <a href="${url('/writing/')}">All writing</a></p>`;
 }
 
+// A piece with no sources list shows no Sources section: build notes report Andrii's own tests,
+// and newsletter issues carry their links inline.
 function sources(piece) {
-  if (piece.type === 'newsletter' || !piece.original) return '';
-  const items = (piece.sources ?? []).map((s) => {
+  if (piece.type === 'newsletter' || !piece.original || !piece.sources?.length) return '';
+  const items = piece.sources.map((s) => {
     const at = s.lastIndexOf(': http');
     if (at === -1) return `<li>${esc(s)}</li>`;
     const link = s.slice(at + 2);
     return `<li>${esc(s.slice(0, at))}: <a href="${esc(link)}">${esc(link)}</a></li>`;
   });
-  const body = items.length
-    ? `<ul class="sources">\n${items.join('\n')}\n</ul>`
-    : `<p>Sources are in the first comment of the <a href="${esc(piece.original)}">original post</a>.</p>`;
   return `<section aria-labelledby="sources">
 <h2 id="sources">Sources</h2>
-${body}
+<ul class="sources">
+${items.join('\n')}
+</ul>
 </section>`;
 }
 
