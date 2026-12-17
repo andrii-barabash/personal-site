@@ -6,7 +6,7 @@ date: 2026-12-15
 type: newsletter
 series: "Money, Moved"
 issue: 7
-original: https://www.linkedin.com/newsletters/money-moved-7522706008062824448/
+original: https://www.linkedin.com/pulse/bank-contracts-make-you-pay-your-agents-mistakes-andrii-barabash-pxrcc
 ---
 
 *On December 8 the big banks' policy group said AI companies should pay for their agents' mistakes. Bank of America's new agreement says the customer does.*
