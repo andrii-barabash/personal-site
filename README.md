@@ -92,6 +92,7 @@ still go live. Run locally and before a pull request, it fails.
 | Cloudflare Pages, free plan | Primary host, and DNS for the domain | $0 a month |
 | GitHub Pages | Mirror (backup host) | $0 a month on a public repo |
 | [IndexNow](https://www.indexnow.org/) | Tells Bing and other search engines which pages changed, after each deploy | $0, no account |
+| GitHub Actions and `pdftotext` (Ubuntu's `poppler-utils`) | The weekly source check (see [Source watch](#source-watch)) | $0 a month on a public repo |
 | `andriibarabash.com` at Squarespace Domains | The domain | The yearly renewal fee Andrii already pays |
 
 The font files are IBM's own Latin1 WOFF2 files, unmodified, copied from the
@@ -125,8 +126,9 @@ scripts/check.mjs        npm run check
 scripts/share-image.*    renders static/share.png and each tracker's and answer's share.png
 scripts/png-text.mjs     the title stored inside those images, which the build checks
 scripts/indexnow.mjs     tells search engines which pages a deploy changed
+scripts/source-watch.mjs the weekly check of every source the trackers cite
 deploy/cloudflare/       Cloudflare Pages response headers (_headers)
-.github/workflows/       the GitHub Pages mirror and the IndexNow ping
+.github/workflows/       the GitHub Pages mirror, the IndexNow ping and the weekly source check
 docs/                    the spec
 ```
 
@@ -184,6 +186,33 @@ moved sources, or that nothing changed), set `last_checked` to the day of the
 check, then `npm run check` and a pull request.
 
 A new tracker also needs its share image: see [Share image](#share-image).
+
+### Source watch
+
+Between the monthly checks, `.github/workflows/source-watch.yml` re-reads every
+source the trackers cite, every Sunday at 08:17 UTC (added 2026-12-17, $0):
+
+- `scripts/source-watch.mjs` takes each link from the trackers' notes, fetches
+  it, turns it into plain text (`pdftotext` for PDFs; a file on GitHub is read
+  as the raw file) and compares it with the copy from the last successful run,
+  which is that run's `source-texts` artifact (kept 90 days).
+- A source whose text changed gets an issue labelled `source-watch`, titled
+  "Source changed: <the note's text>", with the lines that went and the lines
+  that are new. If that issue is still open, the next change is added to it as
+  a comment. Close it once the tracker matches the source again (with a dated
+  entry under `## What changed`), or with a note if the change doesn't touch
+  the tracker.
+- The issue "Source watch: weekly report" is rewritten by every run: what
+  changed, what couldn't be fetched (some banks' sites refuse GitHub's
+  servers; those stay on the monthly read by hand) and what was read for the
+  first time.
+- A source that can't be fetched keeps its last good copy, so the next run
+  still has something to compare with.
+- Nothing on the site changes, and nothing is committed.
+
+To run it now: Actions → Source watch → Run workflow. To try it without filing
+issues: `node scripts/source-watch.mjs <last run's folder> <new folder> --dry-run`
+(it reads `content/trackers/`; needs `pdftotext` for PDFs).
 
 ## Answers
 

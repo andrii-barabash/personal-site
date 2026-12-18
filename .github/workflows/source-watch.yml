@@ -1,0 +1,54 @@
+# Every Sunday, re-reads every source the trackers cite and compares its text
+# with last week's copy (scripts/source-watch.mjs). A source whose text changed
+# gets an issue labelled "source-watch"; the issue "Source watch: weekly report"
+# sums up the run. Nothing on the site changes. Last week's copies are this
+# workflow's artifact from its last successful run (kept 90 days). See "Source
+# watch" in the README.
+
+name: Source watch
+
+on:
+  schedule:
+    # Sundays 08:17 UTC: 3:17 am in New York in winter, 4:17 am in summer.
+    - cron: "17 8 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+concurrency:
+  group: source-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # pdftotext turns the banks' PDF agreements into text.
+      - name: Install pdftotext
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Get last week's copies
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/last"
+          last=$(gh run list --workflow source-watch.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -n "$last" ]; then
+            gh run download "$last" --name source-texts --dir "$RUNNER_TEMP/last" || echo "No copies from run $last; every source counts as read for the first time."
+          fi
+      - name: Fetch and compare
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/source-watch.mjs "$RUNNER_TEMP/last" "$RUNNER_TEMP/now"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: source-texts
+          path: ${{ runner.temp }}/now
+          retention-days: 90
