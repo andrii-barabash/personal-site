@@ -19,7 +19,7 @@ read_more:
 
 - **Seven of the 11 agreements name AI agents, and four of those are in force today:** Chase (since October 27), Citi (updated in November), Wells Fargo (since November 24) and U.S. Bank (no date given). PNC's terms take effect on December 19, Truist's on January 14, 2027 and Bank of America's on January 25, 2027.
 - **In all seven, you answer for what an agent you let in does.** Each one limits that by what the law allows or requires, in its own words.
-- **Most limit how an agent gets in.** Chase bars any agent from using your login. U.S. Bank and PNC allow only the access they make available, and PNC allows no payments unless it permits them. Truist allows only a method it approves, and it says none is approved yet. Bank of America allows none without its express authorization. Wells Fargo's agreement covers agents "if and when we permit the use of such agents" and doesn't say whether it does now. Only Citi's terms leave the way open, with a caution against outside agents.
+- **Most limit how an agent gets in.** Chase bars any agent from using your login. U.S. Bank and PNC allow only the access they make available, and PNC allows no payments unless it permits them. Truist allows only a method it approves, and it says none is approved yet. Bank of America allows none without its express authorization. Wells Fargo's agreement covers agents "if and when we permit the use of such agents" and doesn't say whether it does now. Only Citi's terms leave the way open, with a caution against outside agents, and Citi's December 16 email to customers goes further than its terms (see "What changed").
 - **Stopping an agent is mostly up to you.** Truist says it "cannot turn off" an agent for you, though it may reset your credentials or restrict access. How long you stay responsible for an agent differs: at Wells Fargo and Bank of America, until you notify the bank; at Truist, until you change your credentials or tell it; at PNC, until your revocation takes effect, once PNC has had a reasonable chance to act on it. Each is subject to the law. Citi's terms don't say how you cut an agent off.
 - **None of the seven describes a spending limit you can set for an agent.** The limits these sections describe are the bank's own: to block, suspend or restrict an agent's access. PNC lets you choose the accounts, information, duration and permissions you give a connected agent; its section doesn't mention an amount.
 - **Capital One, TD Bank, Fifth Third and Huntington don't name AI agents.** Their rules on sharing a login don't mention AI. Huntington's says anyone you give your login to acts as your agent, and that the bank isn't liable if that agent goes beyond what you allowed.
@@ -51,6 +51,10 @@ For what this means before you connect an agent, see [Can I give an AI agent my 
 
 ## What changed
 
+### December 17, 2026
+
+- No change to the table. On December 16, Citi emailed customers under the subject "Important Information: Using AI tools safely". It tells them not to use AI tools or agents to log in to their Citi accounts, to make payments, transfers or other transactions, or to change account, payment or security settings. A Citi representative told Business Insider that the bank is fine with cardholders giving their credit card details to an AI agent to make purchases.[^citi-email] The email is guidance, not a change to the agreement, so Citi's row still shows section H as written.
+
 ### December 11, 2026
 
 - First published. Every row comes from the bank's own agreement, read on December 11, 2026.
@@ -59,7 +63,7 @@ For what this means before you connect an agent, see [Can I give an AI agent my 
 ## How this is checked
 
 - The rows are 11 of the 15 largest US commercial banks by consolidated assets on the Federal Reserve's list (as of June 30, 2026).[^fed] Of the other four, Goldman Sachs and Morgan Stanley are next to check, and BNY and State Street are left out.
-- Each row comes only from the bank's own online banking agreement, plus, for Truist, the bank's own summary of its changes. News reports aren't used.
+- Each row comes only from the bank's own online banking agreement, plus, for Truist, the bank's own summary of its changes. News reports aren't used for the rows. A dated note in "What changed" may report a bank's message to its customers, with where it was reported.
 - Where a bank has posted terms that take effect later, the row shows those terms and names the agreement in force now.
 - Once a month every agreement is re-read and every cell compared with it, quoted words included. The date at the top is the last full check, and "What changed" lists each change, newest first.
 
@@ -69,6 +73,7 @@ For what this means before you connect an agent, see [Can I give an AI agent my 
 [^bofa]: Bank of America Online Banking Service Agreement, effective January 25, 2027, section 1.C: https://www.bankofamerica.com/content/documents/agreement/OBSAUpdateEN.pdf
 [^bofa-now]: Bank of America Online Banking Service Agreement, effective December 9, 2026: https://www.bankofamerica.com/online-banking/service-agreement.go
 [^citi]: Citi Online User Agreement (last updated November 2026), section H: https://www.citi.com/tandc/view-printable-version
+[^citi-email]: Business Insider, "Citi is telling customers to keep AI agents out of their bank accounts", December 16, 2026, on Citi's customer email of that day: https://www.businessinsider.com/citi-credit-cards-ai-agents-2026-12
 [^wells-fargo]: Wells Fargo Online Access Agreement, effective November 24, 2026, section 15: https://www.wellsfargo.com/online-banking/online-access-agreement/
 [^us-bank]: U.S. Bank, Digital Services Agreement, "Use of AI agents and automated tools": https://www.usbank.com/caas/digital-services-agreement.html
 [^pnc]: PNC, Digital Services Agreement, version effective December 19, 2026, "Third-Party AI Agents": https://www.pnc.com/content/dam/digital-assets/en/documents/digital_services_agreement_UPDATE.pdf
