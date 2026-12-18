@@ -1,0 +1,270 @@
+// Weekly source check for the trackers, run by .github/workflows/source-watch.yml.
+//
+// Reads every source note in content/trackers/*/index.md, fetches each link,
+// keeps its text, and compares it with the copy from the last run. For each
+// source whose text changed it opens an issue labelled "source-watch" (or adds
+// a comment to the open one), and it keeps one issue, "Source watch: weekly
+// report", with the whole run. Nothing on the site changes. See "Source watch"
+// in the README.
+//
+//   node scripts/source-watch.mjs <last run's folder> <this run's folder> [--dry-run] [--sources <file.json>]
+//
+// --dry-run prints the issues instead of filing them (also the default when
+// GITHUB_TOKEN isn't set). --sources replaces the trackers' notes with a JSON
+// list of { url, label, trackers } (for testing).
+
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+
+const TRACKERS = 'content/trackers';
+const LABEL = 'source-watch';
+const REPORT_TITLE = 'Source watch: weekly report';
+const TIMEOUT_MS = 25_000;
+const MAX_LINES = 15; // changed lines shown per side in an issue
+const MAX_LINE = 300; // characters shown per changed line
+
+// Each tracker note looks like:
+// [^citi]: Citi Online User Agreement (last updated November 2026), section H: https://www.citi.com/...
+export function collectSources(dir = TRACKERS) {
+  const byUrl = new Map();
+  for (const slug of readdirSync(dir)) {
+    const file = join(dir, slug, 'index.md');
+    if (!existsSync(file)) continue;
+    for (const line of readFileSync(file, 'utf8').split('\n')) {
+      const m = line.match(/^\[\^[^\]]+\]:\s*(.*?):?\s*(https?:\/\/\S+)\s*$/);
+      if (!m) continue;
+      const url = m[2];
+      const entry = byUrl.get(url) ?? { url, labels: [], trackers: [] };
+      if (m[1] && !entry.labels.includes(m[1])) entry.labels.push(m[1]);
+      if (!entry.trackers.includes(slug)) entry.trackers.push(slug);
+      byUrl.set(url, entry);
+    }
+  }
+  return [...byUrl.values()];
+}
+
+// A file on GitHub is compared as the file itself, not the page around it.
+export function fetchableUrl(url) {
+  const m = url.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
+  return m ? `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}` : url;
+}
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', ndash: '–', mdash: '—', hellip: '…' };
+
+export function htmlToText(html) {
+  return html
+    .replace(/<!--[\s\S]*?-->/g, ' ')
+    .replace(/<(script|style|noscript|svg|template|head)\b[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<(br|hr)\b[^>]*>/gi, '\n')
+    .replace(/<\/?(p|div|li|ul|ol|h[1-6]|tr|td|th|table|section|article|header|footer|nav|main|aside|blockquote|pre|dt|dd|figure|figcaption)\b[^>]*>/gi, '\n')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (all, code) => {
+      if (code[0] === '#') {
+        const n = code[1].toLowerCase() === 'x' ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+        return Number.isFinite(n) ? String.fromCodePoint(n) : all;
+      }
+      return ENTITIES[code.toLowerCase()] ?? all;
+    });
+}
+
+export function normalize(text) {
+  return text
+    .split('\n')
+    .map((line) => line.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+function pdfToText(bytes) {
+  const dir = join(tmpdir(), `source-watch-${process.pid}`);
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, 'doc.pdf');
+  writeFileSync(file, bytes);
+  return execFileSync('pdftotext', ['-q', file, '-'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+}
+
+async function fetchText(url) {
+  const res = await fetch(fetchableUrl(url), {
+    redirect: 'follow',
+    signal: AbortSignal.timeout(TIMEOUT_MS),
+    headers: {
+      'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+      accept: 'text/html,application/xhtml+xml,application/pdf,text/plain;q=0.9,*/*;q=0.8',
+      'accept-language': 'en-US,en;q=0.9',
+    },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const bytes = Buffer.from(await res.arrayBuffer());
+  const type = res.headers.get('content-type') ?? '';
+  if (type.includes('pdf') || bytes.subarray(0, 5).toString('latin1') === '%PDF-') return normalize(pdfToText(bytes));
+  const text = bytes.toString('utf8');
+  return normalize(type.includes('html') || /<html|<body|<div/i.test(text.slice(0, 4000)) ? htmlToText(text) : text);
+}
+
+// Lines that are in one text more often than in the other, in order.
+export function diffLines(before, after) {
+  const count = (lines) => lines.reduce((m, l) => m.set(l, (m.get(l) ?? 0) + 1), new Map());
+  const a = before.split('\n');
+  const b = after.split('\n');
+  const ca = count(a);
+  const cb = count(b);
+  const only = (lines, mine, theirs) => {
+    const left = new Map();
+    return lines.filter((l) => {
+      const extra = (mine.get(l) ?? 0) - (theirs.get(l) ?? 0);
+      const used = left.get(l) ?? 0;
+      if (used >= extra) return false;
+      left.set(l, used + 1);
+      return true;
+    });
+  };
+  return { removed: only(a, ca, cb), added: only(b, cb, ca) };
+}
+
+const idOf = (url) => createHash('sha256').update(url).digest('hex').slice(0, 16);
+const hashOf = (text) => createHash('sha256').update(text).digest('hex');
+const labelOf = (s) => (s.labels[0] ?? s.url).slice(0, 180);
+const lineCount = (n) => `${n} line${n === 1 ? '' : 's'}`;
+const clip = (line) => (line.length > MAX_LINE ? `${line.slice(0, MAX_LINE)}…` : line);
+const quoteLines = (lines) => lines.slice(0, MAX_LINES).map((l) => `> ${clip(l)}`).join('\n') + (lines.length > MAX_LINES ? `\n\n…and ${lines.length - MAX_LINES} more.` : '');
+
+function changeBody(s, diff, date) {
+  return [
+    `**${labelOf(s)}**`,
+    `${s.url}`,
+    `Cited by: ${s.trackers.map((t) => `/trackers/${t}/`).join(', ')}`,
+    '',
+    `The weekly source check on ${date} found the text changed since the last run (${lineCount(diff.removed.length)} gone, ${diff.added.length} new). Lines are compared after the page is turned into plain text, so a change can also be layout or boilerplate.`,
+    '',
+    diff.removed.length ? `**Gone**\n\n${quoteLines(diff.removed)}` : '**Gone:** nothing',
+    '',
+    diff.added.length ? `**New**\n\n${quoteLines(diff.added)}` : '**New:** nothing',
+    '',
+    'Next: re-read the source, compare the tracker\'s cells with it, and update the tracker in a pull request (with a dated entry under "What changed"). Close this issue when the tracker matches, or with a note if the change doesn\'t touch it.',
+  ].join('\n');
+}
+
+async function github(method, path, body) {
+  const res = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}${path}`, {
+    method,
+    headers: {
+      authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+      accept: 'application/vnd.github+json',
+      'x-github-api-version': '2022-11-28',
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!res.ok && !(method === 'POST' && path === '/labels' && res.status === 422)) {
+    throw new Error(`${method} ${path}: HTTP ${res.status} ${await res.text()}`);
+  }
+  return res.status === 204 ? null : res.json();
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const dryRun = args.includes('--dry-run') || !process.env.GITHUB_TOKEN;
+  const sourcesAt = args.indexOf('--sources');
+  const [prevDir, outDir] = args.filter((a, i) => !a.startsWith('--') && (sourcesAt < 0 || i !== sourcesAt + 1));
+  if (!outDir) throw new Error('usage: node scripts/source-watch.mjs <last run folder> <this run folder> [--dry-run]');
+  const sources = sourcesAt >= 0 ? JSON.parse(readFileSync(args[sourcesAt + 1], 'utf8')) : collectSources();
+  const date = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+
+  const prevIndex = prevDir && existsSync(join(prevDir, 'index.json')) ? JSON.parse(readFileSync(join(prevDir, 'index.json'), 'utf8')) : {};
+  mkdirSync(join(outDir, 'texts'), { recursive: true });
+
+  const index = {};
+  const changed = [];
+  const failed = [];
+  const fresh = [];
+  for (const s of sources) {
+    const id = idOf(s.url);
+    const prev = prevIndex[id];
+    const prevText = prev && existsSync(join(prevDir, 'texts', `${id}.txt`)) ? readFileSync(join(prevDir, 'texts', `${id}.txt`), 'utf8') : null;
+    let text = null;
+    let error = null;
+    try {
+      text = await fetchText(s.url);
+      if (!text) throw new Error('no text');
+    } catch (e) {
+      error = e.name === 'TimeoutError' ? 'timed out' : e.message;
+    }
+    const entry = { url: s.url, labels: s.labels, trackers: s.trackers, checked: date };
+    if (text) {
+      writeFileSync(join(outDir, 'texts', `${id}.txt`), text);
+      Object.assign(entry, { status: 'ok', sha256: hashOf(text), chars: text.length, since: prev?.sha256 === hashOf(text) ? prev.since : date });
+      if (!prevText) fresh.push(s);
+      else if (hashOf(prevText) !== entry.sha256) changed.push({ s, diff: diffLines(prevText, text) });
+    } else {
+      // Keep the last good copy, so next week still has something to compare with.
+      if (prevText) writeFileSync(join(outDir, 'texts', `${id}.txt`), prevText);
+      Object.assign(entry, { status: 'failed', error, sha256: prev?.sha256 ?? null, since: prev?.since ?? null, lastGood: prev?.status === 'ok' ? prev.checked : prev?.lastGood ?? null });
+      failed.push({ s, error, kept: Boolean(prevText) });
+    }
+    index[id] = entry;
+    console.log(`${entry.status === 'ok' ? 'ok    ' : 'FAILED'} ${s.url}${error ? ` (${error})` : ''}`);
+  }
+  writeFileSync(join(outDir, 'index.json'), JSON.stringify(index, null, 2));
+
+  // File or update an issue per changed source.
+  const issues = new Map();
+  if (!dryRun) {
+    await github('POST', '/labels', { name: LABEL, color: '2B5BD7', description: 'A tracker source changed (weekly source check)' });
+    for (const issue of await github('GET', `/issues?labels=${LABEL}&state=open&per_page=100`)) issues.set(issue.title, issue);
+  }
+  const lines = [];
+  for (const { s, diff } of changed) {
+    const title = `Source changed: ${labelOf(s)}`.slice(0, 250);
+    const body = changeBody(s, diff, date);
+    let number = '';
+    if (dryRun) {
+      console.log(`\n--- would file: ${title}\n${body}\n`);
+    } else if (issues.has(title)) {
+      number = issues.get(title).number;
+      await github('POST', `/issues/${number}/comments`, { body });
+    } else {
+      number = (await github('POST', '/issues', { title, body, labels: [LABEL] })).number;
+    }
+    lines.push(`- [${labelOf(s)}](${s.url}) (${s.trackers.join(', ')}): ${lineCount(diff.removed.length)} gone, ${diff.added.length} new${number ? `, #${number}` : ''}`);
+  }
+
+  const ok = sources.length - failed.length;
+  const report = [
+    `Run of ${date}: ${sources.length} sources cited by ${new Set(sources.flatMap((s) => s.trackers)).size} trackers. Fetched ${ok}: ${ok - changed.length - fresh.length} unchanged, ${changed.length} changed, ${fresh.length} read for the first time. ${failed.length} couldn't be fetched.`,
+    '',
+    '### Changed',
+    '',
+    lines.length ? lines.join('\n') : 'Nothing.',
+    '',
+    '### Couldn\'t be fetched',
+    '',
+    failed.length
+      ? failed.map(({ s, error, kept }) => `- [${labelOf(s)}](${s.url}) (${s.trackers.join(', ')}): ${error}${kept ? '; last good copy kept' : '; no copy yet'}`).join('\n') + '\n\nThese stay on the monthly read by hand.'
+      : 'None.',
+    '',
+    '### Read for the first time',
+    '',
+    fresh.length ? fresh.map((s) => `- [${labelOf(s)}](${s.url})`).join('\n') : 'None.',
+    '',
+    `This issue is rewritten by each run of the weekly source check (.github/workflows/source-watch.yml). Each changed source has its own issue labelled \`${LABEL}\`.`,
+  ].join('\n');
+  writeFileSync(join(outDir, 'report.md'), report);
+  if (process.env.GITHUB_STEP_SUMMARY) writeFileSync(process.env.GITHUB_STEP_SUMMARY, `# ${REPORT_TITLE}\n\n${report}\n`);
+
+  if (dryRun) {
+    console.log(`\n--- would set "${REPORT_TITLE}":\n${report}`);
+  } else {
+    const open = issues.get(REPORT_TITLE);
+    if (open) await github('PATCH', `/issues/${open.number}`, { body: report });
+    else await github('POST', '/issues', { title: REPORT_TITLE, body: report, labels: [LABEL] });
+  }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}
