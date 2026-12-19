@@ -55,6 +55,10 @@ For what this means before you connect an agent, see [Can I give an AI agent my 
 
 - PNC's new agreement took effect, so five of the seven agreements that name AI agents are now in force. PNC's row already showed these terms; only the note on the earlier version changed.
 
+### December 18, 2026
+
+- No change to the table. On December 14, PNC posted a guide on its own site about connecting AI agents to a bank account. It says some AI tools can see account details through PNC's secure connection, but "PNC does not allow them to take any action on a customer's behalf." It tells customers: "Never share usernames and passwords with anyone, including AI tools." It warns that "Providing third-party AI tools with debit or credit card information comes with risks", and that a customer who gives an agent card or account details "may be responsible for the agent's activities, including any transactions it initiates". Linked tools can be reviewed or removed in the PNC Mobile app.[^pnc-guide] The guide is advice, not a change to the agreement, so PNC's row still shows its terms as written.
+
 ### December 17, 2026
 
 - No change to the table. On December 16, Citi emailed customers under the subject "Important Information: Using AI tools safely". It tells them not to use AI tools or agents to log in to their Citi accounts, to make payments, transfers or other transactions, or to change account, payment or security settings. It adds that a customer who shares their login with an AI agent, or otherwise lets it into their account, is responsible for the transactions it makes. A Citi representative told Business Insider that the bank is fine with cardholders giving their credit card details to an AI agent to make purchases.[^citi-email] The email is guidance, not a change to the agreement, so Citi's row still shows section H as written.
@@ -78,6 +82,7 @@ For what this means before you connect an agent, see [Can I give an AI agent my 
 [^bofa-now]: Bank of America Online Banking Service Agreement, effective December 9, 2026: https://www.bankofamerica.com/online-banking/service-agreement.go
 [^citi]: Citi Online User Agreement (last updated November 2026), section H: https://www.citi.com/tandc/view-printable-version
 [^citi-email]: Ben Shimkus, Business Insider, "Citi is telling customers to keep AI agents out of their bank accounts", December 16, 2026, on Citi's customer email of that day: https://www.businessinsider.com/citi-credit-cards-ai-agents-2026-12
+[^pnc-guide]: PNC Insights, guide on AI agents before connecting your bank account (December 14, 2026), read December 18, 2026: https://www.pnc.com/insights/personal-finance/protect/ai-agents-what-to-know-before-connecting-your-bank-account.html
 [^wells-fargo]: Wells Fargo Online Access Agreement, effective November 24, 2026, section 15: https://www.wellsfargo.com/online-banking/online-access-agreement/
 [^us-bank]: U.S. Bank, Digital Services Agreement, "Use of AI agents and automated tools": https://www.usbank.com/caas/digital-services-agreement.html
 [^pnc]: PNC, Digital Services Agreement, version effective December 19, 2026, "Third-Party AI Agents": https://www.pnc.com/content/dam/digital-assets/en/documents/digital_services_agreement_UPDATE.pdf
