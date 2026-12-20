@@ -6,6 +6,7 @@ last_checked: 2026-12-12
 read_more:
   - /writing/signed-but-unbound-who-can-redeem-an-agents-payment/
   - /writing/give-your-ai-agent-a-card-not-your-login/
+  - /writing/build-note-a-seller-asked-for-30-days-my-agent-signed-60-seconds/
   - /trackers/agent-spending-limits/
 ---
 
