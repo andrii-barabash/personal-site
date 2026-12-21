@@ -1,7 +1,7 @@
 ---
 title: "Attacks on my payout prototype"
 description: "Every published attack on Andrii Barabash's own stablecoin payout prototype: the question, who asked it, the test and the result before and after the fix."
-updated: 2026-12-11
+updated: 2026-12-21
 # Newest first. Each `id` is the entry's anchor (/attacks/#<id>): once published, never change it.
 # `source` is a page on this site (/writing/<slug>/) or the full URL of the published note;
 # an outside URL also needs `source_title`. Name whoever asked only with their consent.
@@ -10,7 +10,7 @@ attacks:
     title: "Two agents spend one budget at the same moment"
     published: 2026-12-10
     source: /writing/build-note-a-spending-limit-has-to-count-payments-in-flight/
-    asked_by: "A reader."
+    asked_by: "Cooraez Keshvani, founder of RT.APP, in a comment under my December 7 post."
     question: >-
       Two agents each see $80 left in a shared budget and both start a $60
       order. Does the limit hold?
