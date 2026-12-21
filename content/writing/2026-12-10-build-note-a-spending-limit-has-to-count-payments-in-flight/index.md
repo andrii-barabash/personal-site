@@ -1,13 +1,13 @@
 ---
 title: "Build note: a spending limit has to count payments still in flight"
 title_tag: "Build note: a spending limit has to count payments in flight"
-description: "On Monday a reader asked a question my test agent couldn't answer: does a shared budget hold when two agents each start an order?"
+description: "On Monday Cooraez Keshvani asked a question my test agent couldn't answer: does a shared budget hold when two agents each start an order?"
 date: 2026-12-10
 type: build-note
 original: https://www.linkedin.com/feed/update/urn:li:activity:7536770596169424897/
 ---
 
-On Monday a reader asked a question my test agent couldn't answer. That night it failed a test because of it.
+On Monday Cooraez Keshvani, founder of RT.APP, asked a question my test agent couldn't answer. That night it failed a test because of it.
 
 Two agents each see $80 left in a shared budget and both start a $60 order. Does the limit hold?
 
