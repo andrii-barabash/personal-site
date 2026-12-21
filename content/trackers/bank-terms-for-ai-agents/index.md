@@ -11,6 +11,7 @@ read_more:
   - /writing/give-your-ai-agent-a-card-not-your-login/
   - /writing/rbi-limits-banks-own-ai-agents-citi-puts-yours-on-you/
   - /writing/bank-contracts-make-you-pay-for-your-agents-mistakes/
+  - /writing/nubank-lets-an-ai-assistant-get-a-payment-ready-pnc-doesnt/
 ---
 
 *The online banking agreements of 11 big US banks, checked on December 11, 2026: each agreement's full text was searched for AI wording, and its AI section and its rules on sharing a login were read. Every cell comes from the bank's own agreement, quoted words are exact, and the table is re-checked against those agreements every month. "Not stated" means the agreement is silent. This page reports what the banks' terms say. It isn't legal advice, and consumer law can override the terms.*
