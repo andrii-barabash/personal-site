@@ -69,8 +69,8 @@ press_bio: >-
   prototype with Claude Code. He is Lead, UX Design & IT Business Analysis at
   S&P Dow Jones Indices. Before that he was a product manager at American
   Express, Intellis and Messapps, where he led Vola Finance, a fintech payments
-  product. In 12 years across product, design and research he has launched 17
-  web and mobile products.
+  product. In 12 years across design, research, project and product management he
+  has launched 17 web and mobile products.
 
 # About, "Topics": three subjects he writes about, each linked to the page on
 # this site that keeps the evidence up to date.
@@ -119,9 +119,9 @@ pages:
     description: This page doesn't exist on andriibarabash.com. Links to the home page, writing and contact.
 ---
 
-I'm a product manager who builds. In 12 years across product, design and research I've launched 17 web and mobile products, including Vola Finance, a fintech payments product for student micro loans, and a condition assessment platform that one client uses to keep most of New York City's public schools safe. At American Express I worked on taking Microsoft 365 Copilot from pilot to production.
+I'm a product manager who builds. In 12 years across design, research, project and product management I've launched 17 web and mobile products, including Vola Finance, a fintech payments product for student micro loans, and a condition assessment platform that one client uses to assure safety for most New York City public schools. At American Express I worked on taking Microsoft 365 Copilot from pilot to production.
 
-Today I lead design of a unified index platform at S&P Dow Jones Indices.
+I'm Lead, UX Design & IT Business Analysis at S&P Dow Jones Indices.
 
 What I care most about now is how AI agents will move money. I write about that every week in [Money, Moved](https://www.linkedin.com/newsletters/money-moved-7522706008062824448), and I'm building a small stablecoin payout prototype with Claude Code that caps each payout and waits for a person's yes before anything is signed.
 

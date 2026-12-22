@@ -1,5 +1,5 @@
 ---
-# From Andrii's public LinkedIn profile, read 2026-12-05 (spec section 8).
+# From Andrii's public LinkedIn profile, read 2026-12-05 (spec section 8), with his wording changes of 2026-12-21.
 # Publish only what is listed here. Newest first.
 jobs:
   - company: S&P Dow Jones Indices (S&P Global)
@@ -7,14 +7,13 @@ jobs:
     roles:
       - title: Lead, UX Design & IT Business Analysis
         dates: Aug 2025 to present
-    summary: Design lead for the internal platform S&P Dow Jones Indices runs its indices on.
 
   - company: American Express
     place: New York
     roles:
       - title: Product Manager, Digital Workplace Experience
         dates: Sep 2024 to Apr 2025
-    summary: "Microsoft 365 Copilot adoption, from pilot to production across the enterprise: found viable use cases through user research, tested capability against them, worked alongside legal, compliance and risk, owned the vendor relationship with Microsoft, and built Champion Enablement (onboarding, training and mentorship for internal champions)."
+    summary: Product manager for Microsoft 365 Copilot before it went to production. Worked with many teams to find the critical business use cases, set the pass criteria, tested the use cases myself, then tested them with those teams. Worked alongside legal, compliance and risk throughout. Owned the vendor relationship with Microsoft and pushed for the features we needed to meet enterprise requirements. Built Champion Enablement, the onboarding, training and mentoring for colleagues who helped their teams use Copilot.
 
   - company: Intellis
     place: New York
@@ -32,7 +31,7 @@ jobs:
         dates: Mar 2018 to Jun 2020
       - title: Project Manager
         dates: Aug 2017 to Feb 2018
-    summary: Led Vola Finance, a fintech payments product (iOS and Android apps for student micro loans). Led a Scrum team of 18 engineers, designers and QA. Ran onboarding experiments across multiple products that lifted conversion from 12% to 38%. Shipped 16 B2C products (iOS, Android, web) representing $11M in client accounts.
+    summary: Led Vola Finance, a fintech payments product (iOS and Android apps for student micro loans). Led a Scrum team of 18 engineers, designers and QA. Ran onboarding experiments across multiple products that raised completion from 12% to 38%. Shipped 16 B2C products (iOS, Android, web) representing $11M in client accounts.
 
   - company: Techstudio TV
     place: Brooklyn
