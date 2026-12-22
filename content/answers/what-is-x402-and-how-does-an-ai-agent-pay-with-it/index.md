@@ -7,6 +7,7 @@ read_more:
   - /writing/signed-but-unbound-who-can-redeem-an-agents-payment/
   - /writing/give-your-ai-agent-a-card-not-your-login/
   - /writing/build-note-a-seller-asked-for-30-days-my-agent-signed-60-seconds/
+  - /writing/most-x402-listings-ask-for-a-five-minute-payment-window/
   - /trackers/agent-spending-limits/
 ---
 
