@@ -163,14 +163,14 @@ Use only these facts. Do not add numbers, claims, clients, titles or dates that 
 **Bio (first person, from his LinkedIn About; he may edit)**
 > I'm a product manager who builds. In 12 years across product, design and research I've launched 17 web and mobile products, including Vola Finance, a fintech payments product for student micro loans, and a condition assessment platform that one client uses to keep most of New York City's public schools safe. At American Express I worked on taking Microsoft 365 Copilot from pilot to production.
 >
-> Today I lead design of a unified index platform at S&P Dow Jones Indices.
+> I'm Lead, UX Design & IT Business Analysis at S&P Dow Jones Indices.
 >
 > What I care most about now is how AI agents will move money. I write about that every week in Money, Moved, and I'm building a small stablecoin payout prototype with Claude Code that caps each payout and waits for a person's yes before anything is signed.
 >
 > If you work on agent payments, stablecoin rails or the rules around them, I'd like to compare notes.
 
 **Career timeline (from his public LinkedIn profile, read 2026-12-05; publish only what is listed here)**
-- **S&P Dow Jones Indices (S&P Global)**, New York. Lead, UX Design & IT Business Analysis. Since Aug 19, 2025 (show as "Aug 2025 to present"). One line only: "Design lead for the internal platform S&P Dow Jones Indices runs its indices on." Add nothing else about this work.
+- **S&P Dow Jones Indices (S&P Global)**, New York. Lead, UX Design & IT Business Analysis. Since Aug 19, 2025 (show as "Aug 2025 to present"). Title and dates only. Add nothing else about this work.
 - **American Express**, New York. Product Manager, Digital Workplace Experience. Sep 2024 to Apr 2025. Microsoft 365 Copilot adoption, from pilot to production across the enterprise: found viable use cases through user research, tested capability against them, worked alongside legal, compliance and risk, owned the vendor relationship with Microsoft, and built Champion Enablement (onboarding, training and mentorship for internal champions).
 - **Intellis**, New York. Senior Product Manager, Aug 2021 to Apr 2024; Product Manager, Jun 2020 to Aug 2021. Owned product strategy and roadmap for Foundation, a B2B SaaS platform for facility condition assessment and capital planning covering $50B in capital plans, 4.6K+ sites and 300M sq ft inspected a year. Led 5 engineers and designers to an MVP; shipped 2 products, onboarded 6 customers and 2 engineering-firm partners, adding $3M+ ARR. Led the BNi partnership and its cost-estimate data integration.
 - **Messapps**, New York. Senior Product Manager, Mar 2018 to Jun 2020; Project Manager, Aug 2017 to Feb 2018. Led Vola Finance, a fintech payments product (iOS and Android apps for student micro loans). Led a Scrum team of 18 engineers, designers and QA. Ran onboarding experiments across multiple products that lifted conversion from 12% to 38%. Shipped 16 B2C products (iOS, Android, web) representing $11M in client accounts.
@@ -205,7 +205,7 @@ Use only these facts. Do not add numbers, claims, clients, titles or dates that 
 ## 9. Content rules (non-negotiable)
 
 1. **Footer on every page:** "Views are my own and not those of my employer, S&P Dow Jones Indices. Public information only; not investment advice."
-2. Nothing about S&P Global's or S&P Dow Jones Indices' internal work, products, data, clients or plans beyond the single line in the timeline.
+2. Nothing about S&P Global's or S&P Dow Jones Indices' internal work, products, data, clients or plans. The timeline shows his title and dates only.
 3. No mention of looking for a job, applying anywhere, or being "open to work". The contact invitation is "compare notes".
 4. No phone number, home address, date of birth or any ID or account number anywhere on the site or in the vCard.
 5. No testimonials, endorsements, logos of employers or clients, or "as seen in" claims.
