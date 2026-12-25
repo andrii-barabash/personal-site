@@ -5,6 +5,7 @@ description: "A threat model for AI agent payments: 16 attacks on agentic paymen
 summary: "Sixteen attacks on AI agent payments, who has shown each one, what five protocols' own documents say stops it, and how my own test agent did against it."
 first_published: 2026-12-27
 last_checked: 2026-12-27
+report: agent-payments-what-stops-each-attack
 read_more:
   - /trackers/agent-payment-security/
   - /trackers/agent-spending-limits/
