@@ -11,6 +11,7 @@ read_more:
   - /writing/your-agents-approval-record-belongs-at-the-bank/
   - /writing/build-note-six-attacks-against-my-own-payout-prototype/
   - /trackers/agent-spending-limits/
+  - /trackers/agent-payment-attack-map/
 ---
 
 *A cross-section of 17 products and protocols that let an AI agent pay, 15 from the US and 2 outside it for contrast, compared on six security questions: what proves you said yes, who holds the signing key, whether an approval can be reused, what happens if the agent is tricked, who can stop a payment from outside the agent, and whether anyone else can check the record. Every cell comes from the company's or project's own page, terms, documentation or specification, and the table is re-checked against those sources on the second Sunday of each month, starting January 10, 2027. "Not stated" means the source is silent, not that the feature doesn't exist. This page describes what the sources say. It isn't legal advice.*
