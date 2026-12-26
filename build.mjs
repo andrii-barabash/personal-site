@@ -66,7 +66,7 @@ async function readMarkdown(path) {
  * - notes (footnotes in Markdown's usual form: `[^id]` where a source backs the text,
  *   `[^id]: Label: https://...` on a line of its own) are numbered in the order they are
  *   defined and listed where their definitions stand. A note cited in a table row goes
- *   into the row's own "Sources" cell, next to the row it backs; a note cited in running
+ *   into the row's own "Sources" cell, once, next to the row it backs; a note cited in running
  *   text becomes a superscript number that links to its place in the list.
  */
 function renderMarkdown(source, { breaks = false } = {}) {
@@ -110,7 +110,8 @@ function renderMarkdown(source, { breaks = false } = {}) {
       table({ header, rows }) {
         const labels = header.map((cell) => this.parser.parseInline(cell.tokens));
         const rendered = rows.map((row) => row.map((cell) => this.parser.parseInline(cell.tokens)));
-        const cited = rendered.map((cells) => cells.flatMap((html) => [...html.matchAll(NOTE_RE)].map((m) => note(m[1]))));
+        // A note cited in several cells of a row is listed once, where the row first cites it.
+        const cited = rendered.map((cells) => [...new Set(cells.flatMap((html) => [...html.matchAll(NOTE_RE)].map((m) => note(m[1]))))]);
         const withSources = cited.some((list) => list.length);
         const head = labels.map((label) => `<th role="columnheader" scope="col">${label}</th>`).join('');
         const body = rendered.map((cells, r) => {
