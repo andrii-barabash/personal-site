@@ -4,7 +4,7 @@
 // what pages offer (17), on the length of titles and descriptions (18), on the
 // lists that lead to every page (19), on the contents of long pages (20), on
 // the titles and column names that stay in view beside every table (21) and on
-// the watch page and its data file (22).
+// the watch page, its data file and its two hand-kept lists (22).
 //
 //   npm run check                         every check, Lighthouse included
 //   npm run check -- --skip-lighthouse    without Lighthouse (no network needed)
@@ -12,7 +12,7 @@
 //   npm run check -- --deploy             as the deploy builds run it: a tracker
 //                                         past its monthly check warns instead
 //                                         of failing, so a fix can still ship
-//   npm run check -- --today=2027-01-20   as if run on that day (check 15)
+//   npm run check -- --today=2027-01-20   as if run on that day (checks 15 and 22)
 //
 // Builds the working tree into dist/ first. Exits with 1 if any check fails;
 // warnings are printed but don't fail the run.
@@ -29,10 +29,16 @@ import { gzipSync } from 'node:zlib';
 import { parse as parseYaml } from 'yaml';
 import { serve } from './serve.mjs';
 import { linksOf } from './watch.mjs';
+import { checkDates, checkProposals, classifyProposal, isDay as isRealDay, proposalUrl, utcDay } from './watch-lists.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const args = new Set(process.argv.slice(2));
+// The day /watch/ counts days from. Every build this run starts uses the same
+// one, so two builds are identical even across midnight: the UTC day, or the
+// day --today names.
+const WATCH_DAY = [...args].find((a) => a.startsWith('--today='))?.slice('--today='.length) ?? utcDay();
+process.env.WATCH_TODAY = WATCH_DAY;
 
 // Lighthouse is fetched on demand with npx, pinned here; it is not a dependency of the site.
 const LIGHTHOUSE = 'lighthouse@13.7.0';
@@ -1116,11 +1122,16 @@ await check('21. Every table sits in a block with its title and names its rows, 
 });
 
 // 22. The watch page (/watch/) is made by code from data/watch.json, which
-// scripts/watch.mjs writes. Nobody reads it line by line, so this check does:
-// every line names its source and its dates, and the data file claims nothing
-// it can't have read.
+// scripts/watch.mjs writes, and from two lists kept by hand,
+// data/watch-dates.json and data/watch-proposals.json. Nobody reads it line by
+// line, so this check does: every line, every dated item and every proposal
+// names its source and its dates, the counts of days are right for the day of
+// the build, the timeline shows nothing the list under it doesn't back with a
+// source, and the data file claims nothing it can't have read.
 const WATCH_STALE_DAYS = 3; // days after which check 22 warns that the data file is old
-await check('22. Watch page: every line has a source link and a date; the data is not from the future and no read is later than it', async (out) => {
+const WATCH_TIMELINE_DAYS = 90; // the days the timeline covers
+const WATCH_PASSED_DAYS = 30; // how long a date that has passed stays on the page
+await check('22. Watch page: every line, dated item and proposal has a source link and its dates; hand-kept dates are well formed; the data is not from the future and no read is later than it', async (out) => {
   const page = find('/watch/');
   if (!page) return out.problems.push('/watch/ is missing');
   const main = page.html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
@@ -1129,16 +1140,132 @@ await check('22. Watch page: every line has a source link and a date; the data i
   const times = (html) => tagsOf(html).filter((t) => t.name === 'time').map((t) => t.attrs.datetime);
   const lines = items('watch-entry');
   const unread = items('watch-unread');
-  if ((main.match(/<li\b/g) ?? []).length !== lines.length + unread.length) out.problems.push('/watch/: a list item is neither a line nor a document not read yet');
-  for (const phrase of ["isn't legal or security advice", "I don't review it line by line", "the author's own words"]) {
+  // A dated item keeps its anchor: [id, html].
+  const dated = (kind) => [...main.matchAll(new RegExp(`<li class="${kind}" id="date-([^"]+)">([\\s\\S]*?)</li>`, 'g'))].map((m) => [m[1], m[2]]);
+  const coming = dated('watch-date');
+  const passed = dated('watch-passed');
+  const watched = items('watch-proposal');
+  const marker = items('watch-today');
+  const known = lines.length + unread.length + coming.length + passed.length + watched.length + marker.length;
+  if ((main.match(/<li\b/g) ?? []).length !== known) out.problems.push('/watch/: a list item is not a line, a document not read yet, a dated item, a proposal or the mark for the day of the build');
+  for (const phrase of ["isn't legal or security advice", "I don't review it line by line", "the author's own words", 'kept by hand', 'the day this page was built']) {
     if (!textOf(main).includes(phrase)) out.problems.push(`/watch/: the page no longer says "${phrase}"`);
   }
+  if (/<script\b/i.test(main)) out.problems.push('/watch/: the page has a script');
+
+  // The two hand-kept lists: well formed, every item with a source link and the day it was read.
+  if (!isRealDay(WATCH_DAY)) throw new Error(`--today=${WATCH_DAY} isn't a date`);
+  const readList = async (name, checkList, empty) => {
+    const path = join(ROOT, 'data', name);
+    if (!existsSync(path)) return checkList(empty);
+    try {
+      return checkList(JSON.parse(await readFile(path, 'utf8')));
+    } catch (error) {
+      return { items: [], problems: [`data/${name}: ${error.message}`] };
+    }
+  };
+  const handDates = await readList('watch-dates.json', checkDates, { dates: [] });
+  const handProposals = await readList('watch-proposals.json', checkProposals, { proposals: [] });
+  out.problems.push(...handDates.problems, ...handProposals.problems);
+  for (const item of handDates.items) {
+    for (const s of item.sources) if (s.read > WATCH_DAY) out.problems.push(`data/watch-dates.json: "${item.id}" says a source was read on ${s.read}, after today (${WATCH_DAY})`);
+  }
+  for (const p of handProposals.items) if (p.read > WATCH_DAY) out.problems.push(`data/watch-proposals.json: ${p.key} says it was read on ${p.read}, after today (${WATCH_DAY})`);
+
+  // Dated items on the page: the date first, a count of days that is right for the day of the build, a source and the day it was read.
+  const readDays = (html) => [...html.matchAll(/, read <time datetime="(\d{4}-\d{2}-\d{2})">/g)].map((m) => m[1]);
+  const builtOn = new Set();
+  const firstDay = new Map();
+  for (const [kind, list] of [['coming', coming], ['passed', passed]]) {
+    for (const [id, html] of list) {
+      const name = `/watch/: the dated item "${id}"`;
+      const days = [...(html.match(/<span class="date-day">([\s\S]*?)<\/span>/)?.[1] ?? '').matchAll(/<time datetime="(\d{4}-\d{2}-\d{2})">/g)].map((m) => m[1]);
+      if (!days.length || !days.every(isRealDay)) {
+        out.problems.push(`${name} does not open with its date`);
+        continue;
+      }
+      firstDay.set(id, days.find((d) => d >= WATCH_DAY) ?? days.at(-1));
+      const links = outside(html);
+      if (!links.length) out.problems.push(`${name} has no source link`);
+      const reads = readDays(html);
+      if (reads.length !== links.length || !reads.length) out.problems.push(`${name} does not give the day each source was read`);
+      if (reads.some((d) => d > WATCH_DAY)) out.problems.push(`${name} says a source was read after today`);
+      const counts = [...html.matchAll(/(today|in (\d+) days?|(\d+) days? ago) as of <time datetime="(\d{4}-\d{2}-\d{2})">/g)];
+      if (counts.length !== days.length) out.problems.push(`${name} has ${days.length} dates and ${counts.length} counts of days`);
+      counts.forEach(([, words, ahead, ago, built], i) => {
+        builtOn.add(built);
+        const said = words === 'today' ? 0 : ahead !== undefined ? Number(ahead) : -Number(ago);
+        if (days[i] && said !== daysBetween(built, days[i])) out.problems.push(`${name} says "${words}" as of ${built}, but ${days[i]} is ${daysBetween(built, days[i])} days from that day`);
+      });
+      const last = days.at(-1);
+      if (kind === 'coming' && last < WATCH_DAY) out.problems.push(`${name} is listed as coming, but ${last} has passed`);
+      if (kind === 'passed' && (last >= WATCH_DAY || daysBetween(last, WATCH_DAY) > WATCH_PASSED_DAYS)) out.problems.push(`${name} is listed as passed in the last ${WATCH_PASSED_DAYS} days, but its date is ${last}`);
+      // A hand-kept item shows exactly the dates, links and read dates of its entry in the file.
+      const entry = handDates.items.find((item) => item.id === id);
+      if (/Kept by hand/.test(textOf(html))) {
+        if (!entry) out.problems.push(`${name} says it is kept by hand, but data/watch-dates.json has no such item`);
+        else {
+          const want = [...new Set(entry.sources.map((s) => s.date ?? entry.date))].sort();
+          if (want.join() !== days.join()) out.problems.push(`${name} shows ${days.join(' and ')}; the file says ${want.join(' and ')}`);
+          if (entry.sources.map((s) => s.url).join(' ') !== links.join(' ')) out.problems.push(`${name} does not link exactly the sources the file gives`);
+          if (entry.sources.map((s) => s.read).join() !== reads.join()) out.problems.push(`${name} does not show the read dates the file gives`);
+          if (want.length > 1 && !textOf(html).includes('The sources give different dates')) out.problems.push(`${name} has sources with different dates and does not say so`);
+        }
+      } else if (!links.every((l) => l.startsWith('https://datatracker.ietf.org/doc/draft-'))) out.problems.push(`${name} is not kept by hand, and its source is not a draft on the IETF Datatracker`);
+    }
+  }
+  for (const built of builtOn) if (built !== WATCH_DAY) out.problems.push(`/watch/: days are counted from ${built}, but the page was built on ${WATCH_DAY}`);
+  // Every hand-kept date is on the page while it is due there, and nowhere once it is older.
+  const shown = new Set([...coming, ...passed].map(([id]) => id));
+  for (const item of handDates.items) {
+    const last = [...item.sources.map((s) => s.date ?? item.date)].sort().at(-1);
+    const due = last >= WATCH_DAY || daysBetween(last, WATCH_DAY) <= WATCH_PASSED_DAYS;
+    if (due !== shown.has(item.id)) out.problems.push(`/watch/: the date "${item.id}" (${last}) ${due ? 'is missing from the page' : 'is still on the page, more than 30 days after it passed'}`);
+  }
+  coming.forEach(([id], i) => {
+    if (i && firstDay.get(id) < firstDay.get(coming[i - 1][0])) out.problems.push(`/watch/: the dated item "${id}" is listed after a later date`);
+  });
+  if (coming.length && marker.length !== 1) out.problems.push('/watch/: the list of dates does not mark the day the page was built');
+  // The timeline: every label points to a dated item in the list under it, which has passed the checks above
+  // (a source link and the day it was read), and every item of the next 90 days has its label.
+  const timeline = main.match(/<svg class="timeline"[\s\S]*?<\/svg>/)?.[0] ?? '';
+  const labels = tagsOf(timeline).filter((t) => t.name === 'text' && t.attrs['data-for']).map((t) => t.attrs['data-for'].replace(/^date-/, ''));
+  if ((timeline.match(/<circle\b/g) ?? []).length !== labels.length) out.problems.push('/watch/: the timeline has a mark without a label that points to its dated item');
+  for (const id of labels) {
+    const item = coming.find(([c]) => c === id);
+    if (!item) out.problems.push(`/watch/: the timeline shows "${id}", which is not in the list of dates under it`);
+    else if (!outside(item[1]).length || !readDays(item[1]).length) out.problems.push(`/watch/: the timeline shows "${id}", which has no source`);
+  }
+  const within = coming.filter(([id]) => firstDay.has(id) && daysBetween(WATCH_DAY, firstDay.get(id)) <= WATCH_TIMELINE_DAYS).map(([id]) => id);
+  if (within.slice().sort().join() !== labels.slice().sort().join()) out.problems.push(`/watch/: the timeline shows ${labels.length} dates, but ${within.length} dated items fall in the next ${WATCH_TIMELINE_DAYS} days`);
+  if (timeline && !/<title\b[^>]*>[^<]+<\/title>/.test(timeline)) out.problems.push('/watch/: the timeline has no text that says what it shows');
+
+  // Proposals on the page: the link from the hand-kept list, the sentence and the day the proposal was read.
+  const proposalOf = new Map(handProposals.items.map((p) => [proposalUrl(p), p]));
+  const proposalsShown = new Map();
+  for (const html of watched) {
+    const [link] = outside(html);
+    const name = `/watch/: the proposal "${textOf(html).slice(0, 50)}..."`;
+    const entry = proposalOf.get(link);
+    if (!link || !classifyProposal(link)) out.problems.push(`${name} has no link to a pull request or issue`);
+    else if (!entry) out.problems.push(`${name} is not in data/watch-proposals.json`);
+    else {
+      proposalsShown.set(entry.key, html);
+      if (!textOf(html).includes(entry.what)) out.problems.push(`${name} does not carry the sentence the file gives`);
+      if (html.match(/as read on <time datetime="(\d{4}-\d{2}-\d{2})">/)?.[1] !== entry.read) out.problems.push(`${name} does not show the day the proposal was read (${entry.read})`);
+    }
+  }
+  for (const p of handProposals.items) if (!proposalsShown.has(p.key)) out.problems.push(`/watch/: the proposal ${p.key} is missing from the page`);
+  out.notes.push(`${coming.length} dates coming (${labels.length} on the timeline) and ${passed.length} passed, counted from ${WATCH_DAY}; ${handDates.items.length} hand-kept dates and ${handProposals.items.length} hand-kept proposals, each with a source link and a read date`);
 
   const file = join(ROOT, 'data', 'watch.json');
   if (!existsSync(file)) {
     if (!textOf(main).includes('No data yet')) out.problems.push('/watch/: there is no data/watch.json, and the page does not say "No data yet"');
     if (watchLive) out.problems.push('/watch/: a page with no data must be noindex');
     if (lines.length || unread.length) out.problems.push('/watch/: lines without a data file');
+    if (/class="strip-number"/.test(main)) out.problems.push('/watch/: numbers for this week without a data file');
+    if (/class="proposal-state"/.test(main)) out.problems.push('/watch/: a proposal shows a state without a data file');
+    if ([...coming, ...passed].some(([, html]) => !/Kept by hand/.test(textOf(html)))) out.problems.push('/watch/: a date read by code without a data file');
     return out.notes.push('no data/watch.json yet: the page says "No data yet", is noindex and nothing links to it');
   }
 
@@ -1166,6 +1293,61 @@ await check('22. Watch page: every line has a source link and a date; the data i
     if (isDay(s.changed) && s.last_read && s.changed > s.last_read.slice(0, 10)) out.problems.push(`${name}: changed ${s.changed}, after it was last read (${s.last_read})`);
     if (s.kind === 'github' || s.kind === 'ietf') byLink.set(linksOf(s).document, s);
     else out.problems.push(`${name}: unknown kind`);
+    if ('expires' in s && (s.kind !== 'ietf' || !isRealDay(s.expires) || !isDay(s.changed) || s.expires <= s.changed)) out.problems.push(`${name}: its expiry date isn't a day after its last change: ${JSON.stringify(s.expires)}`);
+  }
+
+  // What the data file holds on the proposals, by the same rules as the sources.
+  const proposalData = new Map();
+  for (const p of Array.isArray(data.proposals) ? data.proposals : []) {
+    const name = `data/watch.json: ${p.key}`;
+    proposalData.set(p.key, p);
+    if (typeof p.ok !== 'boolean') out.problems.push(`${name}: "ok" must be true or false`);
+    if (p.last_read !== null && !isStamp(p.last_read)) out.problems.push(`${name}: "last_read" isn't a UTC timestamp`);
+    else if (p.last_read > data.generated) out.problems.push(`${name}: last read ${p.last_read}, later than the file was generated (${data.generated})`);
+    if (p.ok && p.last_read !== data.generated) out.problems.push(`${name}: marked as read in this run, but last read ${p.last_read}`);
+    if (!p.ok && p.last_read === data.generated) out.problems.push(`${name}: marked as not read, but its last read is this run`);
+    if (!p.last_read && ['state', 'title', 'updated'].some((f) => f in p)) out.problems.push(`${name}: holds values, but was never read`);
+    if (p.last_read && !['open', 'merged', 'closed'].includes(p.state)) out.problems.push(`${name}: was read, but its state is not open, merged or closed`);
+    if (p.last_read && !isRealDay(p.updated)) out.problems.push(`${name}: was read, but has no date of its last activity`);
+    else if (p.last_read && isStamp(p.last_read) && p.updated > p.last_read.slice(0, 10)) out.problems.push(`${name}: last activity ${p.updated}, after it was last read (${p.last_read})`);
+  }
+  const STATE_SHOWN = { open: 'Open', merged: 'Merged', closed: 'Closed without a merge' };
+  for (const [key, html] of proposalsShown) {
+    const p = proposalData.get(key);
+    const name = `/watch/: the proposal ${key}`;
+    const state = textOf(html.match(/<span class="proposal-state">([\s\S]*?)<\/span>/)?.[1] ?? '');
+    if (!p?.last_read) {
+      if (state) out.problems.push(`${name} shows a state that data/watch.json doesn't hold`);
+      else if (!textOf(html).includes('has not been read yet')) out.problems.push(`${name} has no state and does not say it has not been read yet`);
+      continue;
+    }
+    if (state !== STATE_SHOWN[p.state]) out.problems.push(`${name} shows "${state}"; the data says ${p.state}`);
+    if (html.match(/Last activity <time datetime="(\d{4}-\d{2}-\d{2})">/)?.[1] !== p.updated) out.problems.push(`${name} does not show the day of its last activity (${p.updated})`);
+    if (!times(html).includes(p.last_read.slice(0, 10))) out.problems.push(`${name} does not show the day its state was last read (${p.last_read.slice(0, 10)})`);
+    if (textOf(html).includes('Could not be read today') === p.ok) out.problems.push(`${name} ${p.ok ? 'says it could not be read, but it was' : 'does not say "Could not be read today"'}`);
+  }
+  // A draft's expiry date on the page is the one the data holds, with the day it was read.
+  for (const [id, html] of [...coming, ...passed].filter(([, h]) => !/Kept by hand/.test(textOf(h)))) {
+    const s = byLink.get(outside(html)[0]);
+    const shownDay = html.match(/<span class="date-day"><time datetime="(\d{4}-\d{2}-\d{2})">/)?.[1];
+    if (!s?.last_read || s.expires !== shownDay) out.problems.push(`/watch/: the dated item "${id}" shows an expiry date that data/watch.json doesn't hold`);
+    else if (readDays(html)[0] !== s.last_read.slice(0, 10)) out.problems.push(`/watch/: the dated item "${id}" does not show the day its date was last read`);
+    else if (textOf(html).includes('Could not be read today') === s.ok) out.problems.push(`/watch/: the dated item "${id}" ${s.ok ? 'says it could not be read, but it was' : 'does not say "Could not be read today"'}`);
+  }
+  // This week's numbers are shown only for data that is fresh on the day of the build.
+  const dataAge = daysBetween(data.generated.slice(0, 10), WATCH_DAY);
+  const hasNumbers = /class="strip-number"/.test(main);
+  if (hasNumbers !== (dataAge >= 0 && dataAge <= WATCH_STALE_DAYS)) out.problems.push(`/watch/: "This week" ${hasNumbers ? 'shows numbers' : 'shows no numbers'}, but the data is ${dataAge} days old on ${WATCH_DAY}`);
+  if (hasNumbers) {
+    const numbers = [...main.matchAll(/<span class="strip-number">(\d+)<\/span>/g)].map((m) => Number(m[1]));
+    const weekFrom = addDays(data.generated.slice(0, 10), -6);
+    const changedThisWeek = lines.filter((line) => (line.match(/Last changed <time datetime="(\d{4}-\d{2}-\d{2})">/)?.[1] ?? '') >= weekFrom);
+    const soonTo = addDays(WATCH_DAY, 30);
+    const soon = coming.filter(([, html]) => [...(html.match(/<span class="date-day">([\s\S]*?)<\/span>/)?.[1] ?? '').matchAll(/datetime="([^"]+)"/g)].some((m) => m[1] >= WATCH_DAY && m[1] <= soonTo));
+    const want = [changedThisWeek.length, changedThisWeek.filter((line) => outside(line)[0]?.startsWith('https://datatracker.ietf.org/')).length, soon.length];
+    if (numbers.join() !== want.join()) out.problems.push(`/watch/: "This week" shows ${numbers.join(', ')}; the page's own lines and dates give ${want.join(', ')}`);
+    const strip = main.match(/<div class="strip">[\s\S]*?<\/div>/)?.[0] ?? '';
+    for (const d of [weekFrom, data.generated.slice(0, 10), WATCH_DAY, soonTo]) if (!times(strip).includes(d)) out.problems.push(`/watch/: "This week" does not show the date ${d} of its windows`);
   }
 
   for (const line of lines) {

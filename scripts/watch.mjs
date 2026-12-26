@@ -8,25 +8,29 @@
 //     blob URL): the last commit that touched the file, and the file's own
 //     version line when it has one;
 //   - an IETF draft (a datatracker.ietf.org or ietf.org link): the current
-//     revision and its date.
+//     revision, its date and, when the reply carries one, the day it expires.
 //
-// Every other source is counted and left alone. The result is data/watch.json,
-// which the build renders. Nothing here writes anywhere else.
+// Every other source is counted and left alone. It also reads the state of each
+// pull request and issue in the hand-kept list data/watch-proposals.json: open,
+// merged or closed, its title and the day of its last activity. The result is
+// data/watch.json, which the build renders. Nothing here writes anywhere else.
 //
-//   node scripts/watch.mjs [--dry-run] [--trackers <folder>] [--out <file>] [--previous <file>]
+//   node scripts/watch.mjs [--dry-run] [--trackers <folder>] [--proposals <file>] [--out <file>] [--previous <file>]
 //
 // --dry-run prints the data file and the summary instead of writing them.
-// --trackers reads another folder of trackers (for testing). --previous names
-// the data file of the last run (the default is the file being written).
+// --trackers reads another folder of trackers and --proposals another list of
+// proposals (for testing). --previous names the data file of the last run (the
+// default is the file being written).
 //
 // It fails closed: a source that can't be read keeps the entry of its last
 // good read, marked `ok: false`. A value is never guessed. What a source
-// returns (a commit title, a version line) is data: it is stored as written,
-// shown as a quotation and never acted on.
+// returns (a commit title, a version line, a pull request's title) is data: it
+// is stored as written, shown as a quotation and never acted on.
 
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { collectSources } from './source-watch.mjs';
+import { PROPOSALS_FILE, isDay, loadProposals } from './watch-lists.mjs';
 
 const TRACKERS = 'content/trackers';
 const DATA_FILE = 'data/watch.json';
@@ -126,6 +130,26 @@ export function citedRows(markdown) {
   return rows;
 }
 
+/** The names of a tracker's rows, in the order of the page: the bold text that opens each row's first cell. */
+export function rowNames(markdown) {
+  const names = [];
+  for (const line of markdown.split('\n')) {
+    const name = line.startsWith('|') ? line.match(/^\|\s*\*\*(.+?)\*\*/)?.[1].replace(/\.$/, '').trim() : null;
+    if (name && !names.includes(name)) names.push(name);
+  }
+  return names;
+}
+
+/** Every tracker's row names: Map of folder name -> names. */
+export function trackerRows(dir = TRACKERS) {
+  const rows = new Map();
+  for (const slug of readdirSync(dir).sort()) {
+    const file = join(dir, slug, 'index.md');
+    if (existsSync(file)) rows.set(slug, rowNames(readFileSync(file, 'utf8')));
+  }
+  return rows;
+}
+
 /**
  * Every source the trackers cite, in two groups: the files and drafts this page
  * can read (one entry per file or draft, however many notes link to it), and
@@ -174,6 +198,9 @@ export function collectWatchSources(dir = TRACKERS) {
 
 /** Characters that could change how a line is displayed: control characters and direction overrides. */
 const UNSAFE = /[\u0000-\u001f\u007f-\u009f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+
+/** The states of a draft whose expiry date the page lists: one that is still running, or one that ran out. */
+export const EXPIRY_STATES = ['Active', 'Expired'];
 
 /** A commit's title: the first line of its message as its author wrote it, cut at TITLE_MAX characters. */
 export function commitTitle(message) {
@@ -233,7 +260,13 @@ export function versionLine(text) {
   return line ? line.slice(0, VERSION_MAX) : null;
 }
 
-/** The datatracker's reply for one draft (its doc.json): { revision, changed, state }, or an error. */
+/**
+ * The datatracker's reply for one draft (its doc.json): { revision, changed,
+ * state }, or an error. When the reply carries the day the draft expires, and
+ * that day is a real date after the revision's own, `expires` is added. A reply
+ * without one, or with one that makes no sense, gives no `expires`: an expiry
+ * date is never worked out from the revision's date.
+ */
 export function parseDraft(body, name) {
   const doc = JSON.parse(body);
   if (doc?.name !== name) throw new Error('reply is for another document');
@@ -242,7 +275,30 @@ export function parseDraft(body, name) {
   const date = String(entry?.published ?? doc.time ?? '').match(/^\d{4}-\d{2}-\d{2}/)?.[0];
   if (!date || Number.isNaN(Date.parse(date))) throw new Error('reply has no date for the current revision');
   const state = typeof doc.state === 'string' && /^[A-Za-z][A-Za-z -]{0,40}$/.test(doc.state) ? doc.state : null;
-  return { revision: doc.rev, changed: date, state };
+  const expires = typeof doc.expires === 'string' ? doc.expires.match(/^\d{4}-\d{2}-\d{2}(?=$|[T ])/)?.[0] : null;
+  return { revision: doc.rev, changed: date, state, ...(isDay(expires) && expires > date ? { expires } : {}) };
+}
+
+/**
+ * GitHub's reply for one pull request or issue (its "issues" endpoint, which
+ * answers for both): { state, title, updated }, or an error. `state` is open,
+ * merged or closed; `updated` is the UTC day of the last activity GitHub
+ * records. The reply must be for the number and the kind that were asked for.
+ */
+export function parseProposal(body, proposal) {
+  const item = JSON.parse(body);
+  if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('unexpected reply');
+  if (item.number !== proposal.number) throw new Error('reply is for another number');
+  const isPull = item.pull_request !== undefined && item.pull_request !== null;
+  if (isPull !== (proposal.kind === 'pull')) throw new Error(isPull ? 'the link says issue, the reply is a pull request' : 'the link says pull request, the reply is an issue');
+  if (item.state !== 'open' && item.state !== 'closed') throw new Error('reply has no state');
+  const merged = isPull ? item.pull_request.merged_at : null;
+  if (merged !== null && merged !== undefined && (typeof merged !== 'string' || Number.isNaN(Date.parse(merged)))) throw new Error('reply has an unreadable merge date');
+  if (merged && item.state !== 'closed') throw new Error('reply says merged and open');
+  if (isPull && item.state === 'closed' && merged === undefined) throw new Error('reply does not say whether it was merged');
+  if (!/^\d{4}-\d{2}-\d{2}T/.test(item.updated_at ?? '') || Number.isNaN(Date.parse(item.updated_at))) throw new Error('reply has no date of last activity');
+  if (typeof item.title !== 'string') throw new Error('reply has no title');
+  return { state: merged ? 'merged' : item.state, title: commitTitle(item.title), updated: new Date(item.updated_at).toISOString().slice(0, 10) };
 }
 
 // ---------------------------------------------------------------- reading the sources (fetcher injected)
@@ -253,6 +309,20 @@ class RateLimited extends Error {}
 const githubApi = (source, rest) =>
   `https://api.github.com/repos/${source.owner}/${source.repo}/${rest}`;
 
+/** One request to GitHub's API: the reply's text, or an error. A used-up rate limit is its own kind of error. */
+async function askGithub(http, url, accept) {
+  const res = await http(url, { accept, 'x-github-api-version': '2022-11-28' });
+  const left = res.headers?.['x-ratelimit-remaining'];
+  if (res.status === 429 || (res.status === 403 && (left === '0' || res.headers?.['retry-after']))) throw new RateLimited('rate limit reached');
+  if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
+  return res.body;
+}
+
+/** One pull request or issue: one request to GitHub. */
+export async function readProposal(proposal, http) {
+  return parseProposal(await askGithub(http, githubApi(proposal, `issues/${proposal.number}`), 'application/vnd.github+json'), proposal);
+}
+
 /**
  * One file on GitHub: one request for its last commit, and one more for its
  * content, skipped when that commit is the one already on record (the same
@@ -260,13 +330,7 @@ const githubApi = (source, rest) =>
  */
 export async function readGithubFile(source, previous, http) {
   const path = source.path.split('/').map(encodeURIComponent).join('/');
-  const ask = async (url, accept) => {
-    const res = await http(url, { accept, 'x-github-api-version': '2022-11-28' });
-    const left = res.headers?.['x-ratelimit-remaining'];
-    if (res.status === 429 || (res.status === 403 && (left === '0' || res.headers?.['retry-after']))) throw new RateLimited('rate limit reached');
-    if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
-    return res.body;
-  };
+  const ask = (url, accept) => askGithub(http, url, accept);
   const last = parseCommits(await ask(githubApi(source, `commits?path=${path}&sha=${encodeURIComponent(source.ref)}&per_page=1`), 'application/vnd.github+json'));
   if (previous?.commit === last.commit && previous.ok) return { ...last, version: previous.version ?? null };
   const content = await ask(githubApi(source, `contents/${path}?ref=${encodeURIComponent(source.ref)}`), 'application/vnd.github.raw+json');
@@ -287,8 +351,10 @@ export async function readDraft(source, http) {
  * Per source: `ok` says whether this run read it; `last_read` is when it was
  * last read successfully (null if never). A failed source keeps the signal
  * fields of its last good read and gains `error`, the reason in a few words.
+ * The proposals of the hand-kept list (`proposals`, each with the parts of its
+ * link) are read the same way and kept under `proposals`, by the same rule.
  */
-export async function collect({ sources, outOfReach, cited }, previous, http, now) {
+export async function collect({ sources, outOfReach, cited, proposals = [] }, previous, http, now) {
   const before = new Map((previous?.sources ?? []).map((s) => [s.key, s]));
   const stopped = new Map(); // host kind -> reason, once its rate limit is used up
   const out = [];
@@ -298,7 +364,7 @@ export async function collect({ sources, outOfReach, cited }, previous, http, no
       source.kind === 'github'
         ? { key: source.key, kind: 'github', label: source.label, owner: source.owner, repo: source.repo, ref: source.ref, path: source.path }
         : { key: source.key, kind: 'ietf', label: source.label, name: source.name, cited_revisions: source.cited_revisions };
-    const fields = source.kind === 'github' ? ['commit', 'changed', 'title', 'version'] : ['revision', 'changed', 'state'];
+    const fields = source.kind === 'github' ? ['commit', 'changed', 'title', 'version'] : ['revision', 'changed', 'state', 'expires'];
     let read = null;
     let error = stopped.get(source.kind) ?? null;
     if (!error) {
@@ -317,7 +383,33 @@ export async function collect({ sources, outOfReach, cited }, previous, http, no
     entry.cited_by = source.cited_by;
     out.push(entry);
   }
-  return { generated: now, cited_sources: cited, out_of_reach: outOfReach, sources: out };
+  const data = { generated: now, cited_sources: cited, out_of_reach: outOfReach, sources: out };
+  if (!proposals.length) return data;
+
+  // The proposals, after the sources: a used-up rate limit stops these too.
+  const proposalsBefore = new Map((previous?.proposals ?? []).map((p) => [p.key, p]));
+  const fields = ['state', 'title', 'updated'];
+  data.proposals = [];
+  for (const proposal of [...proposals].sort((a, b) => (a.key < b.key ? -1 : 1))) {
+    const prev = proposalsBefore.get(proposal.key);
+    let read = null;
+    let error = stopped.get('github') ?? null;
+    if (!error) {
+      try {
+        read = await readProposal(proposal, http);
+      } catch (e) {
+        error = e.name === 'TimeoutError' ? 'timed out' : String(e.message).replace(UNSAFE, ' ').slice(0, 120);
+        if (e instanceof RateLimited) stopped.set('github', error);
+      }
+    }
+    const signal = read ?? (prev?.last_read ? Object.fromEntries(fields.filter((f) => f in prev).map((f) => [f, prev[f]])) : {});
+    const entry = { key: proposal.key, kind: proposal.kind, owner: proposal.owner, repo: proposal.repo, number: proposal.number, ...signal };
+    entry.ok = Boolean(read);
+    entry.last_read = read ? now : (prev?.last_read ?? null);
+    if (!read) entry.error = error;
+    data.proposals.push(entry);
+  }
+  return data;
 }
 
 /** The data file as text: the same data always gives the same bytes. */
@@ -353,6 +445,25 @@ export function summarize(previous, data) {
     const old = s.kind === 'ietf' && s.revision ? s.cited_revisions.filter((r) => r !== s.revision) : [];
     if (old.length) behind.push(`- ${name(s)}: a tracker cites revision ${old.join(', ')}; the latest is ${s.revision}`);
   }
+  // A draft's expiry date: new or moved, and the ones the page leaves out.
+  const expiry = [];
+  for (const s of data.sources.filter((x) => x.kind === 'ietf' && x.ok)) {
+    const prev = before.get(s.key);
+    if (prev?.last_read && (prev.expires ?? null) !== (s.expires ?? null)) expiry.push(`- ${name(s)}: expires ${s.expires ?? 'not given'} (was ${prev.expires ?? 'not given'})`);
+    if (s.expires && !EXPIRY_STATES.includes(s.state)) expiry.push(`- ${name(s)}: the reply gives ${s.expires} as its expiry, but its state is ${s.state ? quoted(s.state) : 'not given'}, so the page does not list that date`);
+  }
+  // The hand-kept proposals.
+  const proposalsBefore = new Map((previous?.proposals ?? []).map((p) => [p.key, p]));
+  const proposals = [];
+  for (const p of data.proposals ?? []) {
+    const prev = proposalsBefore.get(p.key);
+    const what = `${p.owner}/${p.repo}, ${p.kind === 'pull' ? 'pull request' : 'issue'} ${p.number}`;
+    const state = () => `${p.state}, last activity ${p.updated}${p.title ? `, titled ${quoted(p.title)}` : ''}`;
+    if (!p.ok) proposals.push(`- ${what}: could not be read (${p.error})${p.last_read ? `; kept the state read on ${day(p.last_read)}` : '; never read, so no state is shown for it'}`);
+    else if (!prev?.last_read) proposals.push(`- ${what}: read for the first time: ${state()}`);
+    else if (prev.state !== p.state || prev.title !== p.title || prev.updated !== p.updated) proposals.push(`- ${what}: now ${state()} (was ${prev.state}, last activity ${prev.updated})`);
+    else proposals.push(`- ${what}: no change (${p.state}, last activity ${p.updated})`);
+  }
   const files = data.sources.filter((s) => s.kind === 'github').length;
   const section = (title, lines, none) => [`### ${title}`, '', lines.length ? lines.join('\n') : none, ''];
   return [
@@ -361,8 +472,10 @@ export function summarize(previous, data) {
     ...section('Changed since the last run', changed, 'Nothing.'),
     ...section('Could not be read', failed, 'None.'),
     ...section('Cited revision is not the latest', behind, 'None.'),
+    ...section('Draft expiry dates', expiry, 'No change.'),
+    ...section('Open proposals to watch', proposals, 'None on the list.'),
     ...section('Read for the first time', fresh, 'None.'),
-    'Commit titles and version lines are quotations from their sources. Nothing was committed to the repository.',
+    'Commit titles, version lines and the titles of pull requests and issues are quotations from their sources. Nothing was committed to the repository.',
     '',
   ].join('\n');
 }
@@ -400,9 +513,12 @@ async function main() {
   const out = option('--out', DATA_FILE);
   const previous = readJson(option('--previous', out));
   const cited = collectWatchSources(option('--trackers', TRACKERS));
-  const data = await collect(cited, previous, httpGet, new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'));
+  // The hand-kept list of proposals. A list that isn't in order stops the run: nothing is read from a link nobody reviewed.
+  const proposals = loadProposals(option('--proposals', PROPOSALS_FILE));
+  if (proposals.problems.length) throw new Error(proposals.problems.join('\n'));
+  const data = await collect({ ...cited, proposals: proposals.items }, previous, httpGet, new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'));
   const summary = summarize(previous, data);
-  for (const s of data.sources) console.log(`${s.ok ? 'ok    ' : 'FAILED'} ${s.key}${s.ok ? '' : ` (${s.error})`}`);
+  for (const s of [...data.sources, ...(data.proposals ?? [])]) console.log(`${s.ok ? 'ok    ' : 'FAILED'} ${s.key}${s.ok ? '' : ` (${s.error})`}`);
   if (dryRun) {
     console.log(`\n--- would write ${out}:\n${serialize(data)}`);
   } else {
