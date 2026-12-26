@@ -1,0 +1,51 @@
+{
+  "about": "Hand-kept list for /watch/, 'Dates that are coming'. It changes only through a reviewed pull request. Every item needs a source link and the day that source was read. See 'Watch page' in the README.",
+  "dates": [
+    {
+      "id": "truist-terms-take-effect",
+      "date": "2027-01-14",
+      "short": "Truist terms start",
+      "what": "Truist's new Online and Mobile Banking Service Agreement takes effect, with a section on AI agents (3(c)).",
+      "who": "Truist online and mobile banking customers",
+      "sources": [
+        {
+          "label": "Truist Online and Mobile Banking Service Agreement, effective January 14, 2027, section 3(c)",
+          "url": "https://www.truist.com/content/dam/truist-bank/us/en/documents/agreement/online-and-mobile-banking-service-agreement-1-14-2027.pdf",
+          "read": "2026-12-11"
+        }
+      ],
+      "tracker": "bank-terms-for-ai-agents",
+      "row": "Truist"
+    },
+    {
+      "id": "bank-of-america-terms-take-effect",
+      "date": "2027-01-25",
+      "short": "Bank of America terms start",
+      "what": "Bank of America's revised Online Banking Service Agreement takes effect, with a section on AI agents (1.C).",
+      "who": "Bank of America online banking customers",
+      "sources": [
+        {
+          "label": "Bank of America Online Banking Service Agreement, effective January 25, 2027, section 1.C",
+          "url": "https://www.bankofamerica.com/content/documents/agreement/OBSAUpdateEN.pdf",
+          "read": "2026-12-11"
+        }
+      ],
+      "tracker": "bank-terms-for-ai-agents",
+      "row": "Bank of America"
+    },
+    {
+      "id": "nist-sp-2400-101-comments-due",
+      "date": "2027-02-08",
+      "short": "NIST draft comments due",
+      "what": "Comments are due on NIST's draft SP 2400-101, a voluntary risk framework that also covers agentic AI systems.",
+      "who": "People who plan to send NIST comments on the draft",
+      "sources": [
+        {
+          "label": "NIST, SP 2400-101 initial public draft (Dec 9, 2026)",
+          "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.2400-101.ipd.pdf",
+          "read": "2026-12-13"
+        }
+      ]
+    }
+  ]
+}

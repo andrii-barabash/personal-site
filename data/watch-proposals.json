@@ -1,0 +1,12 @@
+{
+  "about": "Hand-kept list for /watch/, 'Open proposals to watch'. It changes only through a reviewed pull request. The collector reads each item's state, title and last activity from GitHub; the sentence in 'what' is written by a person, and 'read' is the day that person read the proposal. See 'Watch page' in the README.",
+  "proposals": [
+    {
+      "url": "https://github.com/x402-foundation/x402/pull/4524",
+      "what": "It would add an opt-in extension to x402, payout-proof, in which a seller publishes its payout address in a DNS record on its own domain, so that a buyer's software can check the address before it pays.",
+      "read": "2026-12-26",
+      "tracker": "agent-payment-identity",
+      "row": "B2"
+    }
+  ]
+}
