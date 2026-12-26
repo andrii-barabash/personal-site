@@ -48,7 +48,7 @@ type: report
 
 ## What I haven't solved
 
-My test agent is my [stablecoin payout prototype](/projects/stablecoin-payout-prototype/), a personal, non-commercial project on a test network. I added a check of a seller's published payout address in DNS before an agent payment is signed. It implements part of the draft in row B2. It was built and unit-tested on Dec 26, 2026, with four new attack tests. It has not been run on the test network, and its lookup has not been tried against live DNS. The attacks I have published against it are in [the attack catalog](/attacks/). The four new tests are not there yet. The [Agent Payment Attack Map](/trackers/agent-payment-attack-map/) sets 16 attacks on agent payments next to what five protocols' own documents say.
+My test agent is my [stablecoin payout prototype](/projects/stablecoin-payout-prototype/), a personal, non-commercial project on a test network. On a branch that is not merged yet, I added a check of a seller's published payout address in DNS before an agent payment is signed. It implements part of the draft in row B2. It was built and unit-tested on Dec 26, 2026, with four new attack tests. It has not been run on the test network, and its lookup has not been tried against live DNS. The attacks I have published against it are in [the attack catalog](/attacks/). The four new tests are not there yet. The [Agent Payment Attack Map](/trackers/agent-payment-attack-map/) sets 16 attacks on agent payments next to what five protocols' own documents say.
 
 Still open:
 

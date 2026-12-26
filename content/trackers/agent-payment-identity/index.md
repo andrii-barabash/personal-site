@@ -94,7 +94,7 @@ Each line belongs to the finding with the same number in "What the table shows".
 
 ## My test agent
 
-My test agent is my stablecoin payout prototype, a personal, non-commercial project on a test network. I added a check of a seller's published payout address in DNS before an agent payment is signed. It implements part of the draft in row B2, the row the first finding above starts from: it reads the record for the exact host that was called, and it does not verify the wallet's signature. It was built and unit-tested on Dec 26, 2026, with four new attack tests. It has not been run on the test network, and its lookup has not been tried against live DNS. Its limits: DNS answers are not authenticated, and a match is the domain owner's word.
+My test agent is my stablecoin payout prototype, a personal, non-commercial project on a test network. On a branch that is not merged yet, I added a check of a seller's published payout address in DNS before an agent payment is signed. It implements part of the draft in row B2, the row the first finding above starts from: it reads the record for the exact host that was called, and it does not verify the wallet's signature. It was built and unit-tested on Dec 26, 2026, with four new attack tests. It has not been run on the test network, and its lookup has not been tried against live DNS. Its limits: DNS answers are not authenticated, and a match is the domain owner's word.
 
 ## Considered and not included
 
