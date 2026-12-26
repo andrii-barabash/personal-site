@@ -11,7 +11,10 @@ export function groupLinks(groups) {
 }
 
 /** A heading's words, as HTML without tags. */
-const wordsOf = (inner) => inner.replace(/<sup\b[\s\S]*?<\/sup>/g, '').replace(/<[^>]+>/g, '').trim();
+export const wordsOf = (inner) => inner.replace(/<sup\b[\s\S]*?<\/sup>/g, '').replace(/<[^>]+>/g, '').trim();
+
+/** A heading's short name: the words before its colon, "US law" for "US law: what Regulation E says". */
+export const shortName = (words) => words.split(': ')[0];
 
 /** "What this month's research shows" -> "what-this-months-research-shows" */
 const anchorOf = (words) =>
@@ -32,7 +35,7 @@ export function withContents(html, where) {
   const taken = new Set(['on-this-page', ...[...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])]);
   const [before, ...sections] = html.split(/(?=<h2\b)/);
   const full = sections.map((s) => wordsOf(s.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/)[1]));
-  const short = full.map((words) => words.split(': ')[0]);
+  const short = full.map(shortName);
   const titles = full.map((words, i) => (short.indexOf(short[i]) === short.lastIndexOf(short[i]) ? short[i] : words));
 
   const anchor = (words) => {
@@ -69,7 +72,9 @@ export function withContents(html, where) {
 ${jumpLinks(links)}
 ${groups.map((g) => `<p>In ${g.title[0].toLowerCase()}${g.title.slice(1)}</p>\n${jumpLinks(g.items)}\n`).join('')}</nav>
 `;
-  const page = [before, ...body].join('');
+  // A table's title stays at the top of the screen while its table scrolls, and a link
+  // to something already there goes nowhere. So the anchor sits on the block around both.
+  const page = [before, ...body].join('').replace(/(<div class="table-block[^>]*)(>\s*<h[23])( id="[^"]+")/g, '$1$3$2');
   const at = page.indexOf('</header>');
   if (at === -1) throw new Error(`${where}: no header to put the contents in`);
   return page.slice(0, at) + nav + page.slice(at);

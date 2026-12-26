@@ -671,7 +671,9 @@ blockquote {
     display: table;
     width: 100%;
     table-layout: fixed;
-    border-collapse: collapse;
+    /* Not "collapse": a collapsed border stays behind when the header row sticks. */
+    border-collapse: separate;
+    border-spacing: 0;
     margin: 0.75rem 0 2.75rem;
     font-size: 0.875rem;
   }
@@ -735,5 +737,122 @@ blockquote {
     padding-right: 0;
     font-size: 0.8125rem;
     line-height: 1.4;
+  }
+}
+
+/* Tables stay labelled (Andrii's call, 2026-12-26). While a table scrolls by, its
+   title stays at the top of the screen, with the column names under it. Where the
+   rows are stacked, every value carries its column's name already, so the name of
+   the row takes that place.
+   Stacked, a heading or a row's name can take several lines, so what sticks is a
+   one-line copy, from data-title and data-name (labelledTables in
+   templates/writing.mjs). The copy waits behind the heading or name, which covers it
+   until it has scrolled away. On a wide screen the heading fits on one line and
+   sticks itself. Nothing sticks on very short screens, where it would take too much
+   of the view, or in print. */
+.table-block {
+  margin-top: 1.75rem;
+}
+
+.table-section {
+  margin-top: 2.25rem;
+}
+
+.table-block > h2,
+.table-block > h3 {
+  margin-top: 0;
+}
+
+@media screen and (min-height: 30em) {
+  .report {
+    --title-line: 2.25rem;
+    --name-line: 1.875rem;
+  }
+
+  .table-block::before,
+  .table-block tr[data-name]::before {
+    position: sticky;
+    display: block;
+    overflow: hidden;
+    background: var(--bg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .table-block::before {
+    content: attr(data-title);
+    content: attr(data-title) / "";
+    top: 0;
+    z-index: 3;
+    height: var(--title-line);
+    margin-bottom: calc(-1 * var(--title-line));
+    font: 600 1.125rem/var(--title-line) var(--condensed);
+  }
+
+  .table-block > h2,
+  .table-block > h3 {
+    position: relative;
+    z-index: 4;
+    min-height: var(--title-line);
+    background: var(--bg);
+  }
+
+  .table-block tr[data-name]::before {
+    content: attr(data-name);
+    content: attr(data-name) / "";
+    top: var(--title-line);
+    z-index: 1;
+    height: var(--name-line);
+    margin-bottom: calc(-1 * var(--name-line));
+    border-bottom: 1px solid var(--ink);
+    font: 600 1.0625rem/1.45 var(--sans);
+  }
+
+  .table-block tr[data-name] > th {
+    position: relative;
+    z-index: 2;
+    min-height: var(--name-line);
+    margin-bottom: 0;
+    padding: 0 0 0.4rem;
+    background: var(--bg);
+  }
+
+  /* A link reached with the keyboard stops below what sticks, not behind it. */
+  .table-block a {
+    scroll-margin-top: 8rem;
+  }
+}
+
+@media screen and (min-height: 30em) and (min-width: 72em) {
+  .table-block::before,
+  .table-block tr[data-name]::before {
+    content: none;
+  }
+
+  .table-block > h2,
+  .table-block > h3 {
+    position: sticky;
+    top: 0;
+    overflow: hidden;
+    height: var(--title-line);
+    line-height: var(--title-line);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .table-block > h3 + table {
+    margin-top: 0.25rem;
+  }
+
+  .table-block tr[data-name] > th {
+    position: static;
+    padding: 0.65rem 1.25rem 0.65rem 0;
+  }
+
+  .table-block thead th {
+    position: sticky;
+    top: var(--title-line);
+    z-index: 2;
+    background: var(--bg);
   }
 }

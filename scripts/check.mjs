@@ -2,7 +2,8 @@
 // word-for-word check of the archived writing (13), the rule that links to
 // other sites open in a new tab (14), checks on the trackers (15, 16), on
 // what pages offer (17), on the length of titles and descriptions (18), on the
-// lists that lead to every page (19) and on the contents of long pages (20).
+// lists that lead to every page (19), on the contents of long pages (20) and on
+// the titles and column names that stay in view beside every table (21).
 //
 //   npm run check                         every check, Lighthouse included
 //   npm run check -- --skip-lighthouse    without Lighthouse (no network needed)
@@ -1060,9 +1061,10 @@ await check('20. Reports, trackers, attacks and projects open with links to each
     const linked = [...nav.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
     links += linked.length;
     // Every section, and every group of a table. An attack's anchor sits on its section, which the heading labels.
-    for (const [, level, attrs, inner, after] of main.matchAll(/<h([23])\b([^>]*)>([\s\S]*?)<\/h\1>(\s*<table)?/g)) {
+    // A table's sits on the block around the table and its title.
+    for (const [, block, level, attrs, inner, after] of main.matchAll(/(<div class="table-block[^>]*>\s*)?<h([23])\b([^>]*)>([\s\S]*?)<\/h\2>(\s*<table)?/g)) {
       if (level === '3' && !after) continue;
-      const own = attrs.match(/\bid="([^"]+)"/)?.[1];
+      const own = `${block ?? ''}${attrs}`.match(/\sid="([^"]+)"/)?.[1];
       const labelled = own && main.match(new RegExp(`\\sid="([^"]+)" aria-labelledby="${own}"`))?.[1];
       if (!linked.includes(labelled ?? own)) out.problems.push(`${page.path}: "On this page" has no link to "${textOf(inner)}"`);
     }
@@ -1072,6 +1074,38 @@ await check('20. Reports, trackers, attacks and projects open with links to each
     for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) out.problems.push(`${page.path}: id "${id}" is used twice`);
   }
   out.notes.push(`${long.length} long pages, ${links} links to their sections`);
+});
+
+// 21. A table's title and column names stay in view while it scrolls.
+await check('21. Every table sits in a block with its title and names its rows, so its labels stay in view; nothing stops them from sticking', async (out) => {
+  const TITLE_LIMIT = 90; // characters that fit on one line where the title itself sticks (72em)
+  let tables = 0;
+  for (const page of pages) {
+    const all = [...page.html.matchAll(/<table\b[\s\S]*?<\/table>/g)].map((m) => m[0]);
+    tables += all.length;
+    const blocks = [...page.html.matchAll(/<div class="table-block[^"]*"([^>]*)>\s*<h([23])\b[^>]*>([\s\S]*?)<\/h\2>((?:(?!<h[1-6]\b|<div\b)[\s\S])*?<table\b[\s\S]*?<\/table>)\s*<\/div>/g)];
+    if (blocks.length !== all.length) out.problems.push(`${page.path}: ${all.length} tables, but ${blocks.length} in a block with a title`);
+    for (const [, attrs, , heading, rest] of blocks) {
+      const title = textOf(heading);
+      if (!/\sdata-title="[^"]+"/.test(attrs)) out.problems.push(`${page.path}: the table "${title}" has no title to keep in view`);
+      if (title.length > TITLE_LIMIT) out.problems.push(`${page.path}: the table title "${title}" has ${title.length} characters; over ${TITLE_LIMIT} it can be cut off`);
+      if ((rest.match(/<table\b/g) ?? []).length !== 1) out.problems.push(`${page.path}: "${title}" has more than one table under it`);
+      if (!/<thead\b[\s\S]*?<th\b/.test(rest)) out.problems.push(`${page.path}: the table "${title}" has no column names`);
+      // A row with a blank first cell belongs to the named row above it.
+      const rows = [...(rest.match(/<tbody\b[\s\S]*?<\/tbody>/)?.[0] ?? '').matchAll(/<tr\b([^>]*)>\s*<th\b[^>]*>([\s\S]*?)<\/th>/g)];
+      if (!rows.length || rows.some(([, tr, first], i) => !/\sdata-name="[^"]+"/.test(tr) && (i === 0 || textOf(first)))) out.problems.push(`${page.path}: a row of "${title}" has no name to keep in view`);
+    }
+  }
+  // Anything around a table that clips or scrolls would hold its labels in place.
+  const css = (await readFile(join(DIST, 'css/site.css'), 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '');
+  const around = ['html', 'body', 'main', '.wide main', 'article', '.report', '.report-wide', '.table-block', '.report table', '.table-block table'];
+  for (const [, selectors, rules] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!/(^|[;\s])overflow(-[xy])?\s*:/.test(rules)) continue;
+    for (const selector of selectors.split(',').map((s) => s.trim())) {
+      if (around.includes(selector)) out.problems.push(`site.css: "${selector}" sets overflow, which stops table labels from sticking`);
+    }
+  }
+  out.notes.push(`${tables} tables`);
 });
 
 // ---------------------------------------------------------------- summary
