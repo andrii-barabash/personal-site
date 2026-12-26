@@ -54,18 +54,18 @@ Still open:
 
 - **DNS answers are not authenticated.**
 - **A match is the domain owner's word.** The check does not verify the wallet's signature on a record.
-- **Few sellers publish a record, so for most of them the check has nothing to compare.** When a domain publishes none, the check records "not published" and the payment goes on. On Dec 26, 2026 Settle Watch's proofs page said "49 of 4,554 sellers (1.1%) publish a payout proof".[^settlewatch-proofs] These are Settle Watch's own numbers, by its own method, and not a measure of all x402 sellers. My own test payments go to a local test API, which has no domain to look up.
+- **Few sellers publish a record, so for most of them the check has nothing to compare.** When a domain publishes none, the check records "not published" and the payment goes on. On Dec 26, 2026 Settle Watch's proofs page said "49 of 4,554 sellers (1.1%) publish a payout proof".[^settlewatch-proofs] These are Settle Watch's own numbers, by its own method. They count hosts, which are sites and not companies, and they are not a measure of all x402 sellers. My own test payments go to a local test API, which has no domain to look up.
 
 ## How I did this
 
 - Earlier work came first: a study and an audit of the ERC-8004 registries,[^xiong][^chen] two security analyses of protocols,[^louck][^aviv] and two measurements of agent traffic.[^datadome][^arkose] Mine asks the same six questions of every row. It measures nothing and tests no system.
 - Each cell is answered only from that system's own documents. Every quote from a web page was read on the live page on Dec 26, 2026. An independent check re-read the second draft of the page against the sources. Changes made after it, including row B6, were checked by script and then by a peer review.
-- The DNS draft is one author's, and its verifier, its monitor and its counts come from the same author.
+- The DNS draft is one author's, and its reference verifier, its monitor and its counts come from the same author. It lists four checkers built by other teams, which I did not read or test.
 - Not read: Mastercard's Agent Pay documentation, which needs a login, and the American Express specifications. The tracker lists the rest.
 
 ## Sources
 
-[^payout-draft]: Ben McAlilly, "x402 Payout Proofs (draft)" (status "draft for discussion", version `x402payto1`, repository version of Dec 25, 2026), header and sections 1, 6, 6.1, 7 and 8, local copy read Dec 26, 2026: https://github.com/benmcalillycreative/x402-trust-board/blob/main/docs/payout-proof-spec.md
+[^payout-draft]: Ben McAlilly, "x402 Payout Proofs (draft)" (status "draft for discussion", version `x402payto1`, repository version of Dec 25, 2026), header and sections 1, 6, 6.1, 7, 8 and 9.1, local copy read Dec 26, 2026: https://github.com/benmcalillycreative/x402-trust-board/blob/main/docs/payout-proof-spec.md
 [^erc8004]: ERC-8004, "Trustless Agents" (status Draft, created Aug 13, 2025, file last changed Jan 25, 2026), sections "Motivation", "Identity Registry", "Endpoint Domain Verification (Optional)", "On-chain metadata", "Registration" and "Security Considerations", local copy read Dec 26, 2026: https://github.com/ethereum/ERCs/blob/master/ERCS/erc-8004.md
 [^x402-offer]: x402 Foundation, "Offer and Receipt Extension" (optional, version 0.6, Feb 4, 2026), sections 2, 4.1 and 4.5.1 "Signer Authorization", local copy read Dec 26, 2026: https://github.com/x402-foundation/x402/blob/main/specs/extensions/extension-offer-and-receipt.md
 [^mc-l2]: Mastercard Developers, "Level 2 Agentic Commerce - Optimization and Best Practices", a page of the same playbook (no version or date on the page), section "Merchant Registration and Validation", read live Dec 26, 2026: https://developer.mastercard.com/merchant-cloud/documentation/tutorials-and-guides/agentic-commerce-guide/22/
