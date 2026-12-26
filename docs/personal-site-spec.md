@@ -81,6 +81,7 @@ Keep the site small. Seven page types.
 
 ### 4.7 Menu and footer
 - Menu: Writing, Trackers, Answers, Projects, About, Contact, with the current section marked. The footer links every list on the site above the disclosure (Andrii's call, 2026-12-26).
+- Answers are grouped by topic. Reports, trackers, the attack catalog and project pages open with links to their own sections (Andrii's call, 2026-12-26).
 
 ### 4.8 404 page
 Plain page with links to Home, Writing and Contact.

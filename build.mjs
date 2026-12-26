@@ -21,6 +21,7 @@ import { moneyMoved, piecePage, writingIndex } from './templates/writing.mjs';
 import { projectPage, projectsIndex } from './templates/projects.mjs';
 import { trackerCsv, trackerPage, trackersIndex } from './templates/trackers.mjs';
 import { answerPage, answersIndex } from './templates/answers.mjs';
+import { withContents } from './templates/contents.mjs';
 import { newPage, newsList } from './templates/news.mjs';
 import { ATTACK_FIELDS, attacksPage } from './templates/attacks.mjs';
 import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
@@ -392,6 +393,18 @@ async function loadAnswers() {
   return answers;
 }
 
+/** The answers in the groups that content/site.md lists under `answer_topics`; each answer is in exactly one. */
+function answersByTopic(topics, answers) {
+  const listed = topics.flatMap((t) => t.answers);
+  for (const slug of listed) {
+    if (!answers.some((a) => a.slug === slug)) throw new Error(`content/site.md: answer_topics has "${slug}", which is not in content/answers/`);
+    if (listed.indexOf(slug) !== listed.lastIndexOf(slug)) throw new Error(`content/site.md: answer_topics lists "${slug}" twice`);
+  }
+  const missing = answers.find((a) => !listed.includes(a.slug));
+  if (missing) throw new Error(`content/site.md: add "${missing.slug}" to a topic under answer_topics`);
+  return topics.map((t) => ({ ...t, answers: t.answers.map((slug) => answers.find((a) => a.slug === slug)) }));
+}
+
 /**
  * The attack catalog in content/attacks/index.md: front matter lists the attacks,
  * newest first; the body is the introduction. Each attack's `id` is its anchor
@@ -604,6 +617,7 @@ async function build() {
   const projects = await loadProjects();
   const trackers = await loadTrackers();
   const answers = await loadAnswers();
+  const topics = answersByTopic(site.answer_topics, answers);
   const catalog = await loadAttacks(pieces);
   const reportOf = (tracker) => {
     const piece = pieces.find((p) => p.slug === tracker.report);
@@ -701,6 +715,7 @@ async function build() {
       jsonLd: dataset(site, tracker),
       image: tracker.image,
       wide: true,
+      contents: true,
       lastmod: tracker.last_checked,
       render: (p) =>
         trackerPage(site, p, {
@@ -712,6 +727,7 @@ async function build() {
     {
       path: '/attacks/',
       meta: { title: titleTag(site, catalog), description: catalog.description },
+      contents: true,
       lastmod: catalog.updated,
       render: (p) => attacksPage(site, p, { catalog }),
     },
@@ -719,7 +735,7 @@ async function build() {
       path: '/answers/',
       meta: site.pages.answers,
       lastmod: answers.reduce((max, a) => (a.last_checked > max ? a.last_checked : max), answers[0].last_checked),
-      render: (p) => answersIndex(site, p, { answers }),
+      render: (p) => answersIndex(site, p, { topics }),
     },
     ...answers.map((answer) => ({
       path: answer.path,
@@ -761,6 +777,7 @@ async function build() {
     ...projects.map((project) => ({
       path: project.path,
       meta: { title: titleTag(site, project), description: project.description },
+      contents: true,
       render: (p) => projectPage(site, p, { project, tests: project.tests ? tests : null }),
     })),
     ...pieces.map((piece) => {
@@ -775,6 +792,7 @@ async function build() {
         piece,
         // A report's tables and side column use the width beside the text column.
         wide: piece.type === 'report',
+        contents: piece.type === 'report',
         lastmod: piece.date,
         feeds: piece.type === 'newsletter' ? [MONEY_MOVED_FEED] : [],
         render: (p) =>
@@ -783,7 +801,8 @@ async function build() {
     }),
   ];
 
-  for (const { path, meta, render, ...rest } of pages) {
+  // `contents` marks the long pages, which open with links to their own sections.
+  for (const { path, meta, render, contents, ...rest } of pages) {
     const page = {
       path,
       title: meta.title,
@@ -792,7 +811,8 @@ async function build() {
       ...rest,
       image: rest.image ?? shareImage,
     };
-    await writePage(path, newTabForOtherSites(layout(site, page, render(page)), ownHost));
+    const main = contents ? withContents(render(page), path) : render(page);
+    await writePage(path, newTabForOtherSites(layout(site, page, main), ownHost));
   }
 
   // Each tracker's table as CSV, next to its page.

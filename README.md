@@ -72,8 +72,11 @@ more for the archive, links, trackers and wording:
     "Titles and descriptions" below.
 19. Nothing gets lost: `/new/` lists every piece, tracker and answer, newest
     first; the home page links every tracker; Writing lists every piece (the
-    older newsletter issues through `/money-moved/`); every page's footer links
-    every list, and its menu marks the section it belongs to. See "Finding
+    older newsletter issues through `/money-moved/`); Answers lists every answer
+    under one topic; every page's footer links every list, and its menu marks
+    the section it belongs to. See "Finding things" below.
+20. Reports, trackers, the attack catalog and project pages open with links to
+    each of their sections, and no page uses an anchor twice. See "Finding
     things" below.
 
 Lighthouse needs Google Chrome and is fetched with `npx` the first time (pinned
@@ -145,8 +148,8 @@ for AI assistants), `andrii-barabash.vcf` and each tracker's CSV.
 
 ## Finding things
 
-Four lists lead to every page. The build makes them from the content, so a new
-piece, tracker or answer needs no extra step:
+Five lists lead to every page. The build makes them from the content, so a new
+piece or tracker needs no extra step; a new answer needs a topic:
 
 - **New** (`/new/`): every piece, tracker and answer on the day it came out,
   every change to a tracker and every dated correction, newest first. A
@@ -161,12 +164,24 @@ piece, tracker or answer needs no extra step:
 - **Writing** (`/writing/`): grouped by kind (reports, Money, Moved, build notes,
   posts), each group newest first. It shows the three newest issues;
   `/money-moved/` lists them all. A report links to its tracker.
+- **Answers** (`/answers/`): grouped by topic, in the order set under
+  `answer_topics` in `content/site.md`. Add a new answer's folder name to one
+  topic; the build stops if an answer has none or two. A topic's `id` is its
+  anchor, so never change it.
 - **Projects** (`/projects/`): a project with `tests: true` in its front matter
   shows the attack catalog and the build notes, there and on its own page.
 
 The menu marks the section a page belongs to (`SECTION_OF` in
 `templates/layout.mjs` places `/money-moved/` under Writing and `/attacks/` under
 Projects). The footer links every list.
+
+Reports, trackers, the attack catalog and project pages (`contents: true` in
+`build.mjs`) open with "On this page": links to every section and, where a table
+is split into groups, to each group. The build makes the links and their anchors
+from the headings (`templates/contents.mjs`). A heading with a colon goes by the
+words before it, so "US law: what Regulation E says" is "US law", `#us-law`.
+Rewording those words changes the anchor and breaks links people have saved.
+The feeds and `llms.txt` don't carry the links.
 
 ## Titles and descriptions
 
@@ -252,8 +267,9 @@ An answer page takes one question people ask and answers it at
 `content/answers/<slug>/index.md`, with front matter `title` (the question),
 `description`, `published`, `last_checked` and `read_more` (the site paths of
 the pieces and trackers behind it, shown as "Read more"; each piece there links
-back to the answer). A new answer, or a new title, needs its share image made
-again: see [Share image](#share-image).
+back to the answer). Give a new answer a topic: add its folder name under
+`answer_topics` in `content/site.md`. A new answer, or a new title, needs its
+share image made again: see [Share image](#share-image).
 
 The first paragraph is the answer, 40 to 60 words, so it can be quoted on its
 own; the build fails if it's shorter or longer. Then `## The evidence`, each
