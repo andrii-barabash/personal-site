@@ -74,9 +74,13 @@ more for the archive, links, trackers and wording:
 22. On the watch page (`/watch/`), every line has a link to its source, a link
     to the change and its dates, and matches `data/watch.json`; that file's
     `generated` time isn't in the future, no source was read later than it, and
-    no source holds a value it never read. It warns when the data is more than
-    3 days old. See "Watch page" below. (Checks 19 to 21 are described at the
-    top of `scripts/check.mjs`.)
+    no source holds a value it never read. Every dated item and every proposal
+    has a source link and the day it was read; no date in the two hand-kept
+    lists is malformed; each count of days is right for the day of the build;
+    the timeline shows only items that are in the list under it with a source;
+    and this week's numbers match the page's own lines and dates. It warns
+    when the data is more than 3 days old. See "Watch page" below. (Checks 19
+    to 21 are described at the top of `scripts/check.mjs`.)
 19. Nothing gets lost: `/new/` lists every piece, tracker and answer, newest
     first; the home page links every tracker; Writing lists every piece (the
     older newsletter issues through `/money-moved/`); Answers lists every answer
@@ -91,8 +95,8 @@ more for the archive, links, trackers and wording:
 
 Lighthouse needs Google Chrome and is fetched with `npx` the first time (pinned
 in `scripts/check.mjs`). Without network, run `npm run check -- --skip-lighthouse`.
-`--skip-clone` skips check 1. `--today=YYYY-MM-DD` runs check 15 as if on that
-day.
+`--skip-clone` skips check 1. `--today=YYYY-MM-DD` runs checks 15 and 22 as if
+on that day.
 
 The Cloudflare build and the mirror run the checks with `--deploy`: there a
 tracker past its 35 days is a warning, not a failure, so a fix to any page can
@@ -147,7 +151,10 @@ scripts/png-text.mjs     the title stored inside those images, which the build c
 scripts/indexnow.mjs     tells search engines which pages a deploy changed
 scripts/source-watch.mjs the weekly check of every source the trackers cite
 scripts/watch.mjs        the daily read behind /watch/; writes data/watch.json
+scripts/watch-lists.mjs  reads and checks the two hand-kept lists below
 data/watch.json          what that read last found (absent until the first reading is committed)
+data/watch-dates.json    hand-kept: the dates that are coming, each with its source
+data/watch-proposals.json hand-kept: the pull requests and issues to watch
 test/                    unit tests (npm test)
 deploy/cloudflare/       Cloudflare Pages response headers (_headers)
 .github/workflows/       the GitHub Pages mirror, the IndexNow ping, the weekly source check
@@ -296,63 +303,122 @@ issues: `node scripts/source-watch.mjs <last run's folder> <new folder> --dry-ru
 
 ### Watch page
 
-`/watch/`, "Agent payments: what changed", shows the last change to each
-specification document the trackers cite (added 2026-12-26, $0). The build
-renders it from `data/watch.json`; the page has no script.
+`/watch/`, "Agent payments: what changed", is a dashboard of the documents the
+trackers rest on (added 2026-12-26, $0). From the top: three numbers for this
+week, the dates that are coming, the open proposals, and the last change to
+each specification document. The build renders it from `data/watch.json` and
+two hand-kept lists; the page has no script.
 
-- **What it reads.** `scripts/watch.mjs` takes the links from the trackers'
-  notes, with the same code as the source watch. Two kinds have a signal that
-  means something, and only those are read:
+- **What the collector reads.** `scripts/watch.mjs` takes the links from the
+  trackers' notes, with the same code as the source watch. Two kinds have a
+  signal that means something, and only those are read:
   - a file in a public GitHub repository (a note whose link is a
     `github.com/<owner>/<repo>/blob/<branch>/<path>` URL): the last commit that
     touched the file, from GitHub's REST API, and the file's own version line.
     One request per file, and one more for the content when the commit is new;
   - an IETF draft (a `datatracker.ietf.org` or `ietf.org` link to a `draft-...`
-    name): the current revision, its date and its state, from the Datatracker's
-    `doc.json`. One request per draft.
-- **What it shows.** One line per document, sorted by the date of the last
-  change, newest first, and by nothing else: the note's label (without the day
-  it was read and the section it points to), the repository and path, the
-  version line if the file has one, the commit's title as a quotation (its
-  author's words, cut at 100 characters, never reworded), the date, links to the
-  document and to the commit or revision, and the trackers and rows that cite
-  it. For a draft it says whether the revision the trackers cite is still the
-  latest. The label, the links and the trackers always come from the trackers
-  as they are in the build; only what was read comes from the data file.
+    name): the current revision, its date, its state and, when the reply
+    carries one, the day the draft expires, from the Datatracker's `doc.json`.
+    One request per draft.
+
+  It also reads each pull request and issue in `data/watch-proposals.json`:
+  its state (open, merged or closed), its title and the day of its last
+  activity, from GitHub's REST API. One request each, after the sources.
+- **The two hand-kept lists.** A person writes them, and they change only
+  through a reviewed pull request, like any other content. The daily job never
+  writes them.
+  - `data/watch-dates.json`, "Dates that are coming". Each item has an `id`,
+    the `date` (`YYYY-MM-DD`), a `short` label for the timeline (32 characters
+    at most), `what` happens in one plain sentence, `who` it concerns, and one
+    or more `sources`, each with a `label`, an https `url` and `read`, the day
+    the source was read. `tracker` (a folder name in `content/trackers/`) and
+    `row` (a row's name or its code, such as `B2`) are optional. When two
+    sources give different dates for one event, each source carries its own
+    `date` and the item's `date` is the earlier one; the page lists it once,
+    with both dates and both sources, and says they differ. A sentence may
+    quote at most 14 words. Add a date only from a source you can link.
+  - `data/watch-proposals.json`, "Open proposals to watch". Each item has the
+    `url` of a GitHub pull request or issue, `what` it would change in one
+    plain sentence, `read` (the day you read the proposal to write that
+    sentence), and optionally `tracker` and `row`. Take an item off the list
+    once the tracker reflects how it ended.
+
+  An item may name a tracker that isn't on the site yet: the page shows it
+  without the link. An item that names a row its tracker doesn't have stops
+  the build. So does a missing source, a malformed date or an unknown field.
+- **This week.** Three numbers, each followed by what it counts and the dates
+  of its window: the documents whose last change falls in the 7 days up to the
+  last reading (that UTC day and the six before it), the IETF drafts among
+  them, and the dated items from the day of the build to 30 days after it.
+  They count documents and dates, nothing else. When there is no data file, or
+  it is more than 3 days older than the build, the page shows a sentence
+  instead of numbers.
+- **Dates that are coming.** The hand-kept dates, plus the expiry date of each
+  cited draft, which code reads (shown only while the Datatracker gives the
+  draft's state as Active or Expired). The next 90 days are drawn as a
+  timeline, an inline SVG made by the build, with the day of the build marked;
+  under 72em wide the list under it takes its place. The list shows the date
+  first and then a count such as "in 19 days as of Dec 26, 2026". The count is
+  worked out on the UTC day of the build and names that day, so it is still
+  true on later days. A date that has passed moves to "Passed in the last 30
+  days" and then leaves the page; delete it from the file when convenient.
+  The build takes its day from the clock; `WATCH_TODAY=YYYY-MM-DD npm run
+  build` sets it.
+- **Specification changes.** One line per document, sorted by the date of the
+  last change, newest first, and by nothing else: the note's label (without
+  the day it was read and the section it points to), the repository and path,
+  the version line if the file has one, the commit's title as a quotation (its
+  author's words, cut at 100 characters, never reworded), the date, links to
+  the document and to the commit or revision, and the trackers and rows that
+  cite it. For a draft it says whether the revision the trackers cite is still
+  the latest. The label, the links and the trackers always come from the
+  trackers as they are in the build; only what was read comes from the data
+  file.
 - **What it leaves out.** Every other source: developer pages, bank PDFs,
-  company pages, a repository's front page, pull requests, RFCs. The page
-  counts them in one sentence and says they are re-read by hand each month.
-  They stay with the source watch and the monthly check. A version is recorded
-  only from a short list of forms near the top of a file (front matter
-  `version:` or `status:`, a "Version:" or "Status:" line, a data file's
-  `version:`, a "v0.2" in the title); a file with none shows none.
-- **It fails closed.** A source that can't be read keeps the entry of its last
-  good read, marked `ok: false` with `last_read` at that read, and the page
-  shows that state with the words "Could not be read today". A source that was
-  never read has no values and is listed apart, under "Not read yet". No value
-  is ever guessed. Once GitHub says the rate limit is used up, the run stops
-  asking it, and the rest keep their last state.
-- **What a source returns is data.** A commit title or a version line is
-  stored as written, escaped on the page, and never acted on. Links are built
-  from the tracker's own URL and the commit id, not taken from a reply.
+  company pages, a repository's front page, RFCs, and pull requests that
+  aren't on the hand-kept list. The page counts them in one sentence and says
+  they are re-read by hand each month. They stay with the source watch and the
+  monthly check. A version is recorded only from a short list of forms near
+  the top of a file (front matter `version:` or `status:`, a "Version:" or
+  "Status:" line, a data file's `version:`, a "v0.2" in the title); a file
+  with none shows none.
+- **It fails closed.** A source or a proposal that can't be read keeps the
+  entry of its last good read, marked `ok: false` with `last_read` at that
+  read, and the page shows that state with the words "Could not be read
+  today". A source that was never read has no values and is listed apart,
+  under "Not read yet"; a proposal that was never read shows its link and its
+  sentence and says its state has not been read. No value is ever guessed: a
+  reply for another number, a pull request where the link says issue, a closed
+  pull request that doesn't say whether it was merged, or an expiry date that
+  isn't a real day after the revision's own, is not used. Once GitHub says the
+  rate limit is used up, the run stops asking it, and the rest keep their last
+  state.
+- **What a source returns is data.** A commit title, a version line or the
+  title of a pull request is stored as written, escaped on the page, and never
+  acted on. Links are built from the tracker's own URL, the commit id and the
+  hand-kept link, not taken from a reply. A quoted title goes through the
+  site's wording checks like any other text: one that trips them fails the
+  job's checks, and that run's data is not published.
 - **The daily job does not write to the repository yet.**
   `.github/workflows/watch.yml` runs every day at 09:41 UTC with read-only
   permissions. It uploads `data/watch.json` as the run's `watch-data` artifact
-  (kept 30 days), writes a summary of what changed since the run before, and
-  then runs the tests, the build and the checks on that data. Its commit step
-  is commented out. When Andrii turns it on, the job may commit
-  `data/watch.json` and nothing else, and only after `npm run build` and
-  `npm run check` pass.
+  (kept 30 days), writes a summary of what changed since the run before
+  (documents, expiry dates and proposals), and then runs the tests, the build
+  and the checks on that data. Its commit step is commented out. When Andrii
+  turns it on, the job may commit `data/watch.json` and nothing else, and only
+  after `npm run build` and `npm run check` pass.
 - **Until a data file is committed**, the page says "No data yet", is marked
   `noindex`, and the sitemap, `llms.txt`, the footer and `/trackers/` leave it
-  out. With a data file they all list it.
+  out. It already shows the hand-kept dates and the proposals, without any
+  state. With a data file they all list it.
 
 To run it now: Actions → Watch page → Run workflow. To try it locally:
 `node scripts/watch.mjs --dry-run` prints the data file and the summary and
 writes nothing (`--trackers <folder>` reads another set of trackers,
-`--previous <file>` compares with an earlier data file). Without `GITHUB_TOKEN`
-GitHub allows 60 requests an hour, fewer than a full first run needs; with the
-job's token it allows 1,000.
+`--proposals <file>` another list of proposals, `--previous <file>` compares
+with an earlier data file). Without `GITHUB_TOKEN` GitHub allows 60 requests
+an hour, fewer than a full first run needs; with the job's token it allows
+1,000.
 
 ## Answers
 
