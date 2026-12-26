@@ -24,7 +24,11 @@ ${trackers
 <span class="label">Last checked <time datetime="${t.last_checked}">${esc(t.checkedText)}</time></span></li>`,
   )
   .join('\n')}
-</ul>`;
+</ul>${
+    site.watch_live
+      ? `\n<p>Many of these tables cite specification files and drafts. <a href="${page.url('/watch/')}">Agent payments: what changed</a> shows the last change to each one.</p>`
+      : ''
+  }`;
 }
 
 /**

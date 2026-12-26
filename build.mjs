@@ -24,10 +24,12 @@ import { answerPage, answersIndex } from './templates/answers.mjs';
 import { withContents } from './templates/contents.mjs';
 import { newPage, newsList } from './templates/news.mjs';
 import { ATTACK_FIELDS, attacksPage } from './templates/attacks.mjs';
+import { watchPage, watchView } from './templates/watch.mjs';
 import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
 import { aboutGraph, answerArticle, blogPosting, dataset, homeGraph } from './templates/structured-data.mjs';
 import { esc, relativeUrl } from './templates/util.mjs';
 import { readPngText, shareText } from './scripts/png-text.mjs';
+import { collectWatchSources } from './scripts/watch.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(ROOT, 'content');
@@ -37,6 +39,8 @@ const DIST = join(ROOT, 'dist');
 const OUT = join(ROOT, `.dist-tmp-${process.pid}`);
 const HEADSHOT = join(STATIC, 'andrii-barabash.jpg');
 const SHARE_IMAGE = join(STATIC, 'share.png');
+// What scripts/watch.mjs last read, shown on /watch/. The build only reads it.
+const WATCH_DATA = join(ROOT, 'data', 'watch.json');
 const allowTodo = process.argv.includes('--allow-todo');
 const BASE_PATH = (process.env.BASE_PATH ?? '').replace(/\/+$/, '');
 
@@ -571,6 +575,16 @@ function textOf(html) {
     );
 }
 
+/** data/watch.json, or null when there is none yet. A file that isn't JSON stops the build, so a broken file never ships. */
+async function loadWatchData() {
+  if (!existsSync(WATCH_DATA)) return null;
+  try {
+    return JSON.parse(await readFile(WATCH_DATA, 'utf8'));
+  } catch (error) {
+    throw new Error(`data/watch.json: ${error.message}`);
+  }
+}
+
 /** Problems that stop the build: images without alt text, and unfinished content. */
 async function audit() {
   const errors = [];
@@ -686,6 +700,10 @@ async function build() {
   }
 
   const news = newsOf({ pieces, trackers, answers });
+  // /watch/: the files and drafts the trackers cite today, with what the data file last read of each.
+  // Until there is a first reading, the page says so, stays out of search engines and nothing links to it.
+  const watch = watchView(collectWatchSources(join(CONTENT, 'trackers')), await loadWatchData(), trackers);
+  site.watch_live = Boolean(watch.generated);
   // What a project marked `tests: true` shows of its own testing: the attack catalog and the build notes.
   const tests = { catalog, notes: pieces.filter((p) => p.type === 'build-note') };
   // The home page lists the trackers by their last change, newest first.
@@ -707,6 +725,13 @@ async function build() {
       meta: site.pages.trackers,
       lastmod: trackers[0].last_checked,
       render: (p) => trackersIndex(site, p, { trackers }),
+    },
+    {
+      path: '/watch/',
+      meta: site.pages.watch,
+      noindex: !watch.generated,
+      lastmod: watch.generated?.slice(0, 10),
+      render: (p) => watchPage(site, p, { view: watch }),
     },
     // A tracker reads like a report: its tables use the width beside the text column.
     ...trackers.map((tracker) => ({
@@ -857,9 +882,9 @@ async function build() {
       pieces: [...issues].reverse(),
     }),
   );
-  await writeFile(join(OUT, 'sitemap.xml'), sitemap(site, pages));
+  await writeFile(join(OUT, 'sitemap.xml'), sitemap(site, pages.filter((p) => !p.noindex)));
   await writeFile(join(OUT, 'robots.txt'), robotsTxt(site));
-  await writeFile(join(OUT, 'llms.txt'), llmsTxt(site, { pieces, projects, trackers, catalog, answers }));
+  await writeFile(join(OUT, 'llms.txt'), llmsTxt(site, { pieces, projects, trackers, catalog, answers, watch }));
 
   const { errors, todos } = await audit();
   const files = (await walk(OUT)).length;

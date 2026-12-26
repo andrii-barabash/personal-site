@@ -24,14 +24,18 @@ const NAV = [
 ];
 
 /** Lists that belong to a menu item but don't sit under its address. */
-const SECTION_OF = { '/money-moved/': '/writing/', '/attacks/': '/projects/' };
+const SECTION_OF = { '/money-moved/': '/writing/', '/attacks/': '/projects/', '/watch/': '/trackers/' };
 
-/** The footer links every list on the site, the ones the menu leaves out included. */
+/**
+ * The footer links every list on the site, the ones the menu leaves out included.
+ * A link marked `when` is shown only while `site[when]` is set: /watch/ once it has data.
+ */
 const FOOTER = [
   { href: '/new/', label: 'New' },
   { href: '/writing/', label: 'Writing' },
   { href: '/money-moved/', label: 'Money, Moved' },
   { href: '/trackers/', label: 'Trackers' },
+  { href: '/watch/', label: 'Specification changes', when: 'watch_live' },
   { href: '/answers/', label: 'Answers' },
   { href: '/projects/', label: 'Projects' },
   { href: '/attacks/', label: 'Attacks on my prototype' },
@@ -65,7 +69,7 @@ export function layout(site, page, main) {
     const current = page.path === href ? ' aria-current="page"' : section.startsWith(href) ? ' aria-current="true"' : '';
     return `<li><a href="${url(href)}"${current}>${label}</a></li>`;
   }).join('');
-  const footer = FOOTER.map(({ href, label }) => `<li><a href="${url(href)}">${label}</a></li>`).join('');
+  const footer = FOOTER.filter(({ when }) => !when || site[when]).map(({ href, label }) => `<li><a href="${url(href)}">${label}</a></li>`).join('');
 
   return `<!doctype html>
 <html lang="en">
