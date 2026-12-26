@@ -17,9 +17,27 @@ const CSP = "default-src 'self'; script-src 'none'; object-src 'none'; base-uri 
 const NAV = [
   { href: '/writing/', label: 'Writing' },
   { href: '/trackers/', label: 'Trackers' },
+  { href: '/answers/', label: 'Answers' },
   { href: '/projects/', label: 'Projects' },
   { href: '/about/', label: 'About' },
   { href: '/contact/', label: 'Contact' },
+];
+
+/** Lists that belong to a menu item but don't sit under its address. */
+const SECTION_OF = { '/money-moved/': '/writing/', '/attacks/': '/projects/' };
+
+/** The footer links every list on the site, the ones the menu leaves out included. */
+const FOOTER = [
+  { href: '/new/', label: 'New' },
+  { href: '/writing/', label: 'Writing' },
+  { href: '/money-moved/', label: 'Money, Moved' },
+  { href: '/trackers/', label: 'Trackers' },
+  { href: '/answers/', label: 'Answers' },
+  { href: '/projects/', label: 'Projects' },
+  { href: '/attacks/', label: 'Attacks on my prototype' },
+  { href: '/about/', label: 'About' },
+  { href: '/contact/', label: 'Contact' },
+  { href: '/feed.xml', label: 'Feed' },
 ];
 
 /**
@@ -41,10 +59,13 @@ export function layout(site, page, main) {
     .map(({ href, title }) => `<link rel="alternate" type="application/atom+xml" title="${esc(title)}" href="${url(href)}">`)
     .join('\n');
 
+  // The menu marks the page itself ("page") or, on a page inside a section, the section ("true").
+  const section = SECTION_OF[page.path] ?? page.path;
   const nav = NAV.map(({ href, label }) => {
-    const current = page.path === href ? ' aria-current="page"' : '';
+    const current = page.path === href ? ' aria-current="page"' : section.startsWith(href) ? ' aria-current="true"' : '';
     return `<li><a href="${url(href)}"${current}>${label}</a></li>`;
   }).join('');
+  const footer = FOOTER.map(({ href, label }) => `<li><a href="${url(href)}">${label}</a></li>`).join('');
 
   return `<!doctype html>
 <html lang="en">
@@ -81,6 +102,7 @@ ${page.jsonLd ? `${jsonLdScript(page.jsonLd)}\n` : ''}</head>
 ${main}
 </main>
 <footer class="site-footer">
+<nav class="footer-nav no-print" aria-label="Footer"><ul class="inline-list">${footer}</ul></nav>
 <p>${esc(site.disclosure)}</p>
 </footer>
 </body>

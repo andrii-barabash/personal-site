@@ -177,9 +177,17 @@ a:hover {
   margin-top: 0;
 }
 
-.site-header nav a[aria-current="page"] {
+.site-header nav a[aria-current] {
   color: var(--ink);
+}
+
+.site-header nav a[aria-current="page"] {
   text-decoration: none;
+}
+
+/* On a page inside a section, the section stays a link back to its list. */
+.site-header nav a[aria-current="true"] {
+  text-decoration-thickness: 2px;
 }
 
 /* Type */
@@ -313,6 +321,14 @@ h2 .label {
   display: block;
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
+.on-this-page {
+  margin-bottom: 1.5rem;
+}
+
 .notice {
   margin-top: 0.75rem;
 }
@@ -411,10 +427,14 @@ blockquote {
   padding-block: 1.25rem 3rem;
 }
 
-.site-footer p {
-  margin: 0;
+.footer-nav {
   padding-top: 1.25rem;
   border-top: 1px solid var(--gray);
+  font-size: 1rem;
+}
+
+.site-footer p {
+  margin: 0;
   font-size: 0.875rem;
   color: var(--gray);
 }
@@ -526,6 +546,7 @@ blockquote {
 
   .site-footer p {
     padding-top: 4pt;
+    border-top: 1px solid var(--gray);
     font-size: 7.5pt;
     color: #333;
   }

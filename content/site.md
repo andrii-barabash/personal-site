@@ -99,9 +99,12 @@ pages:
   contact:
     title: Contact Andrii Barabash
     description: Email Andrii Barabash at andrii.barabash@gmail.com or download his contact card, to compare notes on agent payments and stablecoin rails.
+  new:
+    title: New | Andrii Barabash
+    description: What's new on Andrii Barabash's site, newest first. Writing, trackers and answers on AI agents that pay, tracker changes and corrections.
   writing:
     title: Writing | Andrii Barabash
-    description: Money, Moved newsletter issues, build notes and selected posts by Andrii Barabash on AI agents that pay and stablecoin money movement, in full.
+    description: Reports, Money, Moved issues, build notes and selected posts by Andrii Barabash on AI agents that pay and stablecoin money movement, in full.
   trackers:
     title: Trackers | Andrii Barabash
     description: Tables Andrii Barabash keeps up to date on how AI agents pay, re-checked against each company's own pages every month, each with a CSV download.
@@ -113,7 +116,7 @@ pages:
     description: Every issue of Money, Moved, Andrii Barabash's weekly newsletter on how AI agents will move money, archived in full.
   projects:
     title: Projects | Andrii Barabash
-    description: Projects by Andrii Barabash. For now, one stablecoin payout prototype on a test network, with checks that run before anything is signed.
+    description: Projects by Andrii Barabash. For now, one stablecoin payout prototype on a test network, with the attacks and build notes that test it.
   notfound:
     title: Page not found | Andrii Barabash
     description: This page doesn't exist on andriibarabash.com. Links to the home page, writing and contact.

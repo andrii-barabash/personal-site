@@ -5,6 +5,8 @@ title: Stablecoin payout prototype
 description: A personal prototype that sends test USDC payouts on Base Sepolia, with checks that run before anything is signed. What it shows, and what it doesn't.
 summary: USDC payouts on Base Sepolia, a test network, with checks that run before anything is signed, growing toward the controls AI agents need before they can pay.
 license: Apache-2.0
+# Shows the attack catalog and the build notes on this page and on /projects/.
+tests: true
 # Leave empty until Andrii confirms the repo is public. Then add the link and refresh this page from the live README.
 repo:
 ---

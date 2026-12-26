@@ -23,6 +23,12 @@ export function relativeUrl(from, to) {
   return hash ? `${url}#${hash}` : url;
 }
 
+/** A tracker's title in two parts, split at its colon: "Bank terms for AI agents" and what it compares. */
+export function trackerName({ title }) {
+  const at = title.indexOf(': ');
+  return at === -1 ? { name: title, rest: '' } : { name: title.slice(0, at), rest: title.slice(at + 2) };
+}
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /** Wrap every "Mon YYYY" in a <time> element with a machine-readable datetime. */

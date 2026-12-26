@@ -108,10 +108,11 @@ ${answers.map((a) => link(a.title, a.path, `${a.answer} (Last checked ${a.checke
 ## Pages
 
 ${link('About', '/about/', 'bio, career timeline, education, a press bio in two lengths, topics and a headshot')}
+${link('New', '/new/', 'everything added or changed on this site, newest first')}
 ${link('Trackers', '/trackers/', 'tables kept up to date and re-checked every month, each with a CSV')}
 ${link('Attacks', '/attacks/', 'every attack Andrii has published against his own payout prototype, with the result before and after the fix')}
 ${link('Answers', '/answers/', 'short answers to questions about AI agents that pay, with the evidence')}
-${link('Writing', '/writing/', 'every newsletter issue, build note and selected post, in full')}
+${link('Writing', '/writing/', 'every report, newsletter issue, build note and selected post, in full, grouped by kind')}
 ${link('Money, Moved', '/money-moved/', 'the weekly newsletter on how AI agents will move money, every issue in order')}
 ${link('Projects', '/projects/', projects.map((p) => p.title).join(', '))}
 ${link('Contact', '/contact/', 'email address and vCard')}
@@ -120,7 +121,7 @@ ${link('Contact', '/contact/', 'email address and vCard')}
 
 ${issues.map(pieceLine).join('\n')}
 
-## Build notes and posts
+## Reports, build notes and posts
 
 ${others.map(pieceLine).join('\n')}
 

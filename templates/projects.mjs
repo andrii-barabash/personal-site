@@ -1,4 +1,5 @@
 import { esc } from './util.mjs';
+import { buildNotes } from './writing.mjs';
 
 // Spec 4.4: the prototype page must always carry this line.
 export const PROTOTYPE_NOTICE = 'A personal, non-commercial prototype on a test network. No real money.';
@@ -10,7 +11,20 @@ function codeLine(project) {
     : `<p>The code is being prepared for release.</p>`;
 }
 
-export function projectsIndex(site, page, { projects }) {
+/** A project's own tests: the attack catalog and the build notes. */
+function testsList(page, { catalog, notes }) {
+  return `<h2 id="attacks">Attacks</h2>
+<ul class="entries">
+<li><a href="${page.url(catalog.path)}">${esc(catalog.title)}</a>
+<span class="entry-note">Each attack I've published: the question behind it, the test, and the result before and after the fix.</span>
+<span class="label">${catalog.attacks.length} attacks · Updated <time datetime="${catalog.updated}">${esc(catalog.updatedText)}</time></span></li>
+</ul>
+<h2 id="build-notes">Build notes</h2>
+${buildNotes(page, notes)}`;
+}
+
+/** `tests` is what a project marked `tests: true` in its front matter shows (see build.mjs). */
+export function projectsIndex(site, page, { projects, tests }) {
   return `<h1>Projects</h1>
 <ul class="entries">
 ${projects
@@ -20,10 +34,10 @@ ${projects
 <span class="entry-note"><strong>${PROTOTYPE_NOTICE}</strong></span></li>`,
   )
   .join('\n')}
-</ul>`;
+</ul>${projects.some((p) => p.tests) ? `\n${testsList(page, tests)}` : ''}`;
 }
 
-export function projectPage(site, page, { project }) {
+export function projectPage(site, page, { project, tests }) {
   return `<article>
 <header class="article-header">
 <p class="label">Project · ${esc(project.license)}</p>
@@ -31,7 +45,7 @@ export function projectPage(site, page, { project }) {
 <p class="notice"><strong>${PROTOTYPE_NOTICE}</strong></p>
 </header>
 ${project.html}
-<h2>Code</h2>
+${tests ? `${testsList(page, tests)}\n` : ''}<h2>Code</h2>
 ${codeLine(project)}
 </article>
 <nav class="pager" aria-label="More"><p><a href="${page.url('/projects/')}">All projects</a></p></nav>`;

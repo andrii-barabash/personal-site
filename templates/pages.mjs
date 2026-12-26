@@ -1,4 +1,4 @@
-import { esc, monthYearTimes, profileLink } from './util.mjs';
+import { esc, monthYearTimes, profileLink, trackerName } from './util.mjs';
 
 function profileLinks(site) {
   return `<ul class="inline-list">${site.social.map((s) => `<li>${profileLink(s)}</li>`).join('')}</ul>`;
@@ -8,29 +8,44 @@ function emailLink(site) {
   return `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>`;
 }
 
-/** `latest` is the rendered list of the newest pieces. */
-export function home(site, page, { latest }) {
+/**
+ * `latest` is the rendered list of the newest writing and trackers; `trackers` are all
+ * of them, the last changed first.
+ */
+export function home(site, page, { latest, trackers }) {
   const { url } = page;
   const now = site.now
     .map((item) => `<li>${esc(item.before)}<a href="${url(item.href)}">${esc(item.link)}</a>${esc(item.after)}</li>`)
     .join('\n');
 
-  const writing = `<section aria-labelledby="latest">
-<h2 id="latest">Latest writing</h2>
-${latest}
-<p><a href="${url('/writing/')}">All writing</a></p>
-</section>`;
+  const tables = trackers
+    .map((t) => {
+      const { name, rest } = trackerName(t);
+      return `<li><a href="${url(t.path)}">${esc(name)}</a>${rest ? `: ${esc(rest)}` : ''} <span class="label nowrap">Changed <time datetime="${t.changed}">${esc(t.changedText)}</time></span></li>`;
+    })
+    .join('\n');
 
   return `<h1 class="overprint"><span class="op op-blue">${esc(site.given_name)}</span> <span class="op op-red">${esc(site.family_name)}</span></h1>
 <p class="positioning">${esc(site.positioning)}</p>
 <p>${esc(site.home_intro)}</p>
+<section aria-labelledby="new">
+<h2 id="new">New</h2>
+${latest}
+<p><a href="${url('/new/')}">Everything new, by date</a></p>
+</section>
+<section aria-labelledby="trackers">
+<h2 id="trackers">Trackers</h2>
+<p>Tables I keep up to date, each with its sources.</p>
+<ul>
+${tables}
+</ul>
+</section>
 <section aria-labelledby="now">
 <h2 id="now">Now</h2>
 <ul class="now">
 ${now}
 </ul>
 </section>
-${writing}
 <section aria-labelledby="contact">
 <h2 id="contact">Contact</h2>
 <p>${esc(site.contact_line)}</p>
