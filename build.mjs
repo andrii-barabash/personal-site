@@ -432,19 +432,31 @@ async function loadAttacks(pieces) {
   return { ...data, updated, updatedText: dateText(updated), path: '/attacks/', attacks, html: renderMarkdown(body) };
 }
 
+/** The day a note says its source was read ("read Dec 26, 2026"), as YYYY-MM-DD, or ''. */
+function readDate(note) {
+  const m = note.match(/\bread ([A-Z][a-z]{2})[a-z]* (\d{1,2}), (\d{4})/);
+  const month = m ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].indexOf(m[1]) + 1 : 0;
+  return month ? `${m[3]}-${String(month).padStart(2, '0')}-${m[2].padStart(2, '0')}` : '';
+}
+
 /**
  * A tracker's tables as data, for its CSV and its Dataset structured data. Each row
  * has its group (the heading above its table), the product (the bold words in the
  * first cell), its scope (the words in brackets after them), the other cells as
- * plain text and the links of the sources cited in the row.
+ * plain text, the links of the sources cited in the row and the day they were read
+ * (from "read December 26, 2026" in the notes, the latest one; empty when none says).
  */
 function tableData(body, where) {
   const sources = new Map();
+  const readOn = new Map();
   const lines = [];
   for (const line of body.split('\n')) {
     const m = line.match(/^\[\^([^\]\s]+)\]:\s+(.+)$/);
     if (!m) lines.push(line);
-    else if (m[2].includes(': http')) sources.set(m[1], m[2].slice(m[2].lastIndexOf(': http') + 2));
+    else if (m[2].includes(': http')) {
+      sources.set(m[1], m[2].slice(m[2].lastIndexOf(': http') + 2));
+      readOn.set(m[1], readDate(m[2]));
+    }
   }
   const md = new Marked({ gfm: true });
   const plain = (markdown) => textOf(md.parseInline(markdown.replace(/\[\^[^\]\s]+\]/g, ''))).replace(/\s+/g, ' ').trim();
@@ -467,6 +479,7 @@ function tableData(body, where) {
         scope: first ? plain(first[2]).replace(/^\((.*)\)$/s, '$1') : '',
         cells: cells.slice(1).map(plain),
         sources: [...new Set(ids.map((id) => sources.get(id)))],
+        read: ids.map((id) => readOn.get(id)).sort().at(-1) ?? '',
       });
     }
   }
