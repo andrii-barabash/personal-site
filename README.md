@@ -78,6 +78,9 @@ more for the archive, links, trackers and wording:
 20. Reports, trackers, the attack catalog and project pages open with links to
     each of their sections, and no page uses an anchor twice. See "Finding
     things" below.
+21. Every table sits in a block with its title and names its rows, so its
+    labels stay in view while it scrolls, and no style stops them from
+    sticking. See "Tables" below.
 
 Lighthouse needs Google Chrome and is fetched with `npx` the first time (pinned
 in `scripts/check.mjs`). Without network, run `npm run check -- --skip-lighthouse`.
@@ -182,6 +185,24 @@ from the headings (`templates/contents.mjs`). A heading with a colon goes by the
 words before it, so "US law: what Regulation E says" is "US law", `#us-law`.
 Rewording those words changes the anchor and breaks links people have saved.
 The feeds and `llms.txt` don't carry the links.
+
+## Tables
+
+Every table keeps its labels in view while it scrolls, with CSS alone:
+
+- On a wide screen (72em and up) the table's title and its column names stay at
+  the top of the screen.
+- On a narrower one the rows are stacked and every value already carries its
+  column's name, so the title and the name of the row stay instead.
+- On very short screens (under 30em, such as a phone on its side) and in print,
+  nothing sticks.
+
+Nothing to add in a piece or a tracker: write the title as a heading (`##` or
+`###`, at most 90 characters) with one table under it. `labelledTables` in
+`templates/writing.mjs` puts the two in a block and names the rows from the bold
+words in their first cell; the styles are under "Tables stay labelled" in
+`static/css/site.css`. The block carries the anchor, not the heading, so a link
+to a table works while its title is stuck.
 
 ## Titles and descriptions
 

@@ -1,4 +1,4 @@
-import { groupLinks } from './contents.mjs';
+import { groupLinks, shortName, wordsOf } from './contents.mjs';
 import { esc, trackerName } from './util.mjs';
 
 /** One line in a list of pieces: title, then date and type. */
@@ -180,6 +180,29 @@ ${more}${issueNav}`;
 }
 
 /**
+ * Wraps each table with the heading above it, and gives the wrapper the table's name
+ * and each row its own. The stylesheet keeps those names at the top of the screen
+ * while the table scrolls by (see "Tables stay labelled" in site.css). Applied to the
+ * page only; the feeds carry the plain tables.
+ */
+function labelledTables(html) {
+  const attr = (words) => words.replace(/"/g, '&quot;');
+  return html
+    .split(/(?=<h[23][\s>])/)
+    .map((part) => {
+      const end = part.lastIndexOf('</table>') + '</table>'.length;
+      const heading = part.match(/^<h([23])\b[^>]*>([\s\S]*?)<\/h\1>/);
+      if (!heading || !part.includes('</table>')) return part;
+      const block = part.slice(0, end).replace(
+        /<tr role="row">(<th role="rowheader"[^>]*>)([\s\S]*?)<\/th>/g,
+        (row, th, inner) => `<tr role="row" data-name="${attr(wordsOf(inner.match(/^<strong>([\s\S]*?)<\/strong>/)?.[1] ?? inner))}">${row.slice('<tr role="row">'.length)}`,
+      );
+      return `<div class="table-block${heading[1] === '2' ? ' table-section' : ''}" data-title="${attr(shortName(wordsOf(heading[2])))}">\n${block}\n</div>${part.slice(end)}`;
+    })
+    .join('');
+}
+
+/**
  * A report reads like a paper. On a wide screen the text keeps the site's
  * 65-character column, and the sections with tables break out to the full
  * width of the page, so no table scrolls; each row's sources sit at its right
@@ -197,6 +220,6 @@ export function reportArticle(piece, header) {
   }
   return `<article class="report">
 ${header}
-${blocks.map((b) => `<div class="${b.wide ? 'report-wide' : 'report-text'}">\n${b.html}</div>`).join('\n')}
+${blocks.map((b) => `<div class="${b.wide ? 'report-wide' : 'report-text'}">\n${b.wide ? labelledTables(b.html) : b.html}</div>`).join('\n')}
 </article>`;
 }
