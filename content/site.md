@@ -140,6 +140,9 @@ pages:
   trackers:
     title: Trackers | Andrii Barabash
     description: Tables Andrii Barabash keeps up to date on how AI agents pay, re-checked against each company's own pages every month, each with a CSV download.
+  watch:
+    title: "Agent payments: what changed | Andrii Barabash"
+    description: The last change to each specification file and draft that Andrii Barabash's trackers on AI agent payments cite, read by code from public sources.
   answers:
     title: Answers | Andrii Barabash
     description: Short answers by Andrii Barabash to questions about AI agents that pay, each with the evidence from companies' and regulators' own pages.

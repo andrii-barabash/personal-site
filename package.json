@@ -12,6 +12,7 @@
     "build:cloudflare": "node scripts/check.mjs --skip-clone --skip-lighthouse --deploy && cp deploy/cloudflare/_headers dist/_headers",
     "dev": "node scripts/dev.mjs",
     "check": "node scripts/check.mjs",
+    "test": "node --test \"test/*.test.mjs\"",
     "share-image": "node scripts/share-image.mjs"
   },
   "dependencies": {

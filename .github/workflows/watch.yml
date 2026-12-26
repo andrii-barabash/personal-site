@@ -1,0 +1,99 @@
+# Every day, reads the last change to each specification file and draft the
+# trackers cite (scripts/watch.mjs) and keeps the result, data/watch.json, as
+# this run's artifact, with a summary of what changed since the run before.
+# It writes nothing to the repository: the commit step at the end is commented
+# out and stays off until Andrii turns it on. See "Watch page" in the README.
+
+name: Watch page
+
+on:
+  schedule:
+    # Daily at 09:41 UTC: 4:41 am in New York in winter, 5:41 am in summer.
+    - cron: "41 9 * * *"
+  workflow_dispatch:
+
+# Read only. The token is used to read public repositories through GitHub's API.
+permissions:
+  contents: read
+
+concurrency:
+  group: watch
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # While nothing is committed, the last run's data file travels in the
+      # Actions cache, so each run can say what changed since the one before
+      # and a source that can't be read keeps its last good state. Once the
+      # commit step is on, the file in the repository does this job.
+      - name: Get the last run's data
+        uses: actions/cache/restore@v5
+        with:
+          path: ~/watch-last
+          key: watch-data-${{ github.run_id }}
+          restore-keys: watch-data-
+      - name: Read the sources
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          previous="$HOME/watch-last/watch.json"
+          [ -f "$previous" ] || previous=data/watch.json
+          node scripts/watch.mjs --previous "$previous" --out data/watch.json
+          mkdir -p "$HOME/watch-last" && cp data/watch.json "$HOME/watch-last/watch.json"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: watch-data
+          path: data/watch.json
+          retention-days: 30
+      - name: Keep the data for the next run
+        uses: actions/cache/save@v5
+        with:
+          path: ~/watch-last
+          key: watch-data-${{ github.run_id }}
+      # Would the site still build and pass its checks with this data? A run
+      # that fails here is a run whose data must not be published.
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npm run check -- --skip-clone --skip-lighthouse --deploy
+
+      # ------------------------------------------------------------------
+      # OFF. This step stays commented out until Andrii turns it on, after
+      # the trial week. Nothing reaches main without his "merge", and this is
+      # the one narrow exception he agreed to: this job may commit
+      # data/watch.json and nothing else, and only when `npm run build` and
+      # `npm run check` have passed (the steps above; a failure there stops
+      # the job before it gets here).
+      #
+      # To turn it on: uncomment the step, and change `contents: read` at the
+      # top to `contents: write`. Before that, decide one thing: a push made
+      # with this job's token does not start other workflows, so the GitHub
+      # Pages mirror and the IndexNow ping would not run for these commits
+      # (Cloudflare Pages builds from the push itself).
+      #
+      # - name: Commit data/watch.json, and only that
+      #   run: |
+      #     git add --intent-to-add data/watch.json
+      #     if [ -n "$(git status --porcelain | grep -v ' data/watch.json$')" ]; then
+      #       echo "Something other than data/watch.json changed; nothing is committed."
+      #       git status --porcelain
+      #       exit 1
+      #     fi
+      #     if git diff --quiet -- data/watch.json; then
+      #       echo "data/watch.json did not change."
+      #       exit 0
+      #     fi
+      #     git config user.name "github-actions[bot]"
+      #     git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      #     git add data/watch.json
+      #     git commit -m "Watch page: data read on $(date -u +%F)"
+      #     git push origin HEAD:main
+      # ------------------------------------------------------------------
