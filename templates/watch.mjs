@@ -402,7 +402,7 @@ function dateHtml(page, item, today, kind) {
 ${item.differ ? '<span class="entry-note">The sources give different dates for this. Both are shown.</span>\n' : ''}<span class="entry-note">${esc(item.what)}</span>
 ${failed}<span class="label">Concerns: ${esc(item.who)}</span>
 ${sources}
-<span class="label">${kept}${item.bearsOn.length ? ` · bears on ${trackerLinks(page, item.bearsOn)}` : ''}</span></li>`;
+<span class="label">${kept}${item.bearsOn.length ? ` · ${item.hand ? 'bears on' : 'cited by'} ${trackerLinks(page, item.bearsOn)}` : ''}</span></li>`;
 }
 
 function datesHtml(page, { coming, passed }, today) {

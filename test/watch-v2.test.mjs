@@ -469,7 +469,7 @@ test('page: a draft\'s expiry date is a dated item read by code, with its source
   assert.match(item, /<time datetime="2027-05-20">May 20, 2027<\/time><\/span> <span class="label">in 145 days as of/);
   assert.match(item, /The Internet-Draft draft-example-agent-auth, revision 04, expires unless a newer revision is published first\./);
   assert.match(item, /Source: <a href="https:\/\/datatracker\.ietf\.org\/doc\/draft-example-agent-auth\/">IETF Datatracker, draft-example-agent-auth<\/a>, read <time datetime="2026-12-26">/);
-  assert.match(item, /Read by code from the IETF Datatracker · bears on <a href="\.\.\/trackers\/example\/">Example tracker<\/a> \(row A2\)/);
+  assert.match(item, /Read by code from the IETF Datatracker · cited by <a href="\.\.\/trackers\/example\/">Example tracker<\/a> \(row A2\)/);
 
   // A failed read keeps the date and says so.
   const failed = await run({ ...GOOD, 'doc.json': { status: 500 } }, data, LATER);
