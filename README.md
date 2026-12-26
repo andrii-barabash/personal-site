@@ -74,8 +74,9 @@ more for the archive, links, trackers and wording:
 22. On the watch page (`/watch/`), every line has a link to its source, a link
     to the change and its dates, and matches `data/watch.json`; that file's
     `generated` time isn't in the future, no source was read later than it, and
-    no source holds a value it never read. See "Watch page" below. (Checks 19
-    to 21 are described at the top of `scripts/check.mjs`.)
+    no source holds a value it never read. It warns when the data is more than
+    3 days old. See "Watch page" below. (Checks 19 to 21 are described at the
+    top of `scripts/check.mjs`.)
 19. Nothing gets lost: `/new/` lists every piece, tracker and answer, newest
     first; the home page links every tracker; Writing lists every piece (the
     older newsletter issues through `/money-moved/`); Answers lists every answer

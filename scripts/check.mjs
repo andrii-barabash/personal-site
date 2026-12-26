@@ -1119,6 +1119,7 @@ await check('21. Every table sits in a block with its title and names its rows, 
 // scripts/watch.mjs writes. Nobody reads it line by line, so this check does:
 // every line names its source and its dates, and the data file claims nothing
 // it can't have read.
+const WATCH_STALE_DAYS = 3; // days after which check 22 warns that the data file is old
 await check('22. Watch page: every line has a source link and a date; the data is not from the future and no read is later than it', async (out) => {
   const page = find('/watch/');
   if (!page) return out.problems.push('/watch/ is missing');
@@ -1196,6 +1197,9 @@ await check('22. Watch page: every line has a source link and a date; the data i
   const failed = data.sources.filter((s) => !s.ok).length;
   out.notes.push(`${lines.length} lines and ${unread.length} documents not read yet on the page; data generated ${data.generated}, ${data.sources.length} sources, ${failed} not read in that run`);
   if (failed) out.warnings.push(`data/watch.json: ${failed} of ${data.sources.length} sources could not be read in the run of ${data.generated}`);
+  // The page says when its data was read, so old data is honest. It is still worth a nudge.
+  const age = daysBetween(data.generated.slice(0, 10), TODAY);
+  if (age > WATCH_STALE_DAYS) out.warnings.push(`data/watch.json: generated ${dateText(data.generated.slice(0, 10))}, ${age} days ago; the page shows that date, and a fresh read is due`);
 });
 
 // ---------------------------------------------------------------- summary
