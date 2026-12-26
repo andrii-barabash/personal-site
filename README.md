@@ -16,6 +16,7 @@ npm install
 npm run build   # writes the site to dist/
 npm run dev     # serves dist/ at http://localhost:4000 and rebuilds on change
 npm run check   # the acceptance checks (spec section 10); run before every deploy
+npm test        # unit tests for the watch page's code (node:test, no network)
 ```
 
 `npm run build` fails if any `TODO(Andrii)` is left in the output or an image
@@ -70,6 +71,11 @@ more for the archive, links, trackers and wording:
 18. Every page search engines index has a title of at most 70 characters and a
     description of 110 to 160, so neither is cut off in search results. See
     "Titles and descriptions" below.
+22. On the watch page (`/watch/`), every line has a link to its source, a link
+    to the change and its dates, and matches `data/watch.json`; that file's
+    `generated` time isn't in the future, no source was read later than it, and
+    no source holds a value it never read. See "Watch page" below. (Checks 19
+    to 21 are described at the top of `scripts/check.mjs`.)
 19. Nothing gets lost: `/new/` lists every piece, tracker and answer, newest
     first; the home page links every tracker; Writing lists every piece (the
     older newsletter issues through `/money-moved/`); Answers lists every answer
@@ -104,6 +110,7 @@ still go live. Run locally and before a pull request, it fails.
 | GitHub Pages | Mirror (backup host) | $0 a month on a public repo |
 | [IndexNow](https://www.indexnow.org/) | Tells Bing and other search engines which pages changed, after each deploy | $0, no account |
 | GitHub Actions and `pdftotext` (Ubuntu's `poppler-utils`) | The weekly source check (see [Source watch](#source-watch)) | $0 a month on a public repo |
+| GitHub Actions, GitHub's REST API and the IETF Datatracker's public API | The daily read for the watch page (see [Watch page](#watch-page)); no account, the job's own read-only token | $0 a month on a public repo |
 | `andriibarabash.com` at Squarespace Domains | The domain | The yearly renewal fee Andrii already pays |
 
 The font files are IBM's own Latin1 WOFF2 files, unmodified, copied from the
@@ -138,8 +145,12 @@ scripts/share-image.*    renders static/share.png and each tracker's and answer'
 scripts/png-text.mjs     the title stored inside those images, which the build checks
 scripts/indexnow.mjs     tells search engines which pages a deploy changed
 scripts/source-watch.mjs the weekly check of every source the trackers cite
+scripts/watch.mjs        the daily read behind /watch/; writes data/watch.json
+data/watch.json          what that read last found (absent until the first reading is committed)
+test/                    unit tests (npm test)
 deploy/cloudflare/       Cloudflare Pages response headers (_headers)
-.github/workflows/       the GitHub Pages mirror, the IndexNow ping and the weekly source check
+.github/workflows/       the GitHub Pages mirror, the IndexNow ping, the weekly source check
+                         and the daily read for the watch page
 docs/                    the spec
 ```
 
@@ -281,6 +292,66 @@ source the trackers cite, every Sunday at 08:17 UTC (added 2026-12-17, $0):
 To run it now: Actions → Source watch → Run workflow. To try it without filing
 issues: `node scripts/source-watch.mjs <last run's folder> <new folder> --dry-run`
 (it reads `content/trackers/`; needs `pdftotext` for PDFs).
+
+### Watch page
+
+`/watch/`, "Agent payments: what changed", shows the last change to each
+specification document the trackers cite (added 2026-12-26, $0). The build
+renders it from `data/watch.json`; the page has no script.
+
+- **What it reads.** `scripts/watch.mjs` takes the links from the trackers'
+  notes, with the same code as the source watch. Two kinds have a signal that
+  means something, and only those are read:
+  - a file in a public GitHub repository (a note whose link is a
+    `github.com/<owner>/<repo>/blob/<branch>/<path>` URL): the last commit that
+    touched the file, from GitHub's REST API, and the file's own version line.
+    One request per file, and one more for the content when the commit is new;
+  - an IETF draft (a `datatracker.ietf.org` or `ietf.org` link to a `draft-...`
+    name): the current revision, its date and its state, from the Datatracker's
+    `doc.json`. One request per draft.
+- **What it shows.** One line per document, sorted by the date of the last
+  change, newest first, and by nothing else: the note's label (without the day
+  it was read and the section it points to), the repository and path, the
+  version line if the file has one, the commit's title as a quotation (its
+  author's words, cut at 100 characters, never reworded), the date, links to the
+  document and to the commit or revision, and the trackers and rows that cite
+  it. For a draft it says whether the revision the trackers cite is still the
+  latest. The label, the links and the trackers always come from the trackers
+  as they are in the build; only what was read comes from the data file.
+- **What it leaves out.** Every other source: developer pages, bank PDFs,
+  company pages, a repository's front page, pull requests, RFCs. The page
+  counts them in one sentence and says they are re-read by hand each month.
+  They stay with the source watch and the monthly check. A version is recorded
+  only from a short list of forms near the top of a file (front matter
+  `version:` or `status:`, a "Version:" or "Status:" line, a data file's
+  `version:`, a "v0.2" in the title); a file with none shows none.
+- **It fails closed.** A source that can't be read keeps the entry of its last
+  good read, marked `ok: false` with `last_read` at that read, and the page
+  shows that state with the words "Could not be read today". A source that was
+  never read has no values and is listed apart, under "Not read yet". No value
+  is ever guessed. Once GitHub says the rate limit is used up, the run stops
+  asking it, and the rest keep their last state.
+- **What a source returns is data.** A commit title or a version line is
+  stored as written, escaped on the page, and never acted on. Links are built
+  from the tracker's own URL and the commit id, not taken from a reply.
+- **The daily job does not write to the repository yet.**
+  `.github/workflows/watch.yml` runs every day at 09:41 UTC with read-only
+  permissions. It uploads `data/watch.json` as the run's `watch-data` artifact
+  (kept 30 days), writes a summary of what changed since the run before, and
+  then runs the tests, the build and the checks on that data. Its commit step
+  is commented out. When Andrii turns it on, the job may commit
+  `data/watch.json` and nothing else, and only after `npm run build` and
+  `npm run check` pass.
+- **Until a data file is committed**, the page says "No data yet", is marked
+  `noindex`, and the sitemap, `llms.txt`, the footer and `/trackers/` leave it
+  out. With a data file they all list it.
+
+To run it now: Actions → Watch page → Run workflow. To try it locally:
+`node scripts/watch.mjs --dry-run` prints the data file and the summary and
+writes nothing (`--trackers <folder>` reads another set of trackers,
+`--previous <file>` compares with an earlier data file). Without `GITHUB_TOKEN`
+GitHub allows 60 requests an hour, fewer than a full first run needs; with the
+job's token it allows 1,000.
 
 ## Answers
 
