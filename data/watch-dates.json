@@ -2,6 +2,20 @@
   "about": "Hand-kept list for /watch/, 'Dates that are coming'. It changes only through a reviewed pull request. Every item needs a source link and the day that source was read. See 'Watch page' in the README.",
   "dates": [
     {
+      "id": "fednow-intermediaries-rule-takes-effect",
+      "date": "2027-01-04",
+      "short": "FedNow intermediaries rule",
+      "what": "The Federal Reserve's FedNow intermediaries rule takes effect, so banks and credit unions can send FedNow payments through other banks.",
+      "who": "Banks and credit unions that use FedNow",
+      "sources": [
+        {
+          "label": "Federal Reserve press release of Dec 1, 2026, as cited in Money, Moved of Dec 8, 2026",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/other20261201a.htm",
+          "read": "2026-12-08"
+        }
+      ]
+    },
+    {
       "id": "truist-terms-take-effect",
       "date": "2027-01-14",
       "short": "Truist terms start",
@@ -16,6 +30,20 @@
       ],
       "tracker": "bank-terms-for-ai-agents",
       "row": "Truist"
+    },
+    {
+      "id": "genius-act-compliance-starts",
+      "date": "2027-01-18",
+      "short": "GENIUS Act compliance starts",
+      "what": "US payment stablecoin issuers must start complying with the GENIUS Act, and from that day an issuer generally needs approval to issue.",
+      "who": "US payment stablecoin issuers and businesses that take their stablecoins",
+      "sources": [
+        {
+          "label": "OCC Bulletin 2026-65, as cited in Money, Moved of Dec 22, 2026",
+          "url": "https://www.occ.treas.gov/news-issuances/bulletins/2026/bulletin-2026-65.html",
+          "read": "2026-12-22"
+        }
+      ]
     },
     {
       "id": "bank-of-america-terms-take-effect",
@@ -44,6 +72,48 @@
           "label": "NIST, SP 2400-101 initial public draft (Dec 9, 2026)",
           "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.2400-101.ipd.pdf",
           "read": "2026-12-13"
+        }
+      ]
+    },
+    {
+      "id": "ny-dfs-agentic-ai-answers-due",
+      "date": "2027-02-16",
+      "short": "NY DFS agentic AI answers due",
+      "what": "Answers are due to the New York Department of Financial Services' request for information on consumer-facing agentic AI.",
+      "who": "Firms that New York DFS regulates and other interested parties",
+      "sources": [
+        {
+          "label": "New York DFS industry letter of Dec 3, 2026, as cited in Money, Moved of Dec 8, 2026",
+          "url": "https://www.dfs.ny.gov/industry-guidance/industry-letters/il20261203-Request-for-Information-Regarding-Consumer-Facing-Agentic-AI",
+          "read": "2026-12-08"
+        }
+      ]
+    },
+    {
+      "id": "circle-post-quantum-key-target",
+      "date": "2027-03-31",
+      "short": "Circle key target",
+      "what": "Circle's own target date for moving its most sensitive keys to post-quantum protection.",
+      "who": "Circle and firms that hold or accept USDC",
+      "sources": [
+        {
+          "label": "Circle, post-quantum readiness targets (Dec 14, 2026), as cited in Money, Moved of Dec 22, 2026",
+          "url": "https://www.circle.com/blog/circles-post-quantum-readiness-targets",
+          "read": "2026-12-22"
+        }
+      ]
+    },
+    {
+      "id": "ny-dfs-marketing-policies-due",
+      "date": "2027-05-10",
+      "short": "NY DFS marketing policies",
+      "what": "New York DFS expects licensed virtual currency firms to have written marketing policies in place.",
+      "who": "Firms with a New York virtual currency license or charter",
+      "sources": [
+        {
+          "label": "New York DFS press release of Nov 12, 2026, as cited in Money, Moved of Nov 17, 2026",
+          "url": "https://www.dfs.ny.gov/reports_and_publications/press_releases/pr20261112",
+          "read": "2026-11-17"
         }
       ]
     }
