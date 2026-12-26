@@ -2,8 +2,9 @@
 // word-for-word check of the archived writing (13), the rule that links to
 // other sites open in a new tab (14), checks on the trackers (15, 16), on
 // what pages offer (17), on the length of titles and descriptions (18), on the
-// lists that lead to every page (19), on the contents of long pages (20) and on
-// the titles and column names that stay in view beside every table (21).
+// lists that lead to every page (19), on the contents of long pages (20), on
+// the titles and column names that stay in view beside every table (21) and on
+// the watch page and its data file (22).
 //
 //   npm run check                         every check, Lighthouse included
 //   npm run check -- --skip-lighthouse    without Lighthouse (no network needed)
@@ -27,6 +28,7 @@ import { promisify } from 'node:util';
 import { gzipSync } from 'node:zlib';
 import { parse as parseYaml } from 'yaml';
 import { serve } from './serve.mjs';
+import { linksOf } from './watch.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -980,6 +982,9 @@ await check('18. Titles at most 70 characters; descriptions 110 to 160 (pages se
   out.notes.push(`${counted} pages checked`);
 });
 
+/** /watch/ has data once it is a page search engines may index; until then it says "No data yet". */
+const watchLive = Boolean(find('/watch/')) && !metaContent(find('/watch/'), 'robots').some((v) => /noindex/i.test(v ?? ''));
+
 // 19. Nothing gets lost: each page is on its lists, and every page says where it sits.
 await check('19. New lists every piece, tracker and answer, newest first; Writing, Answers, the footer and the menu lead to the rest', async (out) => {
   /** The links of an HTML fragment on `page`, as paths on this site. */
@@ -1039,6 +1044,8 @@ await check('19. New lists every piece, tracker and answer, newest first; Writin
     for (const path of ['/new/', '/writing/', '/money-moved/', '/trackers/', '/answers/', '/projects/', '/attacks/', '/about/', '/contact/']) {
       if (!footer.includes(path)) out.problems.push(`${page.path}: the footer has no link to ${path}`);
     }
+    // The watch page is linked once it has data, and not before.
+    if (footer.includes('/watch/') !== watchLive) out.problems.push(`${page.path}: the footer ${watchLive ? 'has no link' : 'links'} to /watch/${watchLive ? '' : ', which has no data yet'}`);
     const nav = page.html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? '';
     const marked = tagsOf(nav).filter((t) => t.attrs['aria-current']).length;
     const expected = ['/', '/new/', '/404.html'].includes(page.path) ? 0 : 1;
@@ -1106,6 +1113,89 @@ await check('21. Every table sits in a block with its title and names its rows, 
     }
   }
   out.notes.push(`${tables} tables`);
+});
+
+// 22. The watch page (/watch/) is made by code from data/watch.json, which
+// scripts/watch.mjs writes. Nobody reads it line by line, so this check does:
+// every line names its source and its dates, and the data file claims nothing
+// it can't have read.
+await check('22. Watch page: every line has a source link and a date; the data is not from the future and no read is later than it', async (out) => {
+  const page = find('/watch/');
+  if (!page) return out.problems.push('/watch/ is missing');
+  const main = page.html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
+  const items = (kind) => [...main.matchAll(new RegExp(`<li class="${kind}">([\\s\\S]*?)</li>`, 'g'))].map((m) => m[1]);
+  const outside = (html) => tagsOf(html).filter((t) => t.name === 'a' && isExternal(t.attrs.href ?? '')).map((t) => t.attrs.href);
+  const times = (html) => tagsOf(html).filter((t) => t.name === 'time').map((t) => t.attrs.datetime);
+  const lines = items('watch-entry');
+  const unread = items('watch-unread');
+  if ((main.match(/<li\b/g) ?? []).length !== lines.length + unread.length) out.problems.push('/watch/: a list item is neither a line nor a document not read yet');
+  for (const phrase of ["isn't legal or security advice", "I don't review it line by line", "the author's own words"]) {
+    if (!textOf(main).includes(phrase)) out.problems.push(`/watch/: the page no longer says "${phrase}"`);
+  }
+
+  const file = join(ROOT, 'data', 'watch.json');
+  if (!existsSync(file)) {
+    if (!textOf(main).includes('No data yet')) out.problems.push('/watch/: there is no data/watch.json, and the page does not say "No data yet"');
+    if (watchLive) out.problems.push('/watch/: a page with no data must be noindex');
+    if (lines.length || unread.length) out.problems.push('/watch/: lines without a data file');
+    return out.notes.push('no data/watch.json yet: the page says "No data yet", is noindex and nothing links to it');
+  }
+
+  const data = JSON.parse(await readFile(file, 'utf8'));
+  const isStamp = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(v) && !Number.isNaN(Date.parse(v));
+  const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+  if (!isStamp(data.generated)) return out.problems.push(`data/watch.json: "generated" isn't a UTC timestamp: ${JSON.stringify(data.generated)}`);
+  // With --today the day is given; otherwise the clock decides, with five minutes' grace.
+  const fromFuture = [...args].some((a) => a.startsWith('--today=')) ? data.generated.slice(0, 10) > addDays(TODAY, 1) : Date.parse(data.generated) > Date.now() + 5 * 60_000;
+  if (fromFuture) out.problems.push(`data/watch.json: generated ${data.generated} is in the future`);
+  if (!times(main).includes(data.generated)) out.problems.push(`/watch/: the page does not show when the data was generated (${data.generated})`);
+  if (!Array.isArray(data.sources)) return out.problems.push('data/watch.json: no list of sources');
+
+  const SIGNALS = ['commit', 'changed', 'title', 'version', 'revision', 'state'];
+  const byLink = new Map();
+  for (const s of data.sources) {
+    const name = `data/watch.json: ${s.key}`;
+    if (typeof s.ok !== 'boolean') out.problems.push(`${name}: "ok" must be true or false`);
+    if (s.last_read !== null && !isStamp(s.last_read)) out.problems.push(`${name}: "last_read" isn't a UTC timestamp`);
+    else if (s.last_read > data.generated) out.problems.push(`${name}: last read ${s.last_read}, later than the file was generated (${data.generated})`);
+    if (s.ok && s.last_read !== data.generated) out.problems.push(`${name}: marked as read in this run, but last read ${s.last_read}`);
+    if (!s.ok && s.last_read === data.generated) out.problems.push(`${name}: marked as not read, but its last read is this run`);
+    if (!s.last_read && SIGNALS.some((f) => f in s)) out.problems.push(`${name}: holds values, but was never read`);
+    if (s.last_read && !isDay(s.changed)) out.problems.push(`${name}: was read, but has no date of its last change`);
+    if (isDay(s.changed) && s.last_read && s.changed > s.last_read.slice(0, 10)) out.problems.push(`${name}: changed ${s.changed}, after it was last read (${s.last_read})`);
+    if (s.kind === 'github' || s.kind === 'ietf') byLink.set(linksOf(s).document, s);
+    else out.problems.push(`${name}: unknown kind`);
+  }
+
+  for (const line of lines) {
+    const [link] = outside(line);
+    const name = `/watch/: the line "${textOf(line).slice(0, 50)}..."`;
+    if (!link) {
+      out.problems.push(`${name} has no source link`);
+      continue;
+    }
+    const changed = line.match(/Last changed <time datetime="(\d{4}-\d{2}-\d{2})">/)?.[1];
+    if (!changed) out.problems.push(`${name} has no date of its last change`);
+    if (outside(line).length < 2) out.problems.push(`${name} has no link to the change itself`);
+    const s = byLink.get(link);
+    if (!s?.last_read) {
+      out.problems.push(`${name} shows a state that data/watch.json doesn't hold`);
+      continue;
+    }
+    if (changed !== s.changed) out.problems.push(`${name} says last changed ${changed}; the data says ${s.changed}`);
+    const saysUnread = textOf(line).includes('Could not be read today');
+    if (saysUnread === s.ok) out.problems.push(`${name} ${s.ok ? 'says it could not be read, but it was' : 'does not say "Could not be read today"'}`);
+    if (!times(line).includes(s.last_read.slice(0, 10))) out.problems.push(`${name} does not show the day it was last read (${s.last_read.slice(0, 10)})`);
+    if (times(line).some((t) => t > data.generated.slice(0, 10))) out.problems.push(`${name} shows a date after the data was generated`);
+  }
+  for (const item of unread) {
+    const [link] = outside(item);
+    if (!link) out.problems.push(`/watch/: "${textOf(item).slice(0, 50)}..." (not read yet) has no source link`);
+    else if (byLink.get(link)?.last_read) out.problems.push(`/watch/: "${textOf(item).slice(0, 50)}..." is listed as not read yet, but the data holds a state for it`);
+  }
+  const failed = data.sources.filter((s) => !s.ok).length;
+  out.notes.push(`${lines.length} lines and ${unread.length} documents not read yet on the page; data generated ${data.generated}, ${data.sources.length} sources, ${failed} not read in that run`);
+  if (failed) out.warnings.push(`data/watch.json: ${failed} of ${data.sources.length} sources could not be read in the run of ${data.generated}`);
 });
 
 // ---------------------------------------------------------------- summary
