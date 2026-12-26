@@ -17,10 +17,11 @@ import { parse as parseYaml } from 'yaml';
 
 import { layout } from './templates/layout.mjs';
 import { about, contact, home, notFound, vcard } from './templates/pages.mjs';
-import { latestList, moneyMoved, piecePage, writingIndex } from './templates/writing.mjs';
+import { moneyMoved, piecePage, writingIndex } from './templates/writing.mjs';
 import { projectPage, projectsIndex } from './templates/projects.mjs';
 import { trackerCsv, trackerPage, trackersIndex } from './templates/trackers.mjs';
 import { answerPage, answersIndex } from './templates/answers.mjs';
+import { newPage, newsList } from './templates/news.mjs';
 import { ATTACK_FIELDS, attacksPage } from './templates/attacks.mjs';
 import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
 import { aboutGraph, answerArticle, blogPosting, dataset, homeGraph } from './templates/structured-data.mjs';
@@ -284,6 +285,7 @@ async function loadWriting() {
       path: `/writing/${slug}/`,
       dateText: dateText(date),
       typeLabel: TYPE_LABELS[data.type],
+      corrected: [...body.matchAll(/^\*Correction, ([A-Z][a-z]+ \d{1,2}, \d{4}):/gm)].map((m) => isoFromText(m[1], where)),
       html: renderMarkdown(body, { breaks: data.type !== 'newsletter' && !OWN_TYPES.has(data.type) }),
     });
   }
@@ -344,6 +346,7 @@ async function loadTrackers() {
       checkedText: dateText(last_checked),
       publishedText: dateText(first_published),
       ...tableData(body, where),
+      changes: changeLog(body, where),
       html: renderMarkdown(body),
     });
   }
@@ -432,10 +435,68 @@ async function loadAttacks(pieces) {
   return { ...data, updated, updatedText: dateText(updated), path: '/attacks/', attacks, html: renderMarkdown(body) };
 }
 
+/** "December 26, 2026" as YYYY-MM-DD. */
+function isoFromText(text, where) {
+  const m = text.match(/^([A-Z][a-z]{2})[a-z]* (\d{1,2}), (\d{4})$/);
+  const month = m ? MONTHS.indexOf(m[1]) + 1 : 0;
+  if (!month) throw new Error(`${where}: "${text}" isn't a date like "December 26, 2026"`);
+  return `${m[3]}-${String(month).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+}
+
+/**
+ * A tracker's "## What changed" list as data, newest first: { date, first, note }.
+ * `note` is the opening sentence under each date, as plain text. The oldest entry is
+ * `first`, the day the tracker was new. Left out: days that only say "No change to
+ * the table", and the day a tracker's report came out, which the report itself covers.
+ */
+function changeLog(body, where) {
+  const md = new Marked({ gfm: true });
+  const plain = (markdown) => textOf(md.parseInline(markdown.replace(/\[\^[^\]\s]+\]/g, ''))).replace(/\s+/g, ' ').trim();
+  const tokens = md.lexer(body);
+  const start = tokens.findIndex((t) => t.type === 'heading' && t.depth === 2 && t.text.trim() === 'What changed');
+  if (start === -1) throw new Error(`${where}: no "## What changed" list`);
+  const days = [];
+  for (const token of tokens.slice(start + 1)) {
+    if (token.type === 'heading' && token.depth <= 2) break;
+    if (token.type === 'heading') days.push({ date: isoFromText(plain(token.text), where), lines: [] });
+    else if (days.length && token.type === 'list') days.at(-1).lines.push(...token.items.map((item) => plain(item.text)));
+    else if (days.length && token.type === 'paragraph') days.at(-1).lines.push(plain(token.text));
+  }
+  if (!days.length) throw new Error(`${where}: "## What changed" has no dated entry`);
+  days.forEach((day, i) => {
+    if (!day.lines.length) throw new Error(`${where}: "What changed" says nothing under ${day.date}`);
+    if (i && day.date >= days[i - 1].date) throw new Error(`${where}: list "What changed" newest first (${day.date})`);
+  });
+  const changes = days
+    .filter((day) => !day.lines.every((line) => line.startsWith('No change to the table')))
+    .filter((day) => !day.lines[0].startsWith('First published as a report'))
+    // The first sentence ends at a full stop, but not at the one in "U.S. Bank".
+    .map((day) => ({ date: day.date, first: false, note: day.lines[0].match(/^.*?(?<!\b[A-Z])[.!?](?=\s|$)/)?.[0] ?? day.lines[0] }));
+  if (!changes.length) throw new Error(`${where}: "What changed" never says when the tracker was first published`);
+  changes[changes.length - 1] = { ...changes.at(-1), first: true, note: '' };
+  return changes;
+}
+
+/**
+ * What's new on the site, newest first: every piece, tracker and answer on the day it
+ * came out, every change to a tracker and every dated correction to a piece. `lead`
+ * marks what the home page shows: new writing and new trackers.
+ */
+function newsOf({ pieces, trackers, answers }) {
+  const item = ({ title, path }, date, kind, rest) => ({ title, path, date, dateText: dateText(date), kind, lead: false, ...rest });
+  return [
+    ...trackers.flatMap((t) => t.changes.filter((c) => c.first).map((c) => item(t, c.date, 'New tracker', { lead: true }))),
+    ...pieces.map((p) => item(p, p.date, p.typeLabel, { lead: true })),
+    ...trackers.flatMap((t) => t.changes.filter((c) => !c.first).map((c) => item(t, c.date, 'Tracker updated', { note: c.note }))),
+    ...pieces.flatMap((p) => p.corrected.map((date) => item(p, date, `${p.typeLabel} corrected`))),
+    ...answers.map((a) => item(a, a.published, 'New answer')),
+  ].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
 /** The day a note says its source was read ("read Dec 26, 2026"), as YYYY-MM-DD, or ''. */
 function readDate(note) {
   const m = note.match(/\bread ([A-Z][a-z]{2})[a-z]* (\d{1,2}), (\d{4})/);
-  const month = m ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].indexOf(m[1]) + 1 : 0;
+  const month = m ? MONTHS.indexOf(m[1]) + 1 : 0;
   return month ? `${m[3]}-${String(month).padStart(2, '0')}-${m[2].padStart(2, '0')}` : '';
 }
 
@@ -610,14 +671,23 @@ async function build() {
     }
   }
 
+  const news = newsOf({ pieces, trackers, answers });
+  // What a project marked `tests: true` shows of its own testing: the attack catalog and the build notes.
+  const tests = { catalog, notes: pieces.filter((p) => p.type === 'build-note') };
+  // The home page lists the trackers by their last change, newest first.
+  const changed = trackers
+    .map((t) => ({ ...t, changed: t.changes[0].date, changedText: dateText(t.changes[0].date) }))
+    .sort((a, b) => (a.changed < b.changed ? 1 : a.changed > b.changed ? -1 : 0));
+
   const pages = [
     {
       path: '/',
       meta: site.pages.home,
-      lastmod: pieces[0].date,
+      lastmod: news[0].date,
       jsonLd: homeGraph(site, { headshot }),
-      render: (p) => home(site, p, { latest: latestList(p, pieces.slice(0, 3)) }),
+      render: (p) => home(site, p, { latest: newsList(p, news.filter((n) => n.lead).slice(0, 5)), trackers: changed }),
     },
+    { path: '/new/', meta: site.pages.new, lastmod: news[0].date, render: (p) => newPage(site, p, { news }) },
     {
       path: '/trackers/',
       meta: site.pages.trackers,
@@ -679,7 +749,7 @@ async function build() {
         }),
     },
     { path: '/contact/', meta: site.pages.contact, render: (p) => contact(site, p) },
-    { path: '/writing/', meta: site.pages.writing, lastmod: pieces[0].date, render: (p) => writingIndex(site, p, { pieces }) },
+    { path: '/writing/', meta: site.pages.writing, lastmod: pieces[0].date, render: (p) => writingIndex(site, p, { pieces, trackerOf }) },
     {
       path: '/money-moved/',
       meta: site.pages.money_moved,
@@ -687,11 +757,11 @@ async function build() {
       lastmod: issues.at(-1).date,
       render: (p) => moneyMoved(site, p, { issues }),
     },
-    { path: '/projects/', meta: site.pages.projects, render: (p) => projectsIndex(site, p, { projects }) },
+    { path: '/projects/', meta: site.pages.projects, render: (p) => projectsIndex(site, p, { projects, tests }) },
     ...projects.map((project) => ({
       path: project.path,
       meta: { title: titleTag(site, project), description: project.description },
-      render: (p) => projectPage(site, p, { project }),
+      render: (p) => projectPage(site, p, { project, tests: project.tests ? tests : null }),
     })),
     ...pieces.map((piece) => {
       const i = issues.indexOf(piece);

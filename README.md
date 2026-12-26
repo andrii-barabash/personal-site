@@ -70,6 +70,11 @@ more for the archive, links, trackers and wording:
 18. Every page search engines index has a title of at most 70 characters and a
     description of 110 to 160, so neither is cut off in search results. See
     "Titles and descriptions" below.
+19. Nothing gets lost: `/new/` lists every piece, tracker and answer, newest
+    first; the home page links every tracker; Writing lists every piece (the
+    older newsletter issues through `/money-moved/`); every page's footer links
+    every list, and its menu marks the section it belongs to. See "Finding
+    things" below.
 
 Lighthouse needs Google Chrome and is fetched with `npx` the first time (pinned
 in `scripts/check.mjs`). Without network, run `npm run check -- --skip-lighthouse`.
@@ -138,6 +143,31 @@ The build also writes `feed.xml` (all writing, full text), `money-moved/feed.xml
 (the newsletter only), `sitemap.xml`, `robots.txt`, `llms.txt` (a short summary
 for AI assistants), `andrii-barabash.vcf` and each tracker's CSV.
 
+## Finding things
+
+Four lists lead to every page. The build makes them from the content, so a new
+piece, tracker or answer needs no extra step:
+
+- **New** (`/new/`): every piece, tracker and answer on the day it came out,
+  every change to a tracker and every dated correction, newest first. A
+  tracker's entries come from its `## What changed` list: each date there is one
+  entry, with its first sentence as the note, so start with the change itself
+  ("Added: two PayPal rows."). The oldest date is the day the tracker was new.
+  Days that only say "No change to the table" are left out. A correction is a
+  line that starts `*Correction, December 26, 2026:` in the piece.
+- **Home**: the five newest pieces and trackers, then every tracker with the day
+  it last changed. Updates, corrections and answers are on `/new/` only, so
+  small changes don't push new work off the page.
+- **Writing** (`/writing/`): grouped by kind (reports, Money, Moved, build notes,
+  posts), each group newest first. It shows the three newest issues;
+  `/money-moved/` lists them all. A report links to its tracker.
+- **Projects** (`/projects/`): a project with `tests: true` in its front matter
+  shows the attack catalog and the build notes, there and on its own page.
+
+The menu marks the section a page belongs to (`SECTION_OF` in
+`templates/layout.mjs` places `/money-moved/` under Writing and `/attacks/` under
+Projects). The footer links every list.
+
 ## Titles and descriptions
 
 A page's `<title>` is its front matter `title` followed by " | Andrii Barabash".
@@ -183,7 +213,7 @@ and made relative by the build.
 
 Each month: re-read every source, compare every cell with it, fix what
 changed, add a dated entry under `## What changed` (corrections, changes and
-moved sources, or that nothing changed), set `last_checked` to the day of the
+moved sources, or "No change to the table"), set `last_checked` to the day of the
 check, then `npm run check` and a pull request.
 
 A new tracker also needs its share image: see [Share image](#share-image).

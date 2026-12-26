@@ -1,7 +1,8 @@
 // npm run check: the acceptance checks from spec section 10, plus a
 // word-for-word check of the archived writing (13), the rule that links to
 // other sites open in a new tab (14), checks on the trackers (15, 16), on
-// what pages offer (17) and on the length of titles and descriptions (18).
+// what pages offer (17), on the length of titles and descriptions (18) and on
+// the lists that lead to every page (19).
 //
 //   npm run check                         every check, Lighthouse included
 //   npm run check -- --skip-lighthouse    without Lighthouse (no network needed)
@@ -293,7 +294,7 @@ await check('3. No JavaScript: no scripts, no event handlers, plain links for na
       if (['button', 'form', 'input', 'select', 'textarea'].includes(tag.name)) out.problems.push(`${page.path}: <${tag.name}> needs JS or a backend`);
     }
     const nav = page.html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? '';
-    for (const path of ['/writing/', '/projects/', '/about/', '/contact/']) {
+    for (const path of ['/writing/', '/trackers/', '/answers/', '/projects/', '/about/', '/contact/']) {
       if (!tagsOf(nav).some((t) => t.name === 'a' && t.attrs.href && fileForUrl(new URL(t.attrs.href, site.url + page.path))?.endsWith(join(path, 'index.html')))) {
         out.problems.push(`${page.path}: main navigation has no working link to ${path}`);
       }
@@ -570,7 +571,9 @@ await check('8. No broken internal links (pages, assets, fragments, feeds, sitem
 await check('9. The footer disclosure is on every page', async (out) => {
   for (const page of pages) {
     const footer = page.html.match(/<footer class="site-footer">([\s\S]*?)<\/footer>/)?.[1];
-    if (!footer || textOf(footer) !== site.disclosure) out.problems.push(`${page.path}: footer disclosure missing or changed`);
+    // The footer holds its links and the disclosure, nothing else.
+    const said = textOf((footer ?? '').replace(/<nav\b[\s\S]*?<\/nav>/, ''));
+    if (said !== site.disclosure) out.problems.push(`${page.path}: footer disclosure missing or changed`);
   }
   out.notes.push(`"${site.disclosure}"`);
 });
@@ -974,6 +977,66 @@ await check('18. Titles at most 70 characters; descriptions 110 to 160 (pages se
     }
   }
   out.notes.push(`${counted} pages checked`);
+});
+
+// 19. Nothing gets lost: each page is on its lists, and every page says where it sits.
+await check('19. New lists every piece, tracker and answer, newest first; Writing, the footer and the menu lead to the rest', async (out) => {
+  /** The links of an HTML fragment on `page`, as paths on this site. */
+  const linksIn = (page, html) =>
+    tagsOf(html)
+      .filter((t) => t.name === 'a' && t.attrs.href && !isExternal(t.attrs.href))
+      .map((t) => new URL(t.attrs.href, site.url + page.path).pathname);
+  const mainOf = (page) => page.html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
+
+  // Every item in content/, with the day it came out.
+  const frontMatter = async (section, dir) => (await readFrontMatter(join(ROOT, 'content', section, dir, 'index.md'))).data;
+  const day = (value) => (value instanceof Date ? value.toISOString().slice(0, 10) : String(value));
+  const items = [];
+  const kinds = new Map();
+  for (const dir of await readdir(join(ROOT, 'content', 'writing'))) {
+    const { date, type } = await frontMatter('writing', dir);
+    const path = `/writing/${dir.replace(/^\d{4}-\d{2}-\d{2}-/, '')}/`;
+    items.push({ path, date: day(date) });
+    kinds.set(path, type);
+  }
+  for (const dir of await readdir(join(ROOT, 'content', 'answers'))) {
+    items.push({ path: `/answers/${dir}/`, date: day((await frontMatter('answers', dir)).published) });
+  }
+
+  const news = find('/new/');
+  const entries = [...mainOf(news).matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => ({
+    path: linksIn(news, m[1])[0],
+    date: m[1].match(/<time datetime="([^"]+)">/)?.[1] ?? '',
+  }));
+  entries.forEach((e, i) => {
+    if (i && e.date > entries[i - 1].date) out.problems.push(`/new/: ${e.path} (${e.date}) is listed after ${entries[i - 1].date}`);
+  });
+  for (const { path, date } of items) {
+    if (!entries.some((e) => e.path === path && e.date === date)) out.problems.push(`/new/ doesn't list ${path} on ${date}`);
+  }
+  for (const { path } of trackerPages) if (!entries.some((e) => e.path === path)) out.problems.push(`/new/ doesn't list ${path}`);
+
+  const home = linksIn(find('/'), mainOf(find('/')));
+  for (const { path } of trackerPages) if (!home.includes(path)) out.problems.push(`the home page doesn't link to ${path}`);
+
+  // Writing shows every piece except the older newsletter issues, which /money-moved/ lists.
+  const writing = linksIn(find('/writing/'), mainOf(find('/writing/')));
+  for (const [path, type] of kinds) {
+    const listed = writing.includes(path) || (type === 'newsletter' && issuePaths.includes(path));
+    if (!listed) out.problems.push(`/writing/ doesn't list ${path}`);
+  }
+
+  for (const page of pages) {
+    const footer = linksIn(page, page.html.match(/<nav class="footer-nav[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '');
+    for (const path of ['/new/', '/writing/', '/money-moved/', '/trackers/', '/answers/', '/projects/', '/attacks/', '/about/', '/contact/']) {
+      if (!footer.includes(path)) out.problems.push(`${page.path}: the footer has no link to ${path}`);
+    }
+    const nav = page.html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? '';
+    const marked = tagsOf(nav).filter((t) => t.attrs['aria-current']).length;
+    const expected = ['/', '/new/', '/404.html'].includes(page.path) ? 0 : 1;
+    if (marked !== expected) out.problems.push(`${page.path}: the menu marks ${marked} sections, expected ${expected}`);
+  }
+  out.notes.push(`${entries.length} entries on /new/: ${items.length} pieces and answers, ${trackerPages.length} trackers and their changes`);
 });
 
 // ---------------------------------------------------------------- summary
