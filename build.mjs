@@ -29,7 +29,8 @@ import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
 import { aboutGraph, answerArticle, blogPosting, dataset, homeGraph } from './templates/structured-data.mjs';
 import { esc, relativeUrl } from './templates/util.mjs';
 import { readPngText, shareText } from './scripts/png-text.mjs';
-import { collectWatchSources } from './scripts/watch.mjs';
+import { collectWatchSources, trackerRows } from './scripts/watch.mjs';
+import { isDay, loadDates, loadProposals, utcDay } from './scripts/watch-lists.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(ROOT, 'content');
@@ -41,6 +42,12 @@ const HEADSHOT = join(STATIC, 'andrii-barabash.jpg');
 const SHARE_IMAGE = join(STATIC, 'share.png');
 // What scripts/watch.mjs last read, shown on /watch/. The build only reads it.
 const WATCH_DATA = join(ROOT, 'data', 'watch.json');
+// The two lists kept by hand for /watch/: the dates that are coming, and the open proposals.
+const WATCH_DATES = join(ROOT, 'data', 'watch-dates.json');
+const WATCH_PROPOSALS = join(ROOT, 'data', 'watch-proposals.json');
+// The day /watch/ counts days from: the UTC day of the build. WATCH_TODAY=YYYY-MM-DD
+// sets it, so `npm run check` can build twice, or as if on another day, and compare.
+const WATCH_TODAY = process.env.WATCH_TODAY || utcDay();
 const allowTodo = process.argv.includes('--allow-todo');
 const BASE_PATH = (process.env.BASE_PATH ?? '').replace(/\/+$/, '');
 
@@ -702,7 +709,18 @@ async function build() {
   const news = newsOf({ pieces, trackers, answers });
   // /watch/: the files and drafts the trackers cite today, with what the data file last read of each.
   // Until there is a first reading, the page says so, stays out of search engines and nothing links to it.
-  const watch = watchView(collectWatchSources(join(CONTENT, 'trackers')), await loadWatchData(), trackers);
+  // The two hand-kept lists are checked first: an item without a source or with a malformed date stops the build.
+  if (!isDay(WATCH_TODAY)) throw new Error(`WATCH_TODAY=${WATCH_TODAY} isn't a date (YYYY-MM-DD)`);
+  const watchDates = loadDates(WATCH_DATES);
+  const watchProposals = loadProposals(WATCH_PROPOSALS);
+  const watch = watchView(collectWatchSources(join(CONTENT, 'trackers')), await loadWatchData(), trackers, {
+    today: WATCH_TODAY,
+    dates: watchDates.items,
+    proposals: watchProposals.items,
+    rows: trackerRows(join(CONTENT, 'trackers')),
+  });
+  const watchProblems = [...watchDates.problems, ...watchProposals.problems, ...watch.problems];
+  if (watchProblems.length) throw new Error(`The watch page's hand-kept lists:\n  ${watchProblems.join('\n  ')}`);
   site.watch_live = Boolean(watch.generated);
   // What a project marked `tests: true` shows of its own testing: the attack catalog and the build notes.
   const tests = { catalog, notes: pieces.filter((p) => p.type === 'build-note') };
@@ -731,6 +749,7 @@ async function build() {
       meta: site.pages.watch,
       noindex: !watch.generated,
       lastmod: watch.generated?.slice(0, 10),
+      wide: true,
       render: (p) => watchPage(site, p, { view: watch }),
     },
     // A tracker reads like a report: its tables use the width beside the text column.

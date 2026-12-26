@@ -856,3 +856,173 @@ blockquote {
     background: var(--bg);
   }
 }
+
+/* The watch page (/watch/) reads as a dashboard: three numbers for the week,
+   then a timeline of the dates that are coming. No boxes: the numbers are set
+   large in the heading face and divided by rules, like a table's rows. The
+   timeline is a drawing made by the build (templates/watch.mjs). It needs the
+   whole frame to be read, so it shows from 72em; below that the list of dates
+   under it takes its place, as a line with a mark for each date. Text keeps
+   the site's 65-character column. */
+.strip {
+  margin: 1rem 0 0.5rem;
+  border-top: 2px solid var(--ink);
+}
+
+.strip-item {
+  display: grid;
+  grid-template-columns: 4.25rem 1fr;
+  column-gap: 1rem;
+  align-items: baseline;
+  margin: 0;
+  padding: 0.75rem 0 0.9rem;
+}
+
+.strip-item + .strip-item {
+  border-top: 1px solid var(--gray);
+}
+
+.strip-number {
+  grid-row: 1 / span 2;
+  font: 600 3.5rem/0.9 var(--condensed);
+  font-variant-numeric: tabular-nums;
+}
+
+.strip-what {
+  font: 600 1.375rem/1.2 var(--condensed);
+}
+
+.strip-item .label {
+  display: block;
+  grid-column: 2;
+  line-height: 1.5;
+}
+
+.timeline {
+  display: none;
+}
+
+.date-day,
+.proposal-state {
+  display: block;
+  font: 600 1.375rem/1.25 var(--condensed);
+}
+
+.proposal-state {
+  margin-top: 0.25rem;
+  font-size: 1.25rem;
+}
+
+.dates,
+.dates-passed {
+  overflow-wrap: anywhere;
+}
+
+/* The list of dates as a line: a bar for the day the page was built, a dot for each date. */
+.dates {
+  margin-left: 0.3125rem;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--ink);
+}
+
+.dates > li {
+  position: relative;
+}
+
+.dates > li + li {
+  margin-top: 1.4em;
+}
+
+.dates > li::before {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  left: calc(-1.25rem - 6px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.dates > .watch-today::before {
+  top: 0.6rem;
+  left: calc(-1.25rem - 9px);
+  width: 16px;
+  height: 4px;
+  border-radius: 0;
+}
+
+@media (min-width: 48em) {
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 2.5rem;
+  }
+
+  .strip-item {
+    display: block;
+    padding-top: 1rem;
+  }
+
+  .strip-item + .strip-item {
+    border-top: 0;
+  }
+
+  .strip-number,
+  .strip-what {
+    display: block;
+  }
+
+  .strip-number {
+    margin-bottom: 0.5rem;
+    font-size: 4.5rem;
+  }
+
+  .strip-what {
+    margin-bottom: 0.25rem;
+  }
+}
+
+@media (min-width: 72em) {
+  .watch > * {
+    max-width: 65ch;
+  }
+
+  .watch > .watch-strip,
+  .watch > .timeline,
+  .watch > .dates {
+    max-width: none;
+  }
+
+  .timeline {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 1.5rem 0 1.75rem;
+  }
+
+  /* Beside the drawing, the dates sit in three columns, and the drawing marks the day of the build. */
+  .dates {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.75rem 2.5rem;
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .dates > li,
+  .dates > li + li {
+    margin-top: 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--gray);
+  }
+
+  .dates > li::before {
+    content: none;
+  }
+
+  .dates > .watch-today {
+    display: none;
+  }
+}
