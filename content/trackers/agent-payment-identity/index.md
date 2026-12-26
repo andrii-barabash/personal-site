@@ -5,6 +5,7 @@ description: "How AI agents, sellers and people prove who they are when an agent
 summary: "Eighteen rows in four groups: what each one proves about an agent, a seller or a person, who vouches for it, how it is taken away, and whether the payout address is tied to it."
 first_published: 2026-12-27
 last_checked: 2026-12-27
+report: agent-payments-who-is-on-the-other-side
 read_more:
   - /trackers/agent-payment-attack-map/
   - /trackers/agent-payment-security/
