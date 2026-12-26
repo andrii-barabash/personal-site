@@ -329,6 +329,14 @@ h2 .label {
   margin-bottom: 1.5rem;
 }
 
+.contents {
+  margin-top: 1.25rem;
+}
+
+.contents ul {
+  margin: 0.25rem 0 0.75rem;
+}
+
 .notice {
   margin-top: 0.75rem;
 }

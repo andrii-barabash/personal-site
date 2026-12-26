@@ -1,8 +1,8 @@
 // npm run check: the acceptance checks from spec section 10, plus a
 // word-for-word check of the archived writing (13), the rule that links to
 // other sites open in a new tab (14), checks on the trackers (15, 16), on
-// what pages offer (17), on the length of titles and descriptions (18) and on
-// the lists that lead to every page (19).
+// what pages offer (17), on the length of titles and descriptions (18), on the
+// lists that lead to every page (19) and on the contents of long pages (20).
 //
 //   npm run check                         every check, Lighthouse included
 //   npm run check -- --skip-lighthouse    without Lighthouse (no network needed)
@@ -980,7 +980,7 @@ await check('18. Titles at most 70 characters; descriptions 110 to 160 (pages se
 });
 
 // 19. Nothing gets lost: each page is on its lists, and every page says where it sits.
-await check('19. New lists every piece, tracker and answer, newest first; Writing, the footer and the menu lead to the rest', async (out) => {
+await check('19. New lists every piece, tracker and answer, newest first; Writing, Answers, the footer and the menu lead to the rest', async (out) => {
   /** The links of an HTML fragment on `page`, as paths on this site. */
   const linksIn = (page, html) =>
     tagsOf(html)
@@ -1026,6 +1026,13 @@ await check('19. New lists every piece, tracker and answer, newest first; Writin
     if (!listed) out.problems.push(`/writing/ doesn't list ${path}`);
   }
 
+  // Answers shows every answer under one topic.
+  const answered = linksIn(find('/answers/'), mainOf(find('/answers/')));
+  for (const { path } of items.filter((i) => i.path.startsWith('/answers/'))) {
+    const times = answered.filter((p) => p === path).length;
+    if (times !== 1) out.problems.push(`/answers/ lists ${path} ${times} times`);
+  }
+
   for (const page of pages) {
     const footer = linksIn(page, page.html.match(/<nav class="footer-nav[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? '');
     for (const path of ['/new/', '/writing/', '/money-moved/', '/trackers/', '/answers/', '/projects/', '/attacks/', '/about/', '/contact/']) {
@@ -1037,6 +1044,34 @@ await check('19. New lists every piece, tracker and answer, newest first; Writin
     if (marked !== expected) out.problems.push(`${page.path}: the menu marks ${marked} sections, expected ${expected}`);
   }
   out.notes.push(`${entries.length} entries on /new/: ${items.length} pieces and answers, ${trackerPages.length} trackers and their changes`);
+});
+
+// 20. Long pages open with their contents.
+await check('20. Reports, trackers, attacks and projects open with links to each of their sections; no anchor is used twice', async (out) => {
+  const long = pages.filter((p) => p.html.includes('<article class="report">') || p.path === '/attacks/' || /^\/projects\/[^/]+\/$/.test(p.path));
+  let links = 0;
+  for (const page of long) {
+    const main = page.html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
+    const nav = main.match(/<header class="article-header">[\s\S]*?(<nav class="label contents[\s\S]*?<\/nav>)\s*<\/header>/)?.[1];
+    if (!nav) {
+      out.problems.push(`${page.path}: no "On this page" links in its header`);
+      continue;
+    }
+    const linked = [...nav.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]);
+    links += linked.length;
+    // Every section, and every group of a table. An attack's anchor sits on its section, which the heading labels.
+    for (const [, level, attrs, inner, after] of main.matchAll(/<h([23])\b([^>]*)>([\s\S]*?)<\/h\1>(\s*<table)?/g)) {
+      if (level === '3' && !after) continue;
+      const own = attrs.match(/\bid="([^"]+)"/)?.[1];
+      const labelled = own && main.match(new RegExp(`\\sid="([^"]+)" aria-labelledby="${own}"`))?.[1];
+      if (!linked.includes(labelled ?? own)) out.problems.push(`${page.path}: "On this page" has no link to "${textOf(inner)}"`);
+    }
+  }
+  for (const page of pages) {
+    const ids = page.tags.map((t) => t.attrs.id).filter(Boolean);
+    for (const id of new Set(ids.filter((id, i) => ids.indexOf(id) !== i))) out.problems.push(`${page.path}: id "${id}" is used twice`);
+  }
+  out.notes.push(`${long.length} long pages, ${links} links to their sections`);
 });
 
 // ---------------------------------------------------------------- summary

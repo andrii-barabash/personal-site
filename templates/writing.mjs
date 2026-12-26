@@ -1,3 +1,4 @@
+import { groupLinks } from './contents.mjs';
 import { esc, trackerName } from './util.mjs';
 
 /** One line in a list of pieces: title, then date and type. */
@@ -69,7 +70,7 @@ export function writingIndex(site, page, { pieces, trackerOf }) {
 
   return `<h1>Writing</h1>
 <p>Reports, Money, Moved newsletter issues, build notes and selected posts, archived here in full. The reports were first published here; everything else first appeared on LinkedIn. To see the latest first, go to <a href="${url('/new/')}">everything new, by date</a>.</p>
-<nav class="label on-this-page" aria-label="On this page"><ul class="inline-list">${groups.map((g) => `<li><a href="#${g.id}">${g.title}</a> ${g.count}</li>`).join('')}</ul></nav>
+${groupLinks(groups)}
 ${groups
   .map(
     (g) => `<section aria-labelledby="${g.id}">
