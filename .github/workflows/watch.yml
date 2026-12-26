@@ -1,6 +1,8 @@
 # Every day, reads the last change to each specification file and draft the
-# trackers cite (scripts/watch.mjs) and keeps the result, data/watch.json, as
-# this run's artifact, with a summary of what changed since the run before.
+# trackers cite, and the state of each proposal on the hand-kept list
+# data/watch-proposals.json (scripts/watch.mjs), and keeps the result,
+# data/watch.json, as this run's artifact, with a summary of what changed since
+# the run before.
 # It writes nothing to the repository: the commit step at the end is commented
 # out and stays off until Andrii turns it on. See "Watch page" in the README.
 
