@@ -847,6 +847,11 @@ function trackerTables(html) {
         scope: named ? cellText(named[2]).replace(/^\((.*)\)$/s, '$1') : '',
         cells: own.slice(1).map((c) => cellText(c[3])),
         sources: [...(sourcesCell?.[3] ?? '').matchAll(/href="([^"]+)"/g)].map((h) => decode(h[1])),
+        // The latest "read December 26, 2026" in the row's sources.
+        read: [...cellText(sourcesCell?.[3] ?? '').matchAll(/\bread ([A-Z][a-z]+ \d{1,2}, \d{4})/g)]
+          .map((d) => new Date(`${d[1]} UTC`).toISOString().slice(0, 10))
+          .sort()
+          .at(-1),
       };
     });
     tables.push({ head, rows });
@@ -919,7 +924,8 @@ await check("16. Each tracker's CSV and Dataset match its page: columns, rows, c
       });
       const sources = csv[want.length]?.split(' ').filter(Boolean) ?? [];
       if (!sameSet(sources, [...new Set(row.sources)])) out.problems.push(`${at}: Sources differ from the row's notes on the page`);
-      if (csv[want.length + 1] !== checked) out.problems.push(`${at}: Last checked is ${csv[want.length + 1]}, the page says ${checked}`);
+      const rowChecked = row.read > checked ? row.read : checked;
+      if (csv[want.length + 1] !== rowChecked) out.problems.push(`${at}: Last checked is ${csv[want.length + 1]}, the page says ${rowChecked}`);
       if (csv.length !== wantHead.length) out.problems.push(`${at}: ${csv.length} fields, the header has ${wantHead.length}`);
     });
     out.notes.push(`${page.path}: ${rows.length} rows and ${head.length} columns compared with the CSV and the Dataset`);

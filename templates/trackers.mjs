@@ -50,9 +50,12 @@ export function trackerPage(site, page, { tracker, report, readMore = [] }) {
 /** One CSV field: always quoted, quotes doubled (RFC 4180). */
 const field = (value) => `"${String(value).replaceAll('"', '""')}"`;
 
-/** The tracker's tables as one CSV: a group column, the table's own columns, sources and the check date. */
+/**
+ * The tracker's tables as one CSV: a group column, the table's own columns, sources and
+ * the check date. A row added after the last full check carries the day its sources were read.
+ */
 export function trackerCsv(tracker) {
   const head = ['Group', tracker.columns[0], 'Scope', ...tracker.columns.slice(1), 'Sources', 'Last checked'];
-  const rows = tracker.rows.map((r) => [r.group, r.product, r.scope, ...r.cells, r.sources.join(' '), tracker.last_checked]);
+  const rows = tracker.rows.map((r) => [r.group, r.product, r.scope, ...r.cells, r.sources.join(' '), r.read > tracker.last_checked ? r.read : tracker.last_checked]);
   return `${[head, ...rows].map((row) => row.map(field).join(',')).join('\r\n')}\r\n`;
 }

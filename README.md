@@ -169,7 +169,8 @@ The build makes three things from that one file, so they can't disagree:
 - the CSV, `/trackers/<slug>/<slug>.csv`: one row per table row, with the
   table's heading as `Group`, the first column (`Product`, `Bank`) and its scope
   apart, every column as plain text, the row's source links and the
-  last-checked date;
+  last-checked date (a row added after the last full check has the day its
+  sources were read, from "read December 26, 2026" in its notes);
 - `Dataset` structured data, with the CSV as its download and every source
   as `isBasedOn`, and CC BY 4.0 as its `license`.
 
