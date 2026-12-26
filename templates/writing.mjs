@@ -181,7 +181,8 @@ ${more}${issueNav}`;
 
 /**
  * Wraps each table with the heading above it, and gives the wrapper the table's name
- * and each row its own. The stylesheet keeps those names at the top of the screen
+ * and each row its own; a row with a blank first cell belongs to the one above it and
+ * gets none. The stylesheet keeps those names at the top of the screen
  * while the table scrolls by (see "Tables stay labelled" in site.css). Applied to the
  * page only; the feeds carry the plain tables.
  */
@@ -195,7 +196,10 @@ function labelledTables(html) {
       if (!heading || !part.includes('</table>')) return part;
       const block = part.slice(0, end).replace(
         /<tr role="row">(<th role="rowheader"[^>]*>)([\s\S]*?)<\/th>/g,
-        (row, th, inner) => `<tr role="row" data-name="${attr(wordsOf(inner.match(/^<strong>([\s\S]*?)<\/strong>/)?.[1] ?? inner))}">${row.slice('<tr role="row">'.length)}`,
+        (row, th, inner) => {
+          const name = attr(wordsOf(inner.match(/^<strong>([\s\S]*?)<\/strong>/)?.[1] ?? inner));
+          return name ? row.replace('<tr role="row">', () => `<tr role="row" data-name="${name}">`) : row;
+        },
       );
       return `<div class="table-block${heading[1] === '2' ? ' table-section' : ''}" data-title="${attr(shortName(wordsOf(heading[2])))}">\n${block}\n</div>${part.slice(end)}`;
     })

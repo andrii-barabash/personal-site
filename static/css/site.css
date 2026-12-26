@@ -770,7 +770,7 @@ blockquote {
   }
 
   .table-block::before,
-  .table-block tbody tr::before {
+  .table-block tr[data-name]::before {
     position: sticky;
     display: block;
     overflow: hidden;
@@ -797,7 +797,7 @@ blockquote {
     background: var(--bg);
   }
 
-  .table-block tbody tr::before {
+  .table-block tr[data-name]::before {
     content: attr(data-name);
     content: attr(data-name) / "";
     top: var(--title-line);
@@ -808,7 +808,7 @@ blockquote {
     font: 600 1.0625rem/1.45 var(--sans);
   }
 
-  .table-block tbody th {
+  .table-block tr[data-name] > th {
     position: relative;
     z-index: 2;
     min-height: var(--name-line);
@@ -825,7 +825,7 @@ blockquote {
 
 @media screen and (min-height: 30em) and (min-width: 72em) {
   .table-block::before,
-  .table-block tbody tr::before {
+  .table-block tr[data-name]::before {
     content: none;
   }
 
@@ -844,7 +844,7 @@ blockquote {
     margin-top: 0.25rem;
   }
 
-  .table-block tbody th {
+  .table-block tr[data-name] > th {
     position: static;
     padding: 0.65rem 1.25rem 0.65rem 0;
   }

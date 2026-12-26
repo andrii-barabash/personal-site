@@ -200,7 +200,8 @@ Every table keeps its labels in view while it scrolls, with CSS alone:
 Nothing to add in a piece or a tracker: write the title as a heading (`##` or
 `###`, at most 90 characters) with one table under it. `labelledTables` in
 `templates/writing.mjs` puts the two in a block and names the rows from the bold
-words in their first cell; the styles are under "Tables stay labelled" in
+words in their first cell (a row with a blank first cell belongs to the one above
+it, and only the title stays); the styles are under "Tables stay labelled" in
 `static/css/site.css`. The block carries the anchor, not the heading, so a link
 to a table works while its title is stuck.
 

@@ -1091,8 +1091,9 @@ await check('21. Every table sits in a block with its title and names its rows, 
       if (title.length > TITLE_LIMIT) out.problems.push(`${page.path}: the table title "${title}" has ${title.length} characters; over ${TITLE_LIMIT} it can be cut off`);
       if ((rest.match(/<table\b/g) ?? []).length !== 1) out.problems.push(`${page.path}: "${title}" has more than one table under it`);
       if (!/<thead\b[\s\S]*?<th\b/.test(rest)) out.problems.push(`${page.path}: the table "${title}" has no column names`);
-      const rows = rest.match(/<tbody\b[\s\S]*?<\/tbody>/)?.[0].match(/<tr\b[^>]*>/g) ?? [];
-      if (rows.some((tr) => !/\sdata-name="[^"]+"/.test(tr))) out.problems.push(`${page.path}: a row of "${title}" has no name to keep in view`);
+      // A row with a blank first cell belongs to the named row above it.
+      const rows = [...(rest.match(/<tbody\b[\s\S]*?<\/tbody>/)?.[0] ?? '').matchAll(/<tr\b([^>]*)>\s*<th\b[^>]*>([\s\S]*?)<\/th>/g)];
+      if (!rows.length || rows.some(([, tr, first], i) => !/\sdata-name="[^"]+"/.test(tr) && (i === 0 || textOf(first)))) out.problems.push(`${page.path}: a row of "${title}" has no name to keep in view`);
     }
   }
   // Anything around a table that clips or scrolls would hold its labels in place.
