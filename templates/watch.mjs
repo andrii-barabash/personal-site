@@ -1,5 +1,5 @@
 import { esc, trackerName } from './util.mjs';
-import { EXPIRY_STATES, linksOf } from '../scripts/watch.mjs';
+import { EXPIRY_STATES, linksOf, paperLinks } from '../scripts/watch.mjs';
 import { addDays, daysBetween, isDay as isRealDay, proposalUrl } from '../scripts/watch-lists.mjs';
 
 // /watch/, "Agent payments: what changed". From the top: three numbers for
@@ -216,10 +216,35 @@ export function watchView(cited, data, trackers, { today = null, dates = [], pro
     else lines.push({ ...base, ...state, changed: entry.changed, ok: entry.ok === true, lastRead: entry.last_read, links: linksOf({ ...source, ...state }) });
   }
   lines.sort((a, b) => (a.changed < b.changed ? 1 : a.changed > b.changed ? -1 : a.key < b.key ? -1 : 1));
+
+  // The papers on arXiv the trackers cite: the current version and its day, by the same rules.
+  const paperEntries = new Map(generated && Array.isArray(data.papers) ? data.papers.map((p) => [p.key, p]) : []);
+  const papers = [];
+  const papersUnread = [];
+  for (const paper of cited.papers ?? []) {
+    const entry = paperEntries.get(paper.key);
+    const read = entry && isStamp(entry.last_read) && Number.isInteger(entry.version) && entry.version >= 1 && entry.version <= 99 && isRealDay(entry.changed) && isRealDay(entry.first) && entry.first <= entry.changed;
+    const citedBy = paper.cited_by
+      .map((by) => ({ ...by, tracker: trackers.find((t) => t.slug === by.tracker) }))
+      .filter((c) => c.tracker)
+      .map(({ tracker, rows: names, read: readDay_, read_from }) => ({
+        slug: tracker.slug,
+        title: trackerName(tracker).name,
+        path: tracker.path,
+        rows: names,
+        read: isRealDay(readDay_) ? readDay_ : null,
+        readFrom: read_from === 'note' ? 'note' : 'last_checked',
+        changedSince: Boolean(read && isRealDay(readDay_) && entry.changed > readDay_),
+      }));
+    const base = { key: paper.key, kind: 'arxiv', id: paper.id, label: paperTitle(paper.label), citedVersions: paper.cited_versions ?? [], citedBy };
+    if (!read) papersUnread.push({ ...base, links: paperLinks(paper) });
+    else papers.push({ ...base, version: entry.version, changed: entry.changed, first: entry.first, ok: entry.ok === true, lastRead: entry.last_read, links: paperLinks({ ...paper, version: entry.version }) });
+  }
+  papers.sort((a, b) => (a.changed < b.changed ? 1 : a.changed > b.changed ? -1 : a.key < b.key ? -1 : 1));
   const files = cited.sources.filter((s) => s.kind === 'github').length;
   // Per tracker: how many of the documents read here it cites, and which changed after it read them.
   const sinceRead = new Map();
-  for (const line of lines) {
+  for (const line of [...lines, ...papers]) {
     for (const by of line.citedBy) {
       const t = sinceRead.get(by.slug) ?? { slug: by.slug, title: by.title, path: by.path, read: 0, changed: [] };
       t.read += 1;
@@ -266,9 +291,16 @@ export function watchView(cited, data, trackers, { today = null, dates = [], pro
     strip: stripView({ generated, lines, coming: dated.coming, today: day0 }),
     dated,
     proposals: watched,
+    papers,
+    papersUnread,
     sinceRead: [...sinceRead.values()].sort((a, b) => (a.title < b.title ? -1 : 1)),
     problems,
   };
+}
+
+/** A paper's title from the tracker's note: the words in the first pair of quotation marks, or the whole note. */
+export function paperTitle(label) {
+  return String(label).match(/"([^"]{8,})"/)?.[1] ?? String(label);
 }
 
 /** The line a tracker's own page carries about its sources that are read daily, or '' when the watch page has no data. */
@@ -277,9 +309,9 @@ export function sinceReadLine(view, slug, url) {
   const t = (view.sinceRead ?? []).find((x) => x.slug === slug);
   if (!t || !t.read) return '';
   const n = t.changed.length;
-  const of = `${t.read} of this page's sources ${t.read === 1 ? 'is a file or draft' : 'are files or drafts'} that code reads every day`;
+  const of = `${t.read} of this page's sources ${t.read === 1 ? 'is a file, draft or paper' : 'are files, drafts or papers'} that code reads every day`;
   return n
-    ? `<p class="label since-read">${of}. <a href="${url('/watch/')}#changed-since-read">${n} ${n === 1 ? 'has' : 'have'} changed since ${n === 1 ? 'it was' : 'they were'} read for this page</a>, as of ${day(view.generated.slice(0, 10))}. A changed file doesn't mean a quoted line changed.</p>`
+    ? `<p class="label since-read">${of}. <a href="${url('/watch/')}#changed-since-read">${n} ${n === 1 ? 'has' : 'have'} changed since ${n === 1 ? 'it was' : 'they were'} read for this page</a>, as of ${day(view.generated.slice(0, 10))}. A changed document doesn't mean a quoted line changed.</p>`
     : `<p class="label since-read">${of}. <a href="${url('/watch/')}#changed-since-read">None has changed since it was read for this page</a>, as of ${day(view.generated.slice(0, 10))}.</p>`;
 }
 
@@ -332,20 +364,25 @@ ${citedByLine(page, item)}</li>`;
 // ---------------------------------------------------------------- changed since read
 
 function sinceReadHtml(page, view) {
-  const lineOf = new Map(view.lines.map((l) => [l.key, l]));
+  const lineOf = new Map([...view.lines, ...(view.papers ?? [])].map((l) => [l.key, l]));
   const flagged = (view.sinceRead ?? []).flatMap((t) => t.changed.map((c) => ({ ...c, tracker: t })));
   const watched = (view.sinceRead ?? []).reduce((sum, t) => sum + t.read, 0);
-  const rule = `A document is listed here when its last change is dated after the day a tracker's note says it was read. A change on the same day isn't counted, because the note doesn't give the time. A changed file doesn't mean a quoted line changed: it means the row is due a second reading.`;
+  const rule = `A document is listed here when its last change is dated after the day a tracker's note says it was read. A change on the same day isn't counted, because the note doesn't give the time. A changed document doesn't mean a quoted line changed: it means the row is due a second reading.`;
   if (!flagged.length) {
     return `<h2 id="changed-since-read">Changed since a tracker read it</h2>
-<p>None. The trackers cite the documents below ${watched} times, and each was last changed on or before the day it was read.</p>
+<p>None. The trackers cite the documents and papers below ${watched} times, and each was last changed on or before the day it was read.</p>
 <p class="label">${rule}</p>`;
   }
   flagged.sort((a, b) => (a.changed < b.changed ? 1 : a.changed > b.changed ? -1 : a.tracker.title < b.tracker.title ? -1 : 1));
   const items = flagged
     .map((c) => {
       const line = lineOf.get(c.key);
-      const change = line.kind === 'github' ? `<a href="${esc(line.links.change)}">commit ${line.commit.slice(0, 7)}</a>` : `<a href="${esc(line.links.change)}">revision ${esc(line.revision)}</a>`;
+      const change =
+        line.kind === 'github'
+          ? `<a href="${esc(line.links.change)}">commit ${line.commit.slice(0, 7)}</a>`
+          : line.kind === 'arxiv'
+            ? `<a href="${esc(line.links.change)}">version ${line.version}</a>`
+            : `<a href="${esc(line.links.change)}">revision ${esc(line.revision)}</a>`;
       const rows = esc(rowsText(c.rows));
       return `<li class="since-read-entry"><a href="${esc(line.links.document)}">${esc(c.label)}</a>
 <span class="label">Last changed ${day(c.changed)} · ${change}</span>
@@ -532,13 +569,41 @@ ${proposals.map((p) => proposalHtml(page, p)).join('\n')}
 </ul>`;
 }
 
+// ---------------------------------------------------------------- papers
+
+function paperHtml(page, paper) {
+  const older = paper.citedVersions.filter((v) => v < paper.version);
+  const behind = older.length
+    ? `<span class="entry-note">${paper.citedVersions.length === older.length ? 'A tracker note' : 'One tracker note'} still names version ${older.join(' and ')}.</span>\n`
+    : '';
+  const failed = paper.ok ? '' : `<span class="entry-note"><strong>${UNREAD_WORDS}.</strong> This is the version on ${day(paper.lastRead)}, the last day it was read.</span>\n`;
+  return `<li class="watch-paper"><a href="${esc(paper.links.document)}">${esc(paper.label)}</a>
+<span class="label">arXiv:${esc(paper.id)} · <a href="${esc(paper.links.change)}">version ${paper.version}</a>, dated ${day(paper.changed)}${paper.version > 1 ? ` · first posted ${day(paper.first)}` : ''}</span>
+${behind}${failed}${citedByLine(page, paper)}</li>`;
+}
+
+function papersHtml(page, view) {
+  const papers = view.papers ?? [];
+  const unread = view.papersUnread ?? [];
+  if (!papers.length && !unread.length) return '';
+  const revised = papers.filter((p) => p.version > 1).length;
+  return `<h2 id="research">Research the trackers cite</h2>
+<p>${plural(papers.length + unread.length, 'paper')} on arXiv that my trackers cite, with each one's current version and the day it is dated. ${revised ? `${plural(revised, 'paper')} ${revised === 1 ? 'has' : 'have'} been revised since first posted.` : 'None has been revised since it was first posted.'} Sorted by the date of the current version, newest first. A new version can change a number a tracker quotes, so a paper revised after a tracker read it is listed under <a href="#changed-since-read">Changed since a tracker read it</a>.</p>
+${papers.length ? `<ol class="entries papers">\n${papers.map((p) => paperHtml(page, p)).join('\n')}\n</ol>` : ''}${
+    unread.length
+      ? `\n<p>${unread.length === 1 ? 'This paper has' : 'These papers have'} not been read by this page's code yet, so there is no version to show.</p>
+<ul class="entries">\n${unread.map((u) => `<li class="watch-paper-unread"><a href="${esc(u.links.document)}">${esc(u.label)}</a>\n<span class="label">arXiv:${esc(u.id)}</span>\n${citedByLine(page, u)}</li>`).join('\n')}\n</ul>`
+      : ''
+  }`;
+}
+
 // ---------------------------------------------------------------- the page
 
 export function watchPage(site, page, { view }) {
   const { generated, lines, unread, files, drafts, outOfReach } = view;
   const scope = `${plural(files, 'file')} in public GitHub repositories and ${plural(drafts, 'IETF draft')}`;
   const about = `<h2 id="how-this-page-is-made">How this page is made</h2>
-<p>Code produces this page from public sources: GitHub's record of commits, pull requests and issues, and the IETF Datatracker. I don't review it line by line. A commit title is a quotation: it is the author's own words, cut at 100 characters and not edited. The title of a pull request or an issue is quoted the same way. A version line is quoted from the file itself, and a file without one shows none. Dates are in UTC.</p>
+<p>Code produces this page from public sources: GitHub's record of commits, pull requests and issues, the IETF Datatracker, and arXiv's public record of each paper's versions. I don't review it line by line. A commit title is a quotation: it is the author's own words, cut at 100 characters and not edited. The title of a pull request or an issue is quoted the same way. A version line is quoted from the file itself, and a file without one shows none. For a paper, only the version number and its dates are read; its title is the one my tracker's note gives. Dates are in UTC.</p>
 <p>"Changed since a tracker read it" compares two dates that are both on this site: the day a tracker's note says a document was read, and the day of that document's last change. Where a note gives no day, the tracker's last-checked date stands in, and the line says so.</p>
 <p>Two short lists are kept by hand: the dates that are coming, and the proposals. Each item names its source and the day that source was read. A draft's expiry date is not on those lists: code reads it from the Datatracker. Every count of days was worked out on the day this page was built and says which day that was, so it stays true on later days.</p>
 <p>The trackers also cite ${plural(outOfReach, 'other source')} that this page doesn't read, such as developer pages, bank documents and company pages. I re-read those by hand each month.</p>
@@ -566,7 +631,7 @@ ${about}
 <p class="label">License: the data file and the CSV are under <a href="${WATCH_LICENSE.url}">${WATCH_LICENSE.name}</a>. ${esc(QUOTED_WORDS)} Reuse them with the citation above.</p>`;
   return `<div class="watch">
 <h1>${esc(WATCH_TITLE)}</h1>
-<p class="label">Data generated ${stamp(generated)} · ${plural(lines.length, 'document')}</p>
+<p class="label">Data generated ${stamp(generated)} · ${plural(lines.length, 'document')}${(view.papers ?? []).length ? ` · ${plural(view.papers.length, 'paper')}` : ''}</p>
 <p class="label"><a href="${page.url(WATCH_FEED)}">Follow the changes (Atom feed)</a></p>
 <p>What changed in the documents that agent payments rest on, the dates that are coming, and the open proposals I watch. Made by code from public sources: <a href="#how-this-page-is-made">how this page is made</a>.</p>
 ${strip}
@@ -584,6 +649,7 @@ ${lines.length ? `<ol class="entries">\n${lines.map((l) => lineHtml(page, l)).jo
 <ul class="entries">\n${unread.map((u) => unreadHtml(page, u)).join('\n')}\n</ul>`
       : ''
   }
+${papersHtml(page, view)}
 ${use}
 ${about}
 </div>`;

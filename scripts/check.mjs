@@ -28,7 +28,7 @@ import { promisify } from 'node:util';
 import { gzipSync } from 'node:zlib';
 import { parse as parseYaml } from 'yaml';
 import { serve } from './serve.mjs';
-import { collectWatchSources, linksOf } from './watch.mjs';
+import { collectWatchSources, linksOf, paperLinks } from './watch.mjs';
 import { checkDates, checkProposals, classifyProposal, isDay as isRealDay, proposalUrl, utcDay } from './watch-lists.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -1149,8 +1149,10 @@ await check('22. Watch page: every line, dated item and proposal has a source li
   const watched = items('watch-proposal');
   const marker = items('watch-today');
   const sinceRead = items('since-read-entry'); // a document that changed after a tracker read it
-  const known = lines.length + unread.length + coming.length + passed.length + watched.length + marker.length + sinceRead.length;
-  if ((main.match(/<li\b/g) ?? []).length !== known) out.problems.push('/watch/: a list item is not a line, a document not read yet, a dated item, a proposal, a document changed since it was read or the mark for the day of the build');
+  const papers = items('watch-paper'); // a paper on arXiv a tracker cites, with its current version
+  const papersUnread = items('watch-paper-unread');
+  const known = lines.length + unread.length + coming.length + passed.length + watched.length + marker.length + sinceRead.length + papers.length + papersUnread.length;
+  if ((main.match(/<li\b/g) ?? []).length !== known) out.problems.push('/watch/: a list item is not a line, a document not read yet, a dated item, a proposal, a document changed since it was read, a paper or the mark for the day of the build');
   for (const phrase of ["isn't legal or security advice", "I don't review it line by line", "the author's own words", 'kept by hand', 'the day this page was built']) {
     if (!textOf(main).includes(phrase)) out.problems.push(`/watch/: the page no longer says "${phrase}"`);
   }
@@ -1271,6 +1273,7 @@ await check('22. Watch page: every line, dated item and proposal has a source li
     if ([...coming, ...passed].some(([, html]) => !/Kept by hand/.test(textOf(html)))) out.problems.push('/watch/: a date read by code without a data file');
     for (const name of WATCH_FILES) if (existsSync(join(DIST, 'watch', name))) out.problems.push(`/watch/${name} exists without a data file`);
     if (/class="watch-line"/.test(find('/').html)) out.problems.push('the home page has a line on /watch/, which has no data yet');
+    if (papers.length || papersUnread.length || /id="research"/.test(main)) out.problems.push('/watch/: papers without a data file');
     if (sinceRead.length || /id="changed-since-read"/.test(main)) out.problems.push('/watch/: it lists documents changed since a tracker read them, without a data file');
     for (const p of pages.filter((x) => /^\/trackers\/[^/]+\/$/.test(x.path))) if (/class="label since-read"/.test(p.html)) out.problems.push(`${p.path}: it says which sources changed since they were read, but /watch/ has no data`);
     return out.notes.push('no data/watch.json yet: the page says "No data yet", is noindex, nothing links to it, and it has no feed or data files');
@@ -1402,7 +1405,7 @@ await check('22. Watch page: every line, dated item and proposal has a source li
     const head = feed.split('<entry>')[0];
     for (const el of ['<id>', '<title>', '<author>', 'rel="self"', `<updated>${data.generated}</updated>`]) if (!head.includes(el)) out.problems.push(`watch/feed.xml: the feed has no ${el}`);
     const entries = [...feed.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => m[1]);
-    if (entries.length !== lines.length + statesShown) out.problems.push(`watch/feed.xml: ${entries.length} entries; the page has ${lines.length} lines and ${statesShown} proposals with a state`);
+    if (entries.length !== lines.length + statesShown + papers.length) out.problems.push(`watch/feed.xml: ${entries.length} entries; the page has ${lines.length} lines, ${statesShown} proposals with a state and ${papers.length} papers`);
     const ids = new Set();
     const linked = new Map();
     for (const entry of entries) {
@@ -1469,6 +1472,53 @@ await check('22. Watch page: every line, dated item and proposal has a source li
       else if (changed > by.read) due.push([by.tracker, linksOf(source).document]);
     }
   }
+  // The papers: each one the trackers cite is on the page once, with the version and the days the
+  // data file holds, a link to the paper and a link to that version, and nothing else from outside.
+  const citedPapers = collectWatchSources(join(ROOT, 'content', 'trackers')).papers;
+  const paperData = new Map((Array.isArray(data.papers) ? data.papers : []).map((x) => [x.key, x]));
+  const paperRead = (x) => x && Number.isInteger(x.version) && x.version >= 1 && isRealDay(x.changed) && isRealDay(x.first) && x.first <= x.changed && typeof x.last_read === 'string';
+  const papersShown = new Map(papers.map((html) => [outside(html)[0], html]));
+  if (papersShown.size !== papers.length) out.problems.push('/watch/: a paper is listed twice, or has no link');
+  for (const x of paperData.values()) {
+    if (x.last_read && x.last_read > data.generated) out.problems.push(`data/watch.json: ${x.key} was read after the file was generated`);
+    if (isRealDay(x.changed) && x.changed > data.generated.slice(0, 10)) out.problems.push(`data/watch.json: ${x.key} has a version dated after the file was generated`);
+    if (!citedPapers.some((c) => c.key === x.key)) out.notes.push(`data/watch.json holds ${x.key}, which no tracker cites now; the page leaves it out`);
+  }
+  for (const paper of citedPapers) {
+    const x = paperData.get(paper.key);
+    const html = papersShown.get(paperLinks(paper).document);
+    if (!paperRead(x)) {
+      if (html) out.problems.push(`/watch/: ${paper.key} shows a version, and the data file has none for it`);
+      if (!papersUnread.some((u) => outside(u)[0] === paperLinks(paper).document)) out.problems.push(`/watch/: ${paper.key} is cited by a tracker and is not on the page`);
+      continue;
+    }
+    if (!html) {
+      out.problems.push(`/watch/: ${paper.key} has been read and is not listed`);
+      continue;
+    }
+    const links = outside(html);
+    const want = paperLinks({ ...paper, version: x.version });
+    if (links.length !== 2 || links[1] !== want.change) out.problems.push(`/watch/: ${paper.key} needs a link to the paper and to version ${x.version}, and nothing else from outside`);
+    if (!new RegExp(`version ${x.version}\\b[^,]{0,40},\\s*dated`).test(textOf(html))) out.problems.push(`/watch/: ${paper.key} doesn't show version ${x.version}`);
+    const days = times(html);
+    if (days[0] !== x.changed || (x.version > 1 && days[1] !== x.first)) out.problems.push(`/watch/: ${paper.key} shows other dates than the data file's`);
+    if (x.version === 1 && x.first !== x.changed) out.problems.push(`data/watch.json: ${paper.key} is at version 1 with two different dates`);
+    for (const by of paper.cited_by) {
+      readHere.set(by.tracker, (readHere.get(by.tracker) ?? 0) + 1);
+      if (!isRealDay(by.read)) out.problems.push(`/watch/: no read day for ${paper.key} in the tracker ${by.tracker}`);
+      else if (x.changed > by.read) due.push([by.tracker, want.document]);
+    }
+  }
+  if (papers.length + papersUnread.length !== citedPapers.length) out.problems.push(`/watch/: ${papers.length + papersUnread.length} papers on the page; the trackers cite ${citedPapers.length}`);
+  if ((papers.length || papersUnread.length) && !/<h2 id="research">/.test(main)) out.problems.push('/watch/: the section "Research the trackers cite" is missing');
+  if (fileText.has('watch.json')) {
+    try {
+      const listed = (JSON.parse(fileText.get('watch.json')).papers ?? []).map((x) => `${x.version_url} ${x.version_dated}`).join('\n');
+      if (listed !== papers.map((html) => `${outside(html)[1]} ${times(html)[0]}`).join('\n')) out.problems.push("watch/watch.json: its papers are not the page's, in the page's order");
+    } catch {
+      // reported above
+    }
+  }
   if (!/<h2 id="changed-since-read">/.test(main)) out.problems.push('/watch/: the section "Changed since a tracker read it" is missing');
   if (sinceRead.length !== due.length) out.problems.push(`/watch/: ${sinceRead.length} documents listed as changed since a tracker read them; the notes and the data give ${due.length}`);
   for (const html of sinceRead) {
@@ -1507,6 +1557,7 @@ await check('22. Watch page: every line, dated item and proposal has a source li
     }
   }
   out.notes.push(`${due.length} of ${[...readHere.values()].reduce((a2, b2) => a2 + b2, 0)} citations: the document changed after the tracker read it; the page, each tracker's line and the data file agree`);
+  if (citedPapers.length) out.notes.push(`${papers.length} of ${citedPapers.length} papers the trackers cite show a version read from arXiv`);
 
   // The home page's line on this page carries the page's own first number, or none.
   const homeLine = find('/').html.match(/<p class="watch-line">([\s\S]*?)<\/p>/)?.[1];

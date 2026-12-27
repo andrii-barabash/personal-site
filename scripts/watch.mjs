@@ -75,6 +75,30 @@ export function classify(url) {
   return null;
 }
 
+/**
+ * A paper on arXiv, from a link to its abstract or its PDF: the paper's number
+ * and, when the link names one, the version it points to. Old-style numbers
+ * (before 2007) are left alone: nothing on the site cites one.
+ */
+export function classifyPaper(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== 'https:' || !['arxiv.org', 'www.arxiv.org'].includes(u.hostname)) return null;
+  const m = u.pathname.match(/^\/(?:abs|pdf|html)\/(\d{4}\.\d{4,5})(?:v([1-9]\d?))?(?:\.pdf)?\/?$/);
+  if (!m) return null;
+  return { kind: 'arxiv', key: `arxiv:${m[1]}`, id: m[1], citedVersion: m[2] ? Number(m[2]) : null };
+}
+
+/** Where a paper and one of its versions can be opened. */
+export const paperLinks = (paper) => ({
+  document: `https://arxiv.org/abs/${paper.id}`,
+  change: paper.version ? `https://arxiv.org/abs/${paper.id}v${paper.version}` : null,
+});
+
 /** Where a source and its last change can be opened. Built from the parts, never taken from a reply. */
 export function linksOf(source) {
   const segments = (path) => path.split('/').map(encodeURIComponent).join('/');
@@ -203,7 +227,7 @@ export function collectWatchSources(dir = TRACKERS) {
   let outOfReach = 0;
   const cited = collectSources(dir).sort((a, b) => (a.url < b.url ? -1 : 1));
   for (const { url, labels, trackers } of cited) {
-    const parts = classify(url);
+    const parts = classify(url) ?? classifyPaper(url);
     if (!parts) {
       outOfReach += 1;
       continue;
@@ -220,19 +244,31 @@ export function collectWatchSources(dir = TRACKERS) {
       if (day && (!by.read || day.read < by.read)) Object.assign(by, { read: day.read, read_from: day.from });
     }
     if (parts.citedRevision && !entry.cited_revisions.includes(parts.citedRevision)) entry.cited_revisions.push(parts.citedRevision);
+    if (parts.kind === 'arxiv') {
+      // The version a note names, in the link ("/abs/2605.11781v2") or in its words ("arXiv 2605.11781 v2").
+      entry.cited_versions ??= [];
+      const named = labels.map((label) => label.match(new RegExp(`arXiv[: ]\\s*${parts.id.replace('.', '\\.')},?\\s*(?:v|version )([1-9]\\d?)\\b`))?.[1]).filter(Boolean).map(Number);
+      for (const v of [parts.citedVersion, ...named]) if (v && !entry.cited_versions.includes(v)) entry.cited_versions.push(v);
+    }
     byKey.set(parts.key, entry);
   }
-  const sources = [...byKey.values()].sort((a, b) => (a.key < b.key ? -1 : 1));
-  for (const s of sources) {
+  const all = [...byKey.values()].sort((a, b) => (a.key < b.key ? -1 : 1));
+  const sources = all.filter((s) => s.kind !== 'arxiv');
+  const papers = all.filter((s) => s.kind === 'arxiv');
+  for (const s of all) {
     // The shortest note names the document; the longer ones add a section or a remark.
     s.labels.sort((a, b) => a.length - b.length || (a < b ? -1 : 1));
-    s.label = s.labels[0] ?? (s.kind === 'github' ? s.path : s.name);
+    s.label = s.labels[0] ?? (s.kind === 'github' ? s.path : s.kind === 'arxiv' ? `arXiv:${s.id}` : s.name);
     delete s.labels;
     s.cited_by.sort((a, b) => (a.tracker < b.tracker ? -1 : 1));
     s.cited_revisions.sort();
-    if (s.kind === 'github') delete s.cited_revisions;
+    if (s.kind !== 'ietf') delete s.cited_revisions;
+    if (s.kind === 'arxiv') {
+      delete s.citedVersion;
+      s.cited_versions.sort((a, b) => a - b);
+    }
   }
-  return { sources, outOfReach, cited: cited.length };
+  return { sources, papers, outOfReach, cited: cited.length };
 }
 
 // ---------------------------------------------------------------- reading a reply (pure)
@@ -321,6 +357,37 @@ export function parseDraft(body, name) {
 }
 
 /**
+ * arXiv's reply for a list of papers (an Atom feed from its public API): for
+ * each paper asked for, { version, changed, first }: the number of its current
+ * version, the UTC day that version is dated, and the day of the first one.
+ * A paper the reply leaves out, or whose entry makes no sense, is left out of
+ * the result: it is never guessed. Titles and abstracts are not kept.
+ */
+export function parsePapers(body, ids) {
+  const found = new Map();
+  for (const [, entry] of String(body).matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
+    const id = entry.match(/<id>\s*https?:\/\/arxiv\.org\/abs\/(\d{4}\.\d{4,5})v([1-9]\d?)\s*<\/id>/);
+    if (!id || !ids.includes(id[1]) || found.has(id[1])) continue;
+    const dayOf = (tag) => entry.match(new RegExp(`<${tag}>\\s*(\\d{4}-\\d{2}-\\d{2})T[0-9:.]+Z\\s*</${tag}>`))?.[1];
+    const changed = dayOf('updated');
+    const first = dayOf('published');
+    if (!isDay(changed) || !isDay(first) || first > changed) continue;
+    const version = Number(id[2]);
+    if (version === 1 && first !== changed) continue;
+    found.set(id[1], { version, changed, first });
+  }
+  return found;
+}
+
+/** Every paper in one request: arXiv asks for few requests, and one is enough. */
+export async function readPapers(papers, http) {
+  const ids = papers.map((p) => p.id);
+  const res = await http(`https://export.arxiv.org/api/query?id_list=${ids.join(',')}&max_results=${ids.length}`, { accept: 'application/atom+xml' });
+  if (res.status !== 200) throw new Error(`HTTP ${res.status}`);
+  return parsePapers(res.body, ids);
+}
+
+/**
  * GitHub's reply for one pull request or issue (its "issues" endpoint, which
  * answers for both): { state, title, updated }, or an error. `state` is open,
  * merged or closed; `updated` is the UTC day of the last activity GitHub
@@ -395,7 +462,7 @@ export async function readDraft(source, http) {
  * The proposals of the hand-kept list (`proposals`, each with the parts of its
  * link) are read the same way and kept under `proposals`, by the same rule.
  */
-export async function collect({ sources, outOfReach, cited, proposals = [] }, previous, http, now) {
+export async function collect({ sources, papers = [], outOfReach, cited, proposals = [] }, previous, http, now) {
   const before = new Map((previous?.sources ?? []).map((s) => [s.key, s]));
   const stopped = new Map(); // host kind -> reason, once its rate limit is used up
   const out = [];
@@ -425,7 +492,36 @@ export async function collect({ sources, outOfReach, cited, proposals = [] }, pr
     out.push(entry);
   }
   const data = { generated: now, cited_sources: cited, out_of_reach: outOfReach, sources: out };
-  if (!proposals.length) return data;
+  if (proposals.length) await collectProposals(data, proposals, previous, http, now, stopped);
+  if (papers.length) await collectPapers(data, papers, previous, http, now);
+  return data;
+}
+
+/** The papers on arXiv that the trackers cite, kept under `papers` by the same rule as the sources. */
+async function collectPapers(data, papers, previous, http, now) {
+  const before = new Map((previous?.papers ?? []).map((p) => [p.key, p]));
+  const fields = ['version', 'changed', 'first'];
+  let read = null;
+  let failure = null;
+  try {
+    read = await readPapers(papers, http);
+  } catch (e) {
+    failure = e.name === 'TimeoutError' ? 'timed out' : String(e.message).replace(UNSAFE, ' ').slice(0, 120);
+  }
+  data.papers = papers.map((paper) => {
+    const prev = before.get(paper.key);
+    const now_ = read?.get(paper.id) ?? null;
+    const signal = now_ ?? (prev?.last_read ? Object.fromEntries(fields.filter((f) => f in prev).map((f) => [f, prev[f]])) : {});
+    const entry = { key: paper.key, kind: 'arxiv', label: paper.label, id: paper.id, cited_versions: paper.cited_versions, ...signal };
+    entry.ok = Boolean(now_);
+    entry.last_read = now_ ? now : (prev?.last_read ?? null);
+    if (!now_) entry.error = failure ?? 'not in the reply, or its entry made no sense';
+    entry.cited_by = paper.cited_by;
+    return entry;
+  });
+}
+
+async function collectProposals(data, proposals, previous, http, now, stopped) {
 
   // The proposals, after the sources: a used-up rate limit stops these too.
   const proposalsBefore = new Map((previous?.proposals ?? []).map((p) => [p.key, p]));
@@ -450,7 +546,6 @@ export async function collect({ sources, outOfReach, cited, proposals = [] }, pr
     if (!read) entry.error = error;
     data.proposals.push(entry);
   }
-  return data;
 }
 
 /** The data file as text: the same data always gives the same bytes. */
@@ -505,6 +600,15 @@ export function summarize(previous, data) {
     else if (prev.state !== p.state || prev.title !== p.title || prev.updated !== p.updated) proposals.push(`- ${what}: now ${state()} (was ${prev.state}, last activity ${prev.updated})`);
     else proposals.push(`- ${what}: no change (${p.state}, last activity ${p.updated})`);
   }
+  const papersBefore = new Map((previous?.papers ?? []).map((p) => [p.key, p]));
+  const papers = [];
+  for (const p of data.papers ?? []) {
+    const prev = papersBefore.get(p.key);
+    const what = `${quoted(p.label)} (arXiv:${p.id})`;
+    if (!p.ok) papers.push(`- ${what}: could not be read (${p.error})${p.last_read ? `; kept the version read on ${day(p.last_read)}` : '; never read, so no version is shown for it'}`);
+    else if (!prev?.last_read) papers.push(`- ${what}: read for the first time: version ${p.version} of ${p.changed}`);
+    else if (prev.version !== p.version || prev.changed !== p.changed) papers.push(`- ${what}: now version ${p.version} of ${p.changed} (was version ${prev.version} of ${prev.changed})`);
+  }
   const files = data.sources.filter((s) => s.kind === 'github').length;
   const section = (title, lines, none) => [`### ${title}`, '', lines.length ? lines.join('\n') : none, ''];
   return [
@@ -515,6 +619,7 @@ export function summarize(previous, data) {
     ...section('Cited revision is not the latest', behind, 'None.'),
     ...section('Draft expiry dates', expiry, 'No change.'),
     ...section('Open proposals to watch', proposals, 'None on the list.'),
+    ...section(`Papers on arXiv (${(data.papers ?? []).length} cited)`, papers, (data.papers ?? []).length ? 'No new version.' : 'None cited.'),
     ...section('Read for the first time', fresh, 'None.'),
     'Commit titles, version lines and the titles of pull requests and issues are quotations from their sources. Nothing was committed to the repository.',
     '',
@@ -559,7 +664,7 @@ async function main() {
   if (proposals.problems.length) throw new Error(proposals.problems.join('\n'));
   const data = await collect({ ...cited, proposals: proposals.items }, previous, httpGet, new Date().toISOString().replace(/\.\d{3}Z$/, 'Z'));
   const summary = summarize(previous, data);
-  for (const s of [...data.sources, ...(data.proposals ?? [])]) console.log(`${s.ok ? 'ok    ' : 'FAILED'} ${s.key}${s.ok ? '' : ` (${s.error})`}`);
+  for (const s of [...data.sources, ...(data.proposals ?? []), ...(data.papers ?? [])]) console.log(`${s.ok ? 'ok    ' : 'FAILED'} ${s.key}${s.ok ? '' : ` (${s.error})`}`);
   if (dryRun) {
     console.log(`\n--- would write ${out}:\n${serialize(data)}`);
   } else {

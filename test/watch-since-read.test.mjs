@@ -81,7 +81,7 @@ test('page: the section lists each citation that is due a second reading, or say
   assert.match(section, /doesn&#39;t mean a quoted line changed|doesn't mean a quoted line changed/);
 
   const none = watchPage(SITE, PAGE, { view: viewWith(cited, '2026-12-01') });
-  assert.match(none, /<h2 id="changed-since-read">Changed since a tracker read it<\/h2>\n<p>None\. The trackers cite the documents below 2 times/);
+  assert.match(none, /<h2 id="changed-since-read">Changed since a tracker read it<\/h2>\n<p>None\. The trackers cite the documents and papers below 2 times/);
   assert.ok(!none.includes('since-read-entry'));
   // Without data the page says nothing about it.
   assert.ok(!watchPage(SITE, PAGE, { view: viewWith(cited, '2026-12-18', null) }).includes('changed-since-read'));
@@ -93,7 +93,7 @@ test('tracker line: how many of its sources are read daily, and how many changed
     { tracker: 'beta', rows: [], read: '2026-12-20', read_from: 'note' },
   ];
   const view = viewWith(cited, '2026-12-18');
-  assert.match(sinceReadLine(view, 'alpha', PAGE.url), /^<p class="label since-read">1 of this page's sources is a file or draft that code reads every day\. <a href="\.\.\/watch\/#changed-since-read">1 has changed since it was read for this page<\/a>, as of <time datetime="2026-12-27">Dec 27, 2026<\/time>\./);
+  assert.match(sinceReadLine(view, 'alpha', PAGE.url), /^<p class="label since-read">1 of this page's sources is a file, draft or paper that code reads every day\. <a href="\.\.\/watch\/#changed-since-read">1 has changed since it was read for this page<\/a>, as of <time datetime="2026-12-27">Dec 27, 2026<\/time>\./);
   assert.match(sinceReadLine(view, 'beta', PAGE.url), /None has changed since it was read for this page/);
   // A tracker none of whose sources is read here, and a site with no data: no line.
   assert.equal(sinceReadLine(view, 'gamma', PAGE.url), '');
