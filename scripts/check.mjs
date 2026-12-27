@@ -28,7 +28,7 @@ import { promisify } from 'node:util';
 import { gzipSync } from 'node:zlib';
 import { parse as parseYaml } from 'yaml';
 import { serve } from './serve.mjs';
-import { linksOf } from './watch.mjs';
+import { collectWatchSources, linksOf } from './watch.mjs';
 import { checkDates, checkProposals, classifyProposal, isDay as isRealDay, proposalUrl, utcDay } from './watch-lists.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -1148,8 +1148,9 @@ await check('22. Watch page: every line, dated item and proposal has a source li
   const passed = dated('watch-passed');
   const watched = items('watch-proposal');
   const marker = items('watch-today');
-  const known = lines.length + unread.length + coming.length + passed.length + watched.length + marker.length;
-  if ((main.match(/<li\b/g) ?? []).length !== known) out.problems.push('/watch/: a list item is not a line, a document not read yet, a dated item, a proposal or the mark for the day of the build');
+  const sinceRead = items('since-read-entry'); // a document that changed after a tracker read it
+  const known = lines.length + unread.length + coming.length + passed.length + watched.length + marker.length + sinceRead.length;
+  if ((main.match(/<li\b/g) ?? []).length !== known) out.problems.push('/watch/: a list item is not a line, a document not read yet, a dated item, a proposal, a document changed since it was read or the mark for the day of the build');
   for (const phrase of ["isn't legal or security advice", "I don't review it line by line", "the author's own words", 'kept by hand', 'the day this page was built']) {
     if (!textOf(main).includes(phrase)) out.problems.push(`/watch/: the page no longer says "${phrase}"`);
   }
@@ -1270,6 +1271,8 @@ await check('22. Watch page: every line, dated item and proposal has a source li
     if ([...coming, ...passed].some(([, html]) => !/Kept by hand/.test(textOf(html)))) out.problems.push('/watch/: a date read by code without a data file');
     for (const name of WATCH_FILES) if (existsSync(join(DIST, 'watch', name))) out.problems.push(`/watch/${name} exists without a data file`);
     if (/class="watch-line"/.test(find('/').html)) out.problems.push('the home page has a line on /watch/, which has no data yet');
+    if (sinceRead.length || /id="changed-since-read"/.test(main)) out.problems.push('/watch/: it lists documents changed since a tracker read them, without a data file');
+    for (const p of pages.filter((x) => /^\/trackers\/[^/]+\/$/.test(x.path))) if (/class="label since-read"/.test(p.html)) out.problems.push(`${p.path}: it says which sources changed since they were read, but /watch/ has no data`);
     return out.notes.push('no data/watch.json yet: the page says "No data yet", is noindex, nothing links to it, and it has no feed or data files');
   }
 
@@ -1452,6 +1455,59 @@ await check('22. Watch page: every line, dated item and proposal has a source li
       for (const r of rows) for (const cell of r) if (/^[=+\-@\t\r]/.test(cell)) out.problems.push(`watch/watch.csv: a cell starts with a character a spreadsheet takes for a formula: ${cell.slice(0, 40)}`);
     }
   }
+  // Changed since a tracker read it: worked out again here from the trackers' own notes and the data
+  // file, and compared with the page, each tracker's line and the data file.
+  const lastChange = new Map(data.sources.filter((x) => isRealDay(x.changed)).map((x) => [x.key, x.changed]));
+  const due = []; // [tracker slug, document link]
+  const readHere = new Map(); // tracker slug -> how many of its sources are read by this page
+  for (const source of collectWatchSources(join(ROOT, 'content', 'trackers')).sources) {
+    const changed = lastChange.get(source.key);
+    if (!changed) continue;
+    for (const by of source.cited_by) {
+      readHere.set(by.tracker, (readHere.get(by.tracker) ?? 0) + 1);
+      if (!isRealDay(by.read)) out.problems.push(`/watch/: no read day for ${source.key} in the tracker ${by.tracker}`);
+      else if (changed > by.read) due.push([by.tracker, linksOf(source).document]);
+    }
+  }
+  if (!/<h2 id="changed-since-read">/.test(main)) out.problems.push('/watch/: the section "Changed since a tracker read it" is missing');
+  if (sinceRead.length !== due.length) out.problems.push(`/watch/: ${sinceRead.length} documents listed as changed since a tracker read them; the notes and the data give ${due.length}`);
+  for (const html of sinceRead) {
+    const [changedDay, readOn] = times(html);
+    const tracker = tagsOf(html).find((t) => t.name === 'a' && /\/trackers\/[^/]+\/$/.test(t.attrs.href ?? ''))?.attrs.href.match(/\/trackers\/([^/]+)\/$/)?.[1];
+    const doc = outside(html)[0];
+    if (!isRealDay(changedDay) || !isRealDay(readOn) || !(changedDay > readOn)) out.problems.push(`/watch/: ${doc} is listed as changed since it was read, but its dates are ${changedDay} and ${readOn}`);
+    if (!due.some(([slug, link]) => slug === tracker && link === doc)) out.problems.push(`/watch/: ${doc} is listed as changed since ${tracker} read it, and the notes and the data don't say so`);
+    if (outside(html).length !== 2) out.problems.push(`/watch/: the entry for ${doc} needs the document and the change, and nothing else from outside`);
+  }
+  if (!sinceRead.length && !/None\./.test(textOf(main.match(/<h2 id="changed-since-read">[\s\S]*?<\/p>/)?.[0] ?? ''))) out.problems.push('/watch/: nothing changed since it was read, and the page doesn\'t say "None."');
+  for (const p of pages.filter((x) => /^\/trackers\/[^/]+\/$/.test(x.path))) {
+    const slug = p.path.split('/')[2];
+    const said = p.html.match(/<p class="label since-read">([\s\S]*?)<\/p>/)?.[1];
+    const read = readHere.get(slug) ?? 0;
+    const want = due.filter(([s2]) => s2 === slug).length;
+    if (!read) {
+      if (said) out.problems.push(`${p.path}: it has a line on sources read every day, and none of its sources is`);
+      continue;
+    }
+    if (!said) {
+      out.problems.push(`${p.path}: ${read} of its sources are read every day, and the page doesn't say which changed`);
+      continue;
+    }
+    const text = textOf(said);
+    const total = Number(text.match(/^(\d+) of this page's sources/)?.[1]);
+    const changedSaid = /None has changed/.test(text) ? 0 : Number(text.match(/(\d+) ha(?:s|ve) changed/)?.[1]);
+    if (total !== read || changedSaid !== want) out.problems.push(`${p.path}: it says ${changedSaid} of ${total} sources changed since they were read; the notes and the data give ${want} of ${read}`);
+  }
+  if (fileText.has('watch.json')) {
+    try {
+      const n = JSON.parse(fileText.get('watch.json')).changed_since_a_tracker_read_it?.items?.length;
+      if (n !== due.length) out.problems.push(`watch/watch.json: ${n} documents changed since a tracker read them; the notes and the data give ${due.length}`);
+    } catch {
+      // reported above
+    }
+  }
+  out.notes.push(`${due.length} of ${[...readHere.values()].reduce((a2, b2) => a2 + b2, 0)} citations: the document changed after the tracker read it; the page, each tracker's line and the data file agree`);
+
   // The home page's line on this page carries the page's own first number, or none.
   const homeLine = find('/').html.match(/<p class="watch-line">([\s\S]*?)<\/p>/)?.[1];
   if (!homeLine) out.problems.push('the home page has no line on /watch/');

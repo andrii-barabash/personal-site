@@ -425,6 +425,22 @@ two hand-kept lists; the page has no script.
   after the job through a `workflow_run` trigger. IndexNow is not pinged for
   these commits. To turn the commit off again, delete the step and set
   `contents: read`.
+- **Changed since a tracker read it** (added 2026-12-27, $0). Every tracker
+  note says when its source was read ("read Dec 25, 2026"), and the data file
+  says when each document last changed. `scripts/watch.mjs` reads the day from
+  each note (`readDay`, `readDays`); where a note gives none, the tracker's
+  `last_checked` stands in, and the page says so. Several notes for one
+  document: the earliest day. A document is listed when its last change is
+  dated after that day; a change on the same day is not counted, because a
+  note doesn't give the time. The list is on `/watch/` under "This week", each
+  tracker's own page carries one line ("9 of this page's sources are files or
+  drafts that code reads every day. 2 have changed since they were read for
+  this page"), and the feed, the data file and the CSV carry the same flag. A
+  changed file doesn't mean a quoted line changed: it means the row is due a
+  second reading. To clear a flag, re-read the document for that row and
+  update the day in its note. Check 22 works the list out again from the notes
+  and the data file and compares it with the page, each tracker's line and the
+  data file.
 - **Three files for readers who don't visit the page** (added 2026-12-26,
   `templates/watch-files.mjs`, $0). The build writes them from the same view
   the page is made from, so they can't say anything the page doesn't:

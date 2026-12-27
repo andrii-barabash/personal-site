@@ -107,6 +107,42 @@ export function labelOf(note) {
     .trim();
 }
 
+const MONTH_NUMBER = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+
+/**
+ * The day a tracker's note says its source was read, as YYYY-MM-DD: "read Dec 25, 2026",
+ * "read live Dec 26, 2026", "read in full December 18, 2026". Null when the note gives none.
+ */
+export function readDay(note) {
+  const m = String(note).match(/\bread\b[^.:;]*?\b([A-Z][a-z]{2,8})\.? (\d{1,2}), (\d{4})\b/);
+  const month = m && MONTH_NUMBER[m[1].slice(0, 3).toLowerCase()];
+  if (!month) return null;
+  const iso = `${m[3]}-${String(month).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+  const date = new Date(`${iso}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === iso ? iso : null;
+}
+
+/**
+ * For each link a tracker cites, the day the tracker read it: Map of url -> { read, from }.
+ * `from` is "note" when the link's own note gives the day, and "last_checked" when it doesn't and
+ * the page's last-checked date stands in. Several notes for one link: the earliest day, so a cell
+ * that rests on the older reading is not passed over.
+ */
+export function readDays(markdown) {
+  const checked = markdown.match(/^last_checked:\s*["']?(\d{4}-\d{2}-\d{2})/m)?.[1] ?? null;
+  const days = new Map();
+  for (const line of markdown.split('\n')) {
+    const m = line.match(/^\[\^[^\]]+\]:\s*(.*?):?\s*(https?:\/\/\S+)\s*$/);
+    if (!m) continue;
+    const own = readDay(m[1]);
+    const next = own ? { read: own, from: 'note' } : checked ? { read: checked, from: 'last_checked' } : null;
+    if (!next) continue;
+    const had = days.get(m[2]);
+    if (!had || next.read < had.read) days.set(m[2], next);
+  }
+  return days;
+}
+
 /** The rows of a tracker's tables that cite each link: Map of url -> row names, in the order of the page. */
 export function citedRows(markdown) {
   const urlOf = new Map();
@@ -160,7 +196,9 @@ export function collectWatchSources(dir = TRACKERS) {
   const slugs = readdirSync(dir)
     .filter((slug) => existsSync(join(dir, slug, 'index.md')))
     .sort();
-  const rowsOf = new Map(slugs.map((slug) => [slug, citedRows(readFileSync(join(dir, slug, 'index.md'), 'utf8'))]));
+  const pages = new Map(slugs.map((slug) => [slug, readFileSync(join(dir, slug, 'index.md'), 'utf8')]));
+  const rowsOf = new Map(slugs.map((slug) => [slug, citedRows(pages.get(slug))]));
+  const readOf = new Map(slugs.map((slug) => [slug, readDays(pages.get(slug))]));
   const byKey = new Map();
   let outOfReach = 0;
   const cited = collectSources(dir).sort((a, b) => (a.url < b.url ? -1 : 1));
@@ -177,6 +215,9 @@ export function collectWatchSources(dir = TRACKERS) {
       let by = entry.cited_by.find((c) => c.tracker === slug);
       if (!by) entry.cited_by.push((by = { tracker: slug, rows: [] }));
       for (const row of rowsOf.get(slug)?.get(url) ?? []) if (!by.rows.includes(row)) by.rows.push(row);
+      // The day this tracker read the document: the earliest among its notes for it.
+      const day = readOf.get(slug)?.get(url);
+      if (day && (!by.read || day.read < by.read)) Object.assign(by, { read: day.read, read_from: day.from });
     }
     if (parts.citedRevision && !entry.cited_revisions.includes(parts.citedRevision)) entry.cited_revisions.push(parts.citedRevision);
     byKey.set(parts.key, entry);

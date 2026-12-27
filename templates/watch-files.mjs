@@ -49,7 +49,10 @@ export function watchFeed(site, view) {
           ? `\n<p>State at the IETF: <q>${esc(line.state)}</q></p>`
           : ''
     }${line.ok ? '' : `\n<p>This document could not be read in the last run. This is the state on ${dayText(line.lastRead)}, the last day it was read.</p>`}
-${citedBy(line.citedBy)}
+${citedBy(line.citedBy)}${line.citedBy
+      .filter((c) => c.changedSince)
+      .map((c) => `\n<p>This change is dated after <a href="${esc(url(c.path))}">${esc(c.title)}</a> read the document on ${dayText(c.read)}, so its ${c.rows.length === 1 ? 'row is' : 'rows are'} due a second reading. A changed file doesn't mean a quoted line changed.</p>`)
+      .join('')}
 <p>Read by code from public sources, not reviewed line by line: <a href="${esc(page)}#how-this-page-is-made">how this is made</a>.</p>`;
     return {
       date: line.changed,
@@ -108,6 +111,9 @@ ${entries.map((e) => e.xml).join('\n')}
 // ---------------------------------------------------------------- the data file
 
 const trackersOf = (site, list) => list.map((c) => ({ tracker: c.title, url: site.url + c.path, rows: c.rows }));
+/** The same, for a document that was read: with the day the tracker read it and whether it changed after that day. */
+const readersOf = (site, list) =>
+  list.map((c) => ({ tracker: c.title, url: site.url + c.path, rows: c.rows, read: c.read, read_day_from: c.readFrom === 'note' ? "the tracker's note" : "the tracker's last-checked date", changed_since_read: c.changedSince }));
 
 const documentOf = (site, item) => ({
   label: item.label,
@@ -152,6 +158,11 @@ export function watchData(site, view) {
             dates_coming: { from: strip.soon.from, to: strip.soon.to, count: strip.soon.count },
           }
         : null,
+    changed_since_a_tracker_read_it: {
+      rule: "A document's last change is dated after the day the tracker's note says it was read. A change on the same day is not counted. A changed file doesn't mean a quoted line changed.",
+      citations_checked: (view.sinceRead ?? []).reduce((sum, t) => sum + t.read, 0),
+      items: (view.sinceRead ?? []).flatMap((t) => t.changed.map((c) => ({ document: c.label, last_changed: c.changed, tracker: t.title, tracker_url: site.url + t.path, rows: c.rows, read: c.readDay }))),
+    },
     documents: view.lines.map((line) => ({
       ...documentOf(site, line),
       last_changed: line.changed,
@@ -161,7 +172,7 @@ export function watchData(site, view) {
       change_url: line.links.change,
       read_in_last_run: line.ok,
       last_read: line.lastRead,
-      cited_by: trackersOf(site, line.citedBy),
+      cited_by: readersOf(site, line.citedBy),
     })),
     documents_not_read_yet: view.unread.map((item) => ({ ...documentOf(site, item), cited_by: trackersOf(site, item.citedBy) })),
     sources_this_page_does_not_read: view.outOfReach,
@@ -192,7 +203,7 @@ const quotation = (text) => (text ? `\u201C${text}\u201D` : '');
 
 /** The documents as one CSV, in the page's order: one row per document that has been read. */
 export function watchCsv(site, view) {
-  const head = ['Document', 'Kind', 'Repository or draft', 'Path', 'Last changed', 'Commit or revision', 'Commit title (quoted)', 'Version line (quoted)', 'State', 'Read in the last run', 'Last read', 'Document link', 'Change link', 'Cited by', 'Data generated'];
+  const head = ['Document', 'Kind', 'Repository or draft', 'Path', 'Last changed', 'Commit or revision', 'Commit title (quoted)', 'Version line (quoted)', 'State', 'Read in the last run', 'Last read', 'Document link', 'Change link', 'Cited by', 'Changed since read by', 'Data generated'];
   const rows = view.lines.map((line) => {
     const file = line.kind === 'github';
     return [
@@ -210,6 +221,10 @@ export function watchCsv(site, view) {
       line.links.document,
       line.links.change,
       line.citedBy.map((c) => `${c.title}${c.rows.length ? ` (${rowCodes(c.rows).join(', ')})` : ''}`).join('; '),
+      line.citedBy
+        .filter((c) => c.changedSince)
+        .map((c) => `${c.title} (read ${c.read})`)
+        .join('; '),
       view.generated,
     ];
   });

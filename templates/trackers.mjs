@@ -35,13 +35,13 @@ ${trackers
  * A tracker reads like a report: text in the column, tables across the frame.
  * `readMore` is the list of { title, path } from its read_more, shown at the end.
  */
-export function trackerPage(site, page, { tracker, report, readMore = [] }) {
+export function trackerPage(site, page, { tracker, report, readMore = [], sinceRead = '' }) {
   const { url } = page;
   const header = `<header class="article-header">
 <p class="label">Tracker</p>
 <h1>${esc(tracker.title)}</h1>
 <p class="label">Last checked <time datetime="${tracker.last_checked}">${esc(tracker.checkedText)}</time> · First published <time datetime="${tracker.first_published}">${esc(tracker.publishedText)}</time>${report ? ` as a <a href="${url(report.path)}">report</a>` : ''} · <a href="${url(tracker.csvPath)}" download>Download the table (CSV)</a></p>
-<p class="label">How to cite this page: ${esc(citation(site, tracker))}</p>
+<p class="label">How to cite this page: ${esc(citation(site, tracker))}</p>${sinceRead ? `\n${sinceRead}` : ''}
 <p class="label">License: the table and its CSV are under <a href="${TRACKER_LICENSE.url}">${TRACKER_LICENSE.name}</a>. Reuse them with the citation above.</p>
 </header>`;
   const more = readMore.length
