@@ -1,0 +1,1210 @@
+{
+  "generated": "2026-12-27T12:24:15Z",
+  "cited_sources": 157,
+  "out_of_reach": 112,
+  "sources": [
+    {
+      "key": "github:agent-intent/verifiable-intent@main:spec/README.md",
+      "kind": "github",
+      "label": "Verifiable Intent, specification overview (0.1-draft)",
+      "owner": "agent-intent",
+      "repo": "verifiable-intent",
+      "ref": "main",
+      "path": "spec/README.md",
+      "commit": "ba1e409e989ba5167d5e614241dfc8f037a41dfd",
+      "changed": "2026-04-20",
+      "title": "Add risk_data, L2 aud/kid/iss, VCT versioning, constraint_policy, match_mode",
+      "version": "Version: 0.1-draft, Status: Draft",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "D5. Fake agent"
+          ]
+        },
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "C2. Verifiable Intent issuer-signed keys"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:agent-intent/verifiable-intent@main:spec/constraints.md",
+      "kind": "github",
+      "label": "Verifiable Intent, \"Constraint Type Definitions\" (0.1-draft)",
+      "owner": "agent-intent",
+      "repo": "verifiable-intent",
+      "ref": "main",
+      "path": "spec/constraints.md",
+      "commit": "ba1e409e989ba5167d5e614241dfc8f037a41dfd",
+      "changed": "2026-04-20",
+      "title": "Add risk_data, L2 aud/kid/iss, VCT versioning, constraint_policy, match_mode",
+      "version": "Version: 0.1-draft, Status: Draft",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "B1. Swapped payment details",
+            "C1. Charge differs"
+          ]
+        },
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "C2. Verifiable Intent issuer-signed keys"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:agent-intent/verifiable-intent@main:spec/credential-format.md",
+      "kind": "github",
+      "label": "Verifiable Intent, \"Credential Format Specification\" (0.1-draft)",
+      "owner": "agent-intent",
+      "repo": "verifiable-intent",
+      "ref": "main",
+      "path": "spec/credential-format.md",
+      "commit": "ba1e409e989ba5167d5e614241dfc8f037a41dfd",
+      "changed": "2026-04-20",
+      "title": "Add risk_data, L2 aud/kid/iss, VCT versioning, constraint_policy, match_mode",
+      "version": "Version: 0.1-draft, Status: Draft",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "C2. Verifiable Intent issuer-signed keys"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:agent-intent/verifiable-intent@main:spec/design-rationale.md",
+      "kind": "github",
+      "label": "Verifiable Intent, \"Design Rationale\" (0.1-draft)",
+      "owner": "agent-intent",
+      "repo": "verifiable-intent",
+      "ref": "main",
+      "path": "spec/design-rationale.md",
+      "commit": "1236f6e1ad1cd8259961e7ed4a9f870fba62d66c",
+      "changed": "2026-04-18",
+      "title": "BREAKING: field alignment per AP2 schema updates",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "C2. Verifiable Intent issuer-signed keys"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:agent-intent/verifiable-intent@main:spec/security-model.md",
+      "kind": "github",
+      "label": "Verifiable Intent, \"Security Model and Threat Analysis\" (0.1-draft, Feb 18, 2026)",
+      "owner": "agent-intent",
+      "repo": "verifiable-intent",
+      "ref": "main",
+      "path": "spec/security-model.md",
+      "commit": "1236f6e1ad1cd8259961e7ed4a9f870fba62d66c",
+      "changed": "2026-04-18",
+      "title": "BREAKING: field alignment per AP2 schema updates",
+      "version": "Version: 0.1-draft, Status: Draft",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "A1. Planted instruction",
+            "A2. Malicious tool",
+            "B3. Fake seller",
+            "C1. Charge differs",
+            "C2. Split under the cap",
+            "D1. Replay",
+            "D2. Forged or edited approval",
+            "D3. Outlives itself",
+            "D4. Stolen credentials",
+            "D5. Fake agent",
+            "E2. Record changed"
+          ]
+        },
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "C2. Verifiable Intent issuer-signed keys"
+          ]
+        },
+        {
+          "tracker": "agent-payment-security",
+          "rows": [
+            "Mastercard Verifiable Intent"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:agentic-commerce-protocol/agentic-commerce-protocol@main:docs/mcp-binding.md",
+      "kind": "github",
+      "label": "Agentic Commerce Protocol, MCP binding (no date), \"Security Considerations\"",
+      "owner": "agentic-commerce-protocol",
+      "repo": "agentic-commerce-protocol",
+      "ref": "main",
+      "path": "docs/mcp-binding.md",
+      "commit": "7959abe0ad10ce60e84afd8810b7799f023f619c",
+      "changed": "2026-03-16",
+      "title": "fix: Reframe discovery RFC to use seller terminology (#176)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "D4. Stolen credentials"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:agentic-commerce-protocol/agentic-commerce-protocol@main:rfcs/rfc.agentic_checkout.md",
+      "kind": "github",
+      "label": "Agentic Commerce Protocol, \"RFC: Agentic Checkout\" (draft, header version 2026-01-16; the idempotency section quoted here is marked \"Unreleased\" in the RFC's change log, main branch)",
+      "owner": "agentic-commerce-protocol",
+      "repo": "agentic-commerce-protocol",
+      "ref": "main",
+      "path": "rfcs/rfc.agentic_checkout.md",
+      "commit": "d9efef33bbaaa5f0985e60eb5958e846895ab3bf",
+      "changed": "2026-04-24",
+      "title": "docs: add intervention_required to RFC error code documentation (#143)",
+      "version": "Version: 2026-01-16, Status: Draft",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "E1. Unclear retry"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:agentic-commerce-protocol/agentic-commerce-protocol@main:rfcs/rfc.delegate_authentication.md",
+      "kind": "github",
+      "label": "Agentic Commerce Protocol, \"RFC: Delegate Authentication API\" (draft, version 2026-01-28)",
+      "owner": "agentic-commerce-protocol",
+      "repo": "agentic-commerce-protocol",
+      "ref": "main",
+      "path": "rfcs/rfc.delegate_authentication.md",
+      "commit": "3a7bc1e5bb3cf82579bc2729c9fad0558f6f4c25",
+      "changed": "2026-02-26",
+      "title": "[SEP] Delegated Authentication: API contract for agent to merchant-specified authentication provide…",
+      "version": "Version: 2026-01-28, Status: Draft",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "D2. Forged or edited approval",
+            "D5. Fake agent"
+          ]
+        },
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "D3. Agentic Commerce Protocol delegate authentication"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:agentic-commerce-protocol/agentic-commerce-protocol@main:rfcs/rfc.delegate_payment.md",
+      "kind": "github",
+      "label": "Agentic Commerce Protocol, \"RFC: Delegate Payment API\" (draft, header version 2025-09-29; the idempotency section quoted here is marked \"Unreleased\" in the RFC's change log, main branch)",
+      "owner": "agentic-commerce-protocol",
+      "repo": "agentic-commerce-protocol",
+      "ref": "main",
+      "path": "rfcs/rfc.delegate_payment.md",
+      "commit": "b3b213d222d831e497d2dd87deffaae597793401",
+      "changed": "2026-02-13",
+      "title": "SEP: Mandatory Idempotency Requirements and Guarantees (#121)",
+      "version": "Version: 2025-09-29, Status: Draft",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "A3. Approver talked into yes",
+            "C1. Charge differs",
+            "D1. Replay",
+            "D2. Forged or edited approval",
+            "D3. Outlives itself"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:agentic-commerce-protocol/agentic-commerce-protocol@main:rfcs/rfc.discovery.md",
+      "kind": "github",
+      "label": "Agentic Commerce Protocol, discovery RFC (proposal, unreleased)",
+      "owner": "agentic-commerce-protocol",
+      "repo": "agentic-commerce-protocol",
+      "ref": "main",
+      "path": "rfcs/rfc.discovery.md",
+      "commit": "7641c7129a74cd9d6dac545236ffe98aa6725353",
+      "changed": "2026-04-16",
+      "title": "SEP: Add Cart Capability (#188)",
+      "version": "Status: Proposal",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "B3. Fake seller",
+            "D5. Fake agent"
+          ]
+        },
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "D3. Agentic Commerce Protocol delegate authentication"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:agentic-commerce-protocol/agentic-commerce-protocol@main:rfcs/rfc.payment_handlers.md",
+      "kind": "github",
+      "label": "Agentic Commerce Protocol, payment handlers RFC (draft)",
+      "owner": "agentic-commerce-protocol",
+      "repo": "agentic-commerce-protocol",
+      "ref": "main",
+      "path": "rfcs/rfc.payment_handlers.md",
+      "commit": "c167338527e6b5176749db379c9f266ff40ad515",
+      "changed": "2026-02-13",
+      "title": "Payment handler display order (merchant-suggested ordering) (#133)",
+      "version": "Version: 2026-01-22, Status: Draft",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "B1. Swapped payment details",
+            "E2. Record changed"
+          ]
+        },
+        {
+          "tracker": "agent-payment-security",
+          "rows": [
+            "Agentic Commerce Protocol"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:agentic-commerce-protocol/agentic-commerce-protocol@main:spec/2026-04-17/openapi/openapi.delegate_authentication.yaml",
+      "kind": "github",
+      "label": "Agentic Commerce Protocol, OpenAPI file for delegate authentication (specification folder 2026-04-17), header parameter \"Signature\"",
+      "owner": "agentic-commerce-protocol",
+      "repo": "agentic-commerce-protocol",
+      "ref": "main",
+      "path": "spec/2026-04-17/openapi/openapi.delegate_authentication.yaml",
+      "commit": "9abf303f48088d170503a54502d612b8b1997897",
+      "changed": "2026-04-17",
+      "title": "RELEASE: 2026-04-17 (#227)",
+      "version": "version: 2026-04-17",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "D3. Agentic Commerce Protocol delegate authentication"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:agentic-commerce-protocol/agentic-commerce-protocol@main:spec/2026-04-17/openapi/openapi.delegate_payment.yaml",
+      "kind": "github",
+      "label": "Agentic Commerce Protocol, delegate payment API (spec 2026-04-17)",
+      "owner": "agentic-commerce-protocol",
+      "repo": "agentic-commerce-protocol",
+      "ref": "main",
+      "path": "spec/2026-04-17/openapi/openapi.delegate_payment.yaml",
+      "commit": "17adf494cf8b4bcb41967a0386188b8103316d2f",
+      "changed": "2026-06-15",
+      "title": "fix: unwrap error envelope in released delegate_payment OpenAPI examples (#266)",
+      "version": "version: 2026-04-17",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-security",
+          "rows": [
+            "Agentic Commerce Protocol"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:benmcalillycreative/x402-trust-board@main:docs/payout-proof-spec.md",
+      "kind": "github",
+      "label": "Ben McAlilly, \"x402 Payout Proofs (draft)\" (status \"draft for discussion\", version x402payto1, repository version of Dec 25, 2026)",
+      "owner": "benmcalillycreative",
+      "repo": "x402-trust-board",
+      "ref": "main",
+      "path": "docs/payout-proof-spec.md",
+      "commit": "c7a1090842c2c32ffa97441076591924b69327ac",
+      "changed": "2026-12-24",
+      "title": "x402-trust-guard 0.20.0: check the site the agent asked, not the one the seller's reply names",
+      "version": "Version: x402payto1, Status: draft for discussion",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "B2. A payout address in the seller's DNS (x402 Payout Proofs draft)"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:cloudflare/cloudflare-docs@production:src/content/docs/ai-crawl-control/features/pay-per-crawl/use-pay-per-crawl-as-ai-owner/connect-to-stripe.mdx",
+      "kind": "github",
+      "label": "Cloudflare Docs, Pay Per Crawl, \"Connect Stripe\" (repository version of Dec 25, 2026)",
+      "owner": "cloudflare",
+      "repo": "cloudflare-docs",
+      "ref": "production",
+      "path": "src/content/docs/ai-crawl-control/features/pay-per-crawl/use-pay-per-crawl-as-ai-owner/connect-to-stripe.mdx",
+      "commit": "3a8e2169c31fc3d3f990d42c8effa008b1a3f29e",
+      "changed": "2026-04-23",
+      "title": "Added missing products & description frontmatter (#30248)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "A3. Cloudflare Web Bot Auth, with the IETF draft under it"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:cloudflare/cloudflare-docs@production:src/content/docs/ai-crawl-control/features/pay-per-crawl/use-pay-per-crawl-as-ai-owner/verify-ai-crawler.mdx",
+      "kind": "github",
+      "label": "Cloudflare Docs, Pay Per Crawl, \"Verify your AI crawler\" (repository version of Dec 25, 2026)",
+      "owner": "cloudflare",
+      "repo": "cloudflare-docs",
+      "ref": "production",
+      "path": "src/content/docs/ai-crawl-control/features/pay-per-crawl/use-pay-per-crawl-as-ai-owner/verify-ai-crawler.mdx",
+      "commit": "99ee5e4d831dfb8a3a4ca7110fbf0904695d269a",
+      "changed": "2026-12-18",
+      "title": "[Bots] Clarify bot verification requirements and add a reverse DNS validation page (#36589)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "A3. Cloudflare Web Bot Auth, with the IETF draft under it"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:cloudflare/cloudflare-docs@production:src/content/docs/ai-crawl-control/features/pay-per-crawl/use-pay-per-crawl-as-site-owner/manage-payouts.mdx",
+      "kind": "github",
+      "label": "Cloudflare Docs, Pay Per Crawl, \"Manage payouts\" (repository version of Dec 25, 2026)",
+      "owner": "cloudflare",
+      "repo": "cloudflare-docs",
+      "ref": "production",
+      "path": "src/content/docs/ai-crawl-control/features/pay-per-crawl/use-pay-per-crawl-as-site-owner/manage-payouts.mdx",
+      "commit": "3a8e2169c31fc3d3f990d42c8effa008b1a3f29e",
+      "changed": "2026-04-23",
+      "title": "Added missing products & description frontmatter (#30248)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "A3. Cloudflare Web Bot Auth, with the IETF draft under it"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:cloudflare/cloudflare-docs@production:src/content/docs/bots/concepts/bot/verified-bots/index.mdx",
+      "kind": "github",
+      "label": "Cloudflare Docs, \"Verified bots\" (repository version of Dec 25, 2026)",
+      "owner": "cloudflare",
+      "repo": "cloudflare-docs",
+      "ref": "production",
+      "path": "src/content/docs/bots/concepts/bot/verified-bots/index.mdx",
+      "commit": "d80fd767424cdc79ed79f3579b6e9f2e0b3ad910",
+      "changed": "2026-12-18",
+      "title": "[Bots] Describe My bots as a filter in the edit steps (#36620)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "A3. Cloudflare Web Bot Auth, with the IETF draft under it"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:decentralized-identity/kya-os-mcp@main:README.md",
+      "kind": "github",
+      "label": "Decentralized Identity Foundation, KYA-OS repository README (specification version 1.0.0; repository version of Dec 23, 2026)",
+      "owner": "decentralized-identity",
+      "repo": "kya-os-mcp",
+      "ref": "main",
+      "path": "README.md",
+      "commit": "cfc17c092a1220897f0f2e7b56444a2fd2ecd120",
+      "changed": "2026-12-22",
+      "title": "fix(middleware): refuse a call as unchecked while the kept grants cannot be read",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": []
+        }
+      ]
+    },
+    {
+      "key": "github:ethereum/ERCs@master:ERCS/erc-8004.md",
+      "kind": "github",
+      "label": "ERC-8004, \"Trustless Agents\" (status Draft, created Aug 13, 2025, file last changed Jan 25, 2026)",
+      "owner": "ethereum",
+      "repo": "ERCs",
+      "ref": "master",
+      "path": "ERCS/erc-8004.md",
+      "commit": "503591a6e80e6e1affdd6403341e25269141f046",
+      "changed": "2026-01-25",
+      "title": "Update ERC-8004: Updates from community feedback",
+      "version": "status: Draft",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "C1. ERC-8004 identity registry"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:google-agentic-commerce/AP2@main:code/sdk/schemas/ap2/payment_mandate.json",
+      "kind": "github",
+      "label": "AP2 (v0.2), SDK schema \"payment_mandate.json\", field \"payee\"",
+      "owner": "google-agentic-commerce",
+      "repo": "AP2",
+      "ref": "main",
+      "path": "code/sdk/schemas/ap2/payment_mandate.json",
+      "commit": "b4587ac1d055888a73b4b21750973cffba961793",
+      "changed": "2026-04-28",
+      "title": "feat: Release Ap2 v0.2 (#233)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "B3. AP2 merchant signature"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:google-agentic-commerce/AP2@main:docs/ap2/agent_authorization.md",
+      "kind": "github",
+      "label": "AP2 documentation (v0.2), \"Agent Authorization\"",
+      "owner": "google-agentic-commerce",
+      "repo": "AP2",
+      "ref": "main",
+      "path": "docs/ap2/agent_authorization.md",
+      "commit": "b4587ac1d055888a73b4b21750973cffba961793",
+      "changed": "2026-04-28",
+      "title": "feat: Release Ap2 v0.2 (#233)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "D2. AP2 user credential and user signature"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:google-agentic-commerce/AP2@main:docs/ap2/flows.md",
+      "kind": "github",
+      "label": "AP2 documentation, flows",
+      "owner": "google-agentic-commerce",
+      "repo": "AP2",
+      "ref": "main",
+      "path": "docs/ap2/flows.md",
+      "commit": "b4587ac1d055888a73b4b21750973cffba961793",
+      "changed": "2026-04-28",
+      "title": "feat: Release Ap2 v0.2 (#233)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "D2. AP2 user credential and user signature"
+          ]
+        },
+        {
+          "tracker": "agent-payment-security",
+          "rows": [
+            "Google's Agent Payments Protocol (AP2)"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:google-agentic-commerce/AP2@main:docs/ap2/implementation_considerations.md",
+      "kind": "github",
+      "label": "AP2 documentation, implementation considerations",
+      "owner": "google-agentic-commerce",
+      "repo": "AP2",
+      "ref": "main",
+      "path": "docs/ap2/implementation_considerations.md",
+      "commit": "b4587ac1d055888a73b4b21750973cffba961793",
+      "changed": "2026-04-28",
+      "title": "feat: Release Ap2 v0.2 (#233)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "D1. Replay",
+            "D3. Outlives itself",
+            "D5. Fake agent"
+          ]
+        },
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "D2. AP2 user credential and user signature"
+          ]
+        },
+        {
+          "tracker": "agent-payment-security",
+          "rows": [
+            "Google's Agent Payments Protocol (AP2)"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:google-agentic-commerce/AP2@main:docs/ap2/payment_mandate.md",
+      "kind": "github",
+      "label": "AP2 documentation, payment mandate",
+      "owner": "google-agentic-commerce",
+      "repo": "AP2",
+      "ref": "main",
+      "path": "docs/ap2/payment_mandate.md",
+      "commit": "b4587ac1d055888a73b4b21750973cffba961793",
+      "changed": "2026-04-28",
+      "title": "feat: Release Ap2 v0.2 (#233)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "B1. Swapped payment details",
+            "C1. Charge differs",
+            "C2. Split under the cap"
+          ]
+        },
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "D2. AP2 user credential and user signature"
+          ]
+        },
+        {
+          "tracker": "agent-payment-security",
+          "rows": [
+            "Google's Agent Payments Protocol (AP2)"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:google-agentic-commerce/AP2@main:docs/ap2/security_and_privacy_considerations.md",
+      "kind": "github",
+      "label": "AP2 documentation, security and privacy considerations",
+      "owner": "google-agentic-commerce",
+      "repo": "AP2",
+      "ref": "main",
+      "path": "docs/ap2/security_and_privacy_considerations.md",
+      "commit": "b4587ac1d055888a73b4b21750973cffba961793",
+      "changed": "2026-04-28",
+      "title": "feat: Release Ap2 v0.2 (#233)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "A1. Planted instruction",
+            "B3. Fake seller",
+            "C1. Charge differs",
+            "C3. Budget race",
+            "D2. Forged or edited approval",
+            "D4. Stolen credentials"
+          ]
+        },
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "B3. AP2 merchant signature",
+            "D2. AP2 user credential and user signature"
+          ]
+        },
+        {
+          "tracker": "agent-payment-security",
+          "rows": [
+            "Google's Agent Payments Protocol (AP2)"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:google-agentic-commerce/AP2@main:docs/ap2/specification.md",
+      "kind": "github",
+      "label": "AP2, \"Agentic Payment Protocol (v0.2)\" specification",
+      "owner": "google-agentic-commerce",
+      "repo": "AP2",
+      "ref": "main",
+      "path": "docs/ap2/specification.md",
+      "commit": "b4587ac1d055888a73b4b21750973cffba961793",
+      "changed": "2026-04-28",
+      "title": "feat: Release Ap2 v0.2 (#233)",
+      "version": "v0.2",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "A2. Malicious tool",
+            "A3. Approver talked into yes",
+            "C3. Budget race",
+            "D3. Outlives itself",
+            "E1. Unclear retry",
+            "E2. Record changed"
+          ]
+        },
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "B3. AP2 merchant signature",
+            "D2. AP2 user credential and user signature"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:worldcoin/agentkit@main:README.md",
+      "kind": "github",
+      "label": "World, AgentKit repository README (package versions 0.2.0 and 0.2.1; last changed Oct 21, 2026)",
+      "owner": "worldcoin",
+      "repo": "agentkit",
+      "ref": "main",
+      "path": "README.md",
+      "commit": "567cd39d178498a70acbd54f1ed71cce50b8af58",
+      "changed": "2026-10-20",
+      "title": "docs: mark repository as deprecated (#44)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "D4. World AgentKit and AgentBook"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:worldcoin/agentkit@main:cli/REGISTRATION.md",
+      "kind": "github",
+      "label": "World, AgentKit, \"Register an Agent Wallet with AgentBook\" (package version 0.2.0)",
+      "owner": "worldcoin",
+      "repo": "agentkit",
+      "ref": "main",
+      "path": "cli/REGISTRATION.md",
+      "commit": "434407c73a783591af2bc6d81daa783732a5a1dd",
+      "changed": "2026-04-29",
+      "title": "Add AgentKit pre-payment fetch ergonomics (#24)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "D4. World AgentKit and AgentBook"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:worldcoin/agentkit@main:x402/DOCS.md",
+      "kind": "github",
+      "label": "World, AgentKit, \"AgentKit Extension\" for x402 (package version 0.2.1)",
+      "owner": "worldcoin",
+      "repo": "agentkit",
+      "ref": "main",
+      "path": "x402/DOCS.md",
+      "commit": "2af1db4eeb714c43f1dd5ee1368ad2376fb34adb",
+      "changed": "2026-06-22",
+      "title": "fix: verify SCA signatures on signed chain (#32)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "D4. World AgentKit and AgentBook"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:x402-foundation/x402@main:docs/core-concepts/client-server.md",
+      "kind": "github",
+      "label": "x402 Foundation documentation, \"Client / Server\" (no date)",
+      "owner": "x402-foundation",
+      "repo": "x402",
+      "ref": "main",
+      "path": "docs/core-concepts/client-server.md",
+      "commit": "b76751b108605fe958fd99c6c0014dc8e608f02f",
+      "changed": "2026-12-06",
+      "title": "docs: use PAYMENT-REQUIRED header on client-server page (#4604)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "E1. Unclear retry"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:x402-foundation/x402@main:docs/faq.md",
+      "kind": "github",
+      "label": "x402 Foundation, FAQ",
+      "owner": "x402-foundation",
+      "repo": "x402",
+      "ref": "main",
+      "path": "docs/faq.md",
+      "commit": "130e0e8076ad21dbcd2ce16bb3829b42b91042f8",
+      "changed": "2026-12-18",
+      "title": "docs: point to SDK Features instead of naming SDKs in prose (#4813)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "C1. Charge differs",
+            "D2. Forged or edited approval",
+            "D4. Stolen credentials"
+          ]
+        },
+        {
+          "tracker": "agent-payment-security",
+          "rows": [
+            "x402"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:x402-foundation/x402@main:docs/getting-started/quickstart-for-buyers.mdx",
+      "kind": "github",
+      "label": "x402 Foundation documentation, \"Quickstart for buyers\" (no date)",
+      "owner": "x402-foundation",
+      "repo": "x402",
+      "ref": "main",
+      "path": "docs/getting-started/quickstart-for-buyers.mdx",
+      "commit": "45b8b5edaa2473b4c9c1de91a360992dda5f02a4",
+      "changed": "2026-12-22",
+      "title": "Update docs/getting-started/quickstart-for-buyers.mdx (#4874)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "C1. Charge differs",
+            "C2. Split under the cap",
+            "C3. Budget race"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:x402-foundation/x402@main:docs/guides/mcp-server-with-x402.mdx",
+      "kind": "github",
+      "label": "x402 Foundation documentation, guide \"MCP server with x402\" (no date)",
+      "owner": "x402-foundation",
+      "repo": "x402",
+      "ref": "main",
+      "path": "docs/guides/mcp-server-with-x402.mdx",
+      "commit": "aa711d1750204dc453800712806547a84915278c",
+      "changed": "2026-10-27",
+      "title": "Update docs/guides/mcp-server-with-x402.mdx (#3869)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "A1. Planted instruction",
+            "A2. Malicious tool",
+            "B1. Swapped payment details"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:x402-foundation/x402@main:specs/extensions/extension-offer-and-receipt.md",
+      "kind": "github",
+      "label": "x402 Foundation, \"Offer and Receipt Extension\" (optional, version 0.6, Feb 4, 2026)",
+      "owner": "x402-foundation",
+      "repo": "x402",
+      "ref": "main",
+      "path": "specs/extensions/extension-offer-and-receipt.md",
+      "commit": "7a540555acb798e0039f2728685455019ee42665",
+      "changed": "2026-12-23",
+      "title": "feat(extensions): support the optional jwk header in offer/receipt JWS (#4811)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "B3. Fake seller",
+            "E2. Record changed"
+          ]
+        },
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "B1. x402 offer-and-receipt extension"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:x402-foundation/x402@main:specs/extensions/http-message-signatures.md",
+      "kind": "github",
+      "label": "x402 Foundation, extension \"http-message-signatures\" (optional, no date), \"Summary\"",
+      "owner": "x402-foundation",
+      "repo": "x402",
+      "ref": "main",
+      "path": "specs/extensions/http-message-signatures.md",
+      "commit": "2a690c7e041d167eb8c78baa97ba433b452a0d34",
+      "changed": "2026-04-15",
+      "title": "feat: add batch-settlement payment scheme and Cloudflare network specification (#1145)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "D5. Fake agent"
+          ]
+        },
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "A5. x402 http-message-signatures extension",
+            "B6. x402 server-signed responses"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:x402-foundation/x402@main:specs/extensions/sign-in-with-x.md",
+      "kind": "github",
+      "label": "x402 Foundation, \"Extension: sign-in-with-x\" (no version or date in the file; repository last changed Dec 23, 2026)",
+      "owner": "x402-foundation",
+      "repo": "x402",
+      "ref": "main",
+      "path": "specs/extensions/sign-in-with-x.md",
+      "commit": "c2612d31e7d93c035acaff8bc72575f4716ba691",
+      "changed": "2026-08-13",
+      "title": "fix(ts): bind SIWX client challenge to the request origin (#3133)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "A4. x402 sign-in-with-x extension"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:x402-foundation/x402@main:specs/schemes/exact/scheme_exact.md",
+      "kind": "github",
+      "label": "x402 Foundation, \"Scheme: exact\" (v1.3, Oct 26, 2026), \"Duplicate delivery\"",
+      "owner": "x402-foundation",
+      "repo": "x402",
+      "ref": "main",
+      "path": "specs/schemes/exact/scheme_exact.md",
+      "commit": "b56fe0f98045568fc7a8a38ffdb67bdac966b67e",
+      "changed": "2026-12-16",
+      "title": "docs(specs): add exact transaction-proof asset transfer method (#4545)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "D1. Replay"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:x402-foundation/x402@main:specs/schemes/exact/scheme_exact_evm.md",
+      "kind": "github",
+      "label": "x402 Foundation, \"Scheme: exact on EVM\"",
+      "owner": "x402-foundation",
+      "repo": "x402",
+      "ref": "main",
+      "path": "specs/schemes/exact/scheme_exact_evm.md",
+      "commit": "b56fe0f98045568fc7a8a38ffdb67bdac966b67e",
+      "changed": "2026-12-16",
+      "title": "docs(specs): add exact transaction-proof asset transfer method (#4545)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "B1. Swapped payment details"
+          ]
+        },
+        {
+          "tracker": "agent-payment-security",
+          "rows": [
+            "x402"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:x402-foundation/x402@main:specs/schemes/upto/scheme_upto.md",
+      "kind": "github",
+      "label": "x402 Foundation, \"Scheme: upto\" (no version shown in the file)",
+      "owner": "x402-foundation",
+      "repo": "x402",
+      "ref": "main",
+      "path": "specs/schemes/upto/scheme_upto.md",
+      "commit": "dfd7fbdedb00007ac66fe1541a4bfb7400fabc1b",
+      "changed": "2026-12-17",
+      "title": "docs(specs): add upto scheme spec for Casper Network (#4158)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "D3. Outlives itself"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:x402-foundation/x402@main:specs/transports-v2/http.md",
+      "kind": "github",
+      "label": "x402 Foundation, \"Transport: HTTP\" (version 2 transports; repository last changed Dec 23, 2026)",
+      "owner": "x402-foundation",
+      "repo": "x402",
+      "ref": "main",
+      "path": "specs/transports-v2/http.md",
+      "commit": "1c627b6c3ea76aece1415ea39b725842747eef8a",
+      "changed": "2026-12-22",
+      "title": "fix(core): warn when the PAYMENT-REQUIRED header is too large (#3805)",
+      "version": null,
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "B6. x402 server-signed responses"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "github:x402-foundation/x402@main:specs/x402-specification-v2.md",
+      "kind": "github",
+      "label": "x402 Foundation, \"X402 Protocol Specification\" (protocol version 2, v2.0 of Dec 9, 2025), \"Document Scope\"",
+      "owner": "x402-foundation",
+      "repo": "x402",
+      "ref": "main",
+      "path": "specs/x402-specification-v2.md",
+      "commit": "b56fe0f98045568fc7a8a38ffdb67bdac966b67e",
+      "changed": "2026-12-16",
+      "title": "docs(specs): add exact transaction-proof asset transfer method (#4545)",
+      "version": "Protocol Version: 2",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "C2. Split under the cap",
+            "C3. Budget race",
+            "D1. Replay",
+            "D3. Outlives itself",
+            "E1. Unclear retry"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "ietf:draft-hawkins-x402-dns-discovery",
+      "kind": "ietf",
+      "label": "W. D. Hawkins, \"Discovering x402 Payment Capability via DNS and a Well-Known URI\", draft-hawkins-x402-dns-discovery-03 (individual Internet-Draft, 23 August 2026, expires 24 February 2027)",
+      "name": "draft-hawkins-x402-dns-discovery",
+      "cited_revisions": [
+        "03"
+      ],
+      "revision": "03",
+      "changed": "2026-08-23",
+      "state": "Active",
+      "expires": "2027-02-24",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": []
+        }
+      ]
+    },
+    {
+      "key": "ietf:draft-ietf-webbotauth-httpsig-protocol",
+      "kind": "ietf",
+      "label": "IETF Web Bot Auth working group, draft-ietf-webbotauth-httpsig-protocol-01 (29 October 2026, expires 2 May 2027)",
+      "name": "draft-ietf-webbotauth-httpsig-protocol",
+      "cited_revisions": [],
+      "revision": "01",
+      "changed": "2026-10-29",
+      "state": "Active",
+      "expires": "2027-05-02",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "A3. Cloudflare Web Bot Auth, with the IETF draft under it"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "ietf:draft-skyfire-oauth-kyapay-token",
+      "kind": "ietf",
+      "label": "Skyfire, \"KYAPay Token\", draft-skyfire-oauth-kyapay-token-04 (individual Internet-Draft, 16 November 2026, expires 20 May 2027)",
+      "name": "draft-skyfire-oauth-kyapay-token",
+      "cited_revisions": [
+        "04"
+      ],
+      "revision": "04",
+      "changed": "2026-11-16",
+      "state": "Active",
+      "expires": "2027-05-20",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [
+            "C3. Skyfire KYAPay"
+          ]
+        }
+      ]
+    }
+  ],
+  "proposals": [
+    {
+      "key": "github:x402-foundation/x402#4524",
+      "kind": "pull",
+      "owner": "x402-foundation",
+      "repo": "x402",
+      "number": 4524,
+      "state": "open",
+      "title": "spec: add payout-proof extension (prove payTo belongs to the seller's domain)",
+      "updated": "2026-12-27",
+      "ok": true,
+      "last_read": "2026-12-27T12:24:15Z"
+    }
+  ]
+}
