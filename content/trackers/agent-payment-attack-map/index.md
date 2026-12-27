@@ -9,6 +9,7 @@ report: agent-payments-what-stops-each-attack
 read_more:
   - /trackers/agent-payment-security/
   - /trackers/agent-spending-limits/
+  - /trackers/agent-payment-identity/
   - /writing/build-note-six-attacks-against-my-own-payout-prototype/
 ---
 
