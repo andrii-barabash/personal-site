@@ -403,14 +403,26 @@ two hand-kept lists; the page has no script.
   hand-kept link, not taken from a reply. A quoted title goes through the
   site's wording checks like any other text: one that trips them fails the
   job's checks, and that run's data is not published.
-- **The daily job does not write to the repository yet.**
-  `.github/workflows/watch.yml` runs every day at 09:41 UTC with read-only
-  permissions. It uploads `data/watch.json` as the run's `watch-data` artifact
-  (kept 30 days), writes a summary of what changed since the run before
-  (documents, expiry dates and proposals), and then runs the tests, the build
-  and the checks on that data. Its commit step is commented out. When Andrii
-  turns it on, the job may commit `data/watch.json` and nothing else, and only
-  after `npm run build` and `npm run check` pass.
+- **The daily job commits one file** (turned on by Andrii on 2026-12-27).
+  `.github/workflows/watch.yml` runs every day at 09:41 UTC. It reads the
+  sources, writes `data/watch.json` with a summary of what changed since the
+  file in the repository (documents, expiry dates and proposals), uploads the
+  file as the run's `watch-data` artifact (kept 30 days), and runs the tests,
+  the build and the checks on that data. Only then may it commit, and the
+  commit is the one exception to "nothing reaches main without Andrii's
+  merge":
+  - it commits `data/watch.json` and nothing else; if any other file changed,
+    the step fails and nothing is committed;
+  - a failed test, build or check stops the job before the commit;
+  - a run started by hand never commits;
+  - it never commits between 9:00 and 17:00 on a weekday in New York: a run
+    GitHub starts that late leaves the file for the next day.
+
+  A push made with the job's own token doesn't start other workflows.
+  Cloudflare Pages builds from the push itself. The GitHub Pages mirror runs
+  after the job through a `workflow_run` trigger. IndexNow is not pinged for
+  these commits. To turn the commit off again, delete the step and set
+  `contents: read`.
 - **Three files for readers who don't visit the page** (added 2026-12-26,
   `templates/watch-files.mjs`, $0). The build writes them from the same view
   the page is made from, so they can't say anything the page doesn't:

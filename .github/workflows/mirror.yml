@@ -1,5 +1,5 @@
 # Publishes the site to GitHub Pages, the mirror (backup host), on every push
-# to main. Cloudflare Pages, the primary host, builds on its own from the same
+# to main, and after the daily watch job. Cloudflare Pages, the primary host, builds on its own from the same
 # push. See "Hosting" and "Switch to the mirror" in the README.
 
 name: Mirror on GitHub Pages
@@ -7,6 +7,11 @@ name: Mirror on GitHub Pages
 on:
   push:
     branches: [main]
+  # The daily watch job commits data/watch.json with its own token, and a push
+  # made that way doesn't start this workflow. So it also runs after that job.
+  workflow_run:
+    workflows: ["Watch page"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -20,6 +25,8 @@ concurrency:
 
 jobs:
   build:
+    # After the watch job: only when it succeeded on its daily schedule, the one case in which it may have committed.
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'schedule')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

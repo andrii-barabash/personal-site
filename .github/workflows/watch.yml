@@ -1,10 +1,13 @@
 # Every day, reads the last change to each specification file and draft the
 # trackers cite, and the state of each proposal on the hand-kept list
-# data/watch-proposals.json (scripts/watch.mjs), and keeps the result,
-# data/watch.json, as this run's artifact, with a summary of what changed since
-# the run before.
-# It writes nothing to the repository: the commit step at the end is commented
-# out and stays off until Andrii turns it on. See "Watch page" in the README.
+# data/watch-proposals.json (scripts/watch.mjs), and writes the result to
+# data/watch.json, with a summary of what changed since the last reading.
+#
+# This is the one job that may commit to main without Andrii's "merge", an
+# exception he agreed to and turned on on 2026-12-27. It commits one file,
+# data/watch.json, and nothing else, and only after the site has built and
+# passed its checks with that file. A run started by hand never commits. See
+# "Watch page" in the README.
 
 name: Watch page
 
@@ -14,9 +17,10 @@ on:
     - cron: "41 9 * * *"
   workflow_dispatch:
 
-# Read only. The token is used to read public repositories through GitHub's API.
+# The token reads public repositories through GitHub's API and pushes the one
+# commit this job is allowed to make.
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: watch
@@ -32,34 +36,18 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      # While nothing is committed, the last run's data file travels in the
-      # Actions cache, so each run can say what changed since the one before
-      # and a source that can't be read keeps its last good state. Once the
-      # commit step is on, the file in the repository does this job.
-      - name: Get the last run's data
-        uses: actions/cache/restore@v5
-        with:
-          path: ~/watch-last
-          key: watch-data-${{ github.run_id }}
-          restore-keys: watch-data-
       - name: Read the sources
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          previous="$HOME/watch-last/watch.json"
-          [ -f "$previous" ] || previous=data/watch.json
-          node scripts/watch.mjs --previous "$previous" --out data/watch.json
-          mkdir -p "$HOME/watch-last" && cp data/watch.json "$HOME/watch-last/watch.json"
+        # The file in the repository is the last reading: the run says what
+        # changed since it, and a source that can't be read keeps its last
+        # good state from it.
+        run: node scripts/watch.mjs --previous data/watch.json --out data/watch.json
       - uses: actions/upload-artifact@v7
         with:
           name: watch-data
           path: data/watch.json
           retention-days: 30
-      - name: Keep the data for the next run
-        uses: actions/cache/save@v5
-        with:
-          path: ~/watch-last
-          key: watch-data-${{ github.run_id }}
       # Would the site still build and pass its checks with this data? A run
       # that fails here is a run whose data must not be published.
       - run: npm ci
@@ -67,35 +55,36 @@ jobs:
       - run: npm run build
       - run: npm run check -- --skip-clone --skip-lighthouse --deploy
 
-      # ------------------------------------------------------------------
-      # OFF. This step stays commented out until Andrii turns it on, after
-      # the trial week. Nothing reaches main without his "merge", and this is
-      # the one narrow exception he agreed to: this job may commit
-      # data/watch.json and nothing else, and only when `npm run build` and
-      # `npm run check` have passed (the steps above; a failure there stops
-      # the job before it gets here).
-      #
-      # To turn it on: uncomment the step, and change `contents: read` at the
-      # top to `contents: write`. Before that, decide one thing: a push made
-      # with this job's token does not start other workflows, so the GitHub
-      # Pages mirror and the IndexNow ping would not run for these commits
-      # (Cloudflare Pages builds from the push itself).
-      #
-      # - name: Commit data/watch.json, and only that
-      #   run: |
-      #     git add --intent-to-add data/watch.json
-      #     if [ -n "$(git status --porcelain | grep -v ' data/watch.json$')" ]; then
-      #       echo "Something other than data/watch.json changed; nothing is committed."
-      #       git status --porcelain
-      #       exit 1
-      #     fi
-      #     if git diff --quiet -- data/watch.json; then
-      #       echo "data/watch.json did not change."
-      #       exit 0
-      #     fi
-      #     git config user.name "github-actions[bot]"
-      #     git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      #     git add data/watch.json
-      #     git commit -m "Watch page: data read on $(date -u +%F)"
-      #     git push origin HEAD:main
-      # ------------------------------------------------------------------
+      # The one commit this job may make. It runs only when every step above
+      # passed, only on the daily schedule (never when the job is started by
+      # hand), and never between 9:00 and 17:00 on a weekday in New York: a
+      # run GitHub starts that late leaves the file for the next day.
+      # A push made with this job's token doesn't start other workflows.
+      # Cloudflare Pages builds from the push itself; the GitHub Pages mirror
+      # follows this job through its own `workflow_run` trigger; IndexNow is
+      # not pinged for these commits.
+      - name: Commit data/watch.json, and only that
+        if: github.event_name == 'schedule'
+        run: |
+          day=$(TZ=America/New_York date +%u)
+          hour=$(TZ=America/New_York date +%-H)
+          if [ "$day" -le 5 ] && [ "$hour" -ge 9 ] && [ "$hour" -lt 17 ]; then
+            echo "It is a weekday between 9:00 and 17:00 in New York; nothing is committed."
+            exit 0
+          fi
+          git add --intent-to-add data/watch.json
+          other=$(git status --porcelain | grep -v ' data/watch.json$' || true)
+          if [ -n "$other" ]; then
+            echo "Something other than data/watch.json changed; nothing is committed."
+            echo "$other"
+            exit 1
+          fi
+          if git diff --quiet -- data/watch.json; then
+            echo "data/watch.json did not change."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/watch.json
+          git commit -m "Watch page: data read on $(date -u +%F)"
+          git push origin HEAD:main
