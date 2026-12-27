@@ -78,6 +78,10 @@ read_more:
 
 ## What changed
 
+### December 27, 2026
+
+- **Re-read: x402.** Both of its sources changed after December 13: "Scheme: exact on EVM" on December 16, which added a fourth way to pay where the buyer sends the transfer itself, and the FAQ on December 18. Both were read again on December 27, 2026. Every quoted line is still there and no answer in the row changed. The other rows keep their dates.
+
 ### December 26, 2026
 
 - **Added: Stripe Vault for agents**, introduced on December 18, 2026 and in private preview. Its sources were read on December 26, 2026. The other rows were last checked on December 13.
@@ -138,8 +142,8 @@ read_more:
 [^visa-vic-concepts]: Visa Developer, Visa Intelligent Commerce concepts, read Dec 13, 2026: https://developer.visa.com/docs/visa-intelligent-commerce/concepts
 [^visa-vic-apis]: Visa Developer, Visa Intelligent Commerce agent APIs and workflows, read Dec 13, 2026: https://developer.visa.com/docs/visa-intelligent-commerce/vic-agent-apis-and-workflows
 [^visa-tap-spec]: Visa Developer, Trusted Agent Protocol specifications, read Dec 13, 2026: https://developer.visa.com/docs/trusted-agent-protocol/trusted-agent-protocol-specifications
-[^x402-faq]: x402 Foundation, FAQ, read Dec 13, 2026: https://github.com/x402-foundation/x402/blob/main/docs/faq.md
-[^x402-exact]: x402 Foundation, "Scheme: exact on EVM", read Dec 13, 2026: https://github.com/x402-foundation/x402/blob/main/specs/schemes/exact/scheme_exact_evm.md
+[^x402-faq]: x402 Foundation, FAQ, read Dec 27, 2026: https://github.com/x402-foundation/x402/blob/main/docs/faq.md
+[^x402-exact]: x402 Foundation, "Scheme: exact on EVM", read Dec 27, 2026: https://github.com/x402-foundation/x402/blob/main/specs/schemes/exact/scheme_exact_evm.md
 [^acp-arch]: Agentic Commerce Protocol, architecture, read Dec 13, 2026: https://www.agenticcommerce.dev/docs/concepts/architecture
 [^acp-security]: Agentic Commerce Protocol, security, read Dec 13, 2026: https://www.agenticcommerce.dev/docs/concepts/security
 [^acp-payments]: Agentic Commerce Protocol, payments reference, read Dec 13, 2026: https://www.agenticcommerce.dev/docs/reference/payments
