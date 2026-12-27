@@ -11,6 +11,7 @@ read_more:
   - /trackers/agent-spending-limits/
   - /trackers/agent-payment-identity/
   - /writing/build-note-six-attacks-against-my-own-payout-prototype/
+  - /writing/build-note-a-first-payout-to-a-new-address-waits-for-my-yes/
 ---
 
 *A map of 16 attacks on AI agent payments and what stops each one. For every attack the table shows who has shown it in public, what five protocols' own documents say stops it, and how my own test agent did against it. The five are Google's Agent Payments Protocol (AP2), Mastercard's Verifiable Intent, Visa Intelligent Commerce with the Trusted Agent Protocol, x402 and the Agentic Commerce Protocol. Every protocol cell starts from a quote from that protocol's own documents, or says "Not stated". "Not stated" means the document is silent. It never means that a protocol is unsafe. There are no ratings and no rankings on this page. The table is re-checked every month and when a specification changes. This page describes what the sources say. It isn't legal or security advice.*
