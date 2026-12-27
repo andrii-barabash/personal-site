@@ -90,8 +90,29 @@ ${citedBy(p.bearsOn).replace('<p>Cited by ', '<p>Bears on ')}`;
       };
     });
 
+  const papers = (view.papers ?? []).map((paper) => {
+    const html = `<p><a href="${esc(paper.links.document)}">${esc(paper.label)}</a> (arXiv:${esc(paper.id)}) is at <a href="${esc(paper.links.change)}">version ${paper.version}</a>, dated ${dayText(paper.changed)}${paper.version > 1 ? `. It was first posted on ${dayText(paper.first)}` : ''}.</p>${paper.ok ? '' : `\n<p>This paper could not be read in the last run. This is the version on ${dayText(paper.lastRead)}, the last day it was read.</p>`}
+${citedBy(paper.citedBy)}${paper.citedBy
+      .filter((c) => c.changedSince)
+      .map((c) => `\n<p>This version is dated after <a href="${esc(url(c.path))}">${esc(c.title)}</a> read the paper on ${dayText(c.read)}, so its ${c.rows.length === 1 ? 'row is' : 'rows are'} due a second reading. A new version doesn't mean a quoted line changed.</p>`)
+      .join('')}
+<p>Read by code from public sources, not reviewed line by line: <a href="${esc(page)}#how-this-page-is-made">how this is made</a>.</p>`;
+    return {
+      date: paper.changed,
+      xml: `<entry>
+<title>${esc(`${paper.label}: version ${paper.version}, ${dayText(paper.changed)}`)}</title>
+<link rel="alternate" type="text/html" href="${esc(paper.links.change)}"/>
+<id>${esc(`${page}#${encodeURIComponent(paper.key)}@v${paper.version}`)}</id>
+<published>${stamp(paper.changed)}</published>
+<updated>${stamp(paper.changed)}</updated>
+<category term="Paper on arXiv"/>
+<content type="html">${esc(html)}</content>
+</entry>`,
+    };
+  });
+
   // Newest first; the order within a day is the page's own.
-  const entries = [...documents, ...proposals].map((e, i) => ({ ...e, i })).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.i - b.i));
+  const entries = [...documents, ...proposals, ...papers].map((e, i) => ({ ...e, i })).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : a.i - b.i));
 
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
@@ -144,7 +165,7 @@ export function watchData(site, view) {
     how_to_cite: watchCitation(site, view),
     license: { name: WATCH_LICENSE.name, url: WATCH_LICENSE.url, not_covered: QUOTED_WORDS },
     about:
-      "Made by code from GitHub's record of commits, pull requests and issues, and from the IETF Datatracker. Not reviewed line by line. A title or a version line is a quotation in its author's own words. Dates are in UTC. Not legal or security advice.",
+      "Made by code from GitHub's record of commits, pull requests and issues, from the IETF Datatracker, and from arXiv's record of each paper's versions. Not reviewed line by line. A title or a version line is a quotation in its author's own words. Dates are in UTC. Not legal or security advice.",
     disclosure: site.disclosure,
     this_week:
       strip.state === 'ok'
@@ -174,6 +195,20 @@ export function watchData(site, view) {
       last_read: line.lastRead,
       cited_by: readersOf(site, line.citedBy),
     })),
+    papers: (view.papers ?? []).map((paper) => ({
+      title_as_the_tracker_gives_it: paper.label,
+      arxiv_id: paper.id,
+      url: paper.links.document,
+      version: paper.version,
+      version_dated: paper.changed,
+      first_posted: paper.first,
+      version_url: paper.links.change,
+      versions_named_by_tracker_notes: paper.citedVersions,
+      read_in_last_run: paper.ok,
+      last_read: paper.lastRead,
+      cited_by: readersOf(site, paper.citedBy),
+    })),
+    papers_not_read_yet: (view.papersUnread ?? []).map((paper) => ({ title_as_the_tracker_gives_it: paper.label, arxiv_id: paper.id, url: paper.links.document, cited_by: trackersOf(site, paper.citedBy) })),
     documents_not_read_yet: view.unread.map((item) => ({ ...documentOf(site, item), cited_by: trackersOf(site, item.citedBy) })),
     sources_this_page_does_not_read: view.outOfReach,
     dates: { counted_from: view.today, coming: view.dated.coming.map((d) => dateOf(site, d)), passed: view.dated.passed.map((d) => dateOf(site, d)) },

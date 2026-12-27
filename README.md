@@ -118,7 +118,7 @@ still go live. Run locally and before a pull request, it fails.
 | GitHub Pages | Mirror (backup host) | $0 a month on a public repo |
 | [IndexNow](https://www.indexnow.org/) | Tells Bing and other search engines which pages changed, after each deploy | $0, no account |
 | GitHub Actions and `pdftotext` (Ubuntu's `poppler-utils`) | The weekly source check (see [Source watch](#source-watch)) | $0 a month on a public repo |
-| GitHub Actions, GitHub's REST API and the IETF Datatracker's public API | The daily read for the watch page (see [Watch page](#watch-page)); no account, the job's own read-only token | $0 a month on a public repo |
+| GitHub Actions, GitHub's REST API, the IETF Datatracker's public API and arXiv's public API (one request a day) | The daily read for the watch page (see [Watch page](#watch-page)); no account, the job's own read-only token | $0 a month on a public repo |
 | `andriibarabash.com` at Squarespace Domains | The domain | The yearly renewal fee Andrii already pays |
 
 The font files are IBM's own Latin1 WOFF2 files, unmodified, copied from the
@@ -425,6 +425,28 @@ two hand-kept lists; the page has no script.
   after the job through a `workflow_run` trigger. IndexNow is not pinged for
   these commits. To turn the commit off again, delete the step and set
   `contents: read`.
+- **Research the trackers cite** (added 2026-12-27, $0). A tracker note that
+  links to a paper on arXiv (`arxiv.org/abs/<number>`, with or without a
+  version) puts that paper on the list. Once a day the job asks arXiv's public
+  API for all of them in one request (`export.arxiv.org/api/query?id_list=...`)
+  and keeps three things per paper under `papers` in `data/watch.json`: the
+  number of the current version, the day that version is dated and the day of
+  the first one. Titles and abstracts are not kept: the page shows the title
+  my tracker's note gives. A paper the reply leaves out, or whose entry makes
+  no sense (version 1 with two dates, a version dated before the first), keeps
+  the last version that was read and is marked as not read today; a paper never
+  read shows no version. The page lists them newest version first under
+  "Research the trackers cite", says when a note still names an older version
+  ("arXiv 2605.11781 v1" in the note, or `v1` in its link), and a paper whose
+  current version is dated after a tracker read it goes into "Changed since a
+  tracker read it" by the rule below. The feed and the data file carry the
+  papers; the CSV stays the documents. Papers are not counted in "this week"
+  or in the number of documents. Check 22: every cited paper is on the page
+  once, with the data file's version and days, a link to the paper and to that
+  version, and nothing else from outside. Tests: `test/watch-papers.test.mjs`.
+  arXiv could not be reached where this was built, so the reply's shape is
+  tested from a saved example; read the first run's summary ("Papers on
+  arXiv").
 - **Changed since a tracker read it** (added 2026-12-27, $0). Every tracker
   note says when its source was read ("read Dec 25, 2026"), and the data file
   says when each document last changed. `scripts/watch.mjs` reads the day from
