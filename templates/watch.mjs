@@ -16,6 +16,15 @@ export const WATCH_TITLE = 'Agent payments: what changed';
 export const UNREAD_WORDS = 'Could not be read today';
 export const NO_DATA_WORDS = 'No data yet';
 
+/** The page's three files (templates/watch-files.mjs), made only once the page has data. */
+export const WATCH_FEED = '/watch/feed.xml';
+export const WATCH_JSON = '/watch/watch.json';
+export const WATCH_CSV = '/watch/watch.csv';
+/** The license for the data file and the CSV: the same one as the trackers' tables. */
+export const WATCH_LICENSE = { name: 'CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/' };
+/** What the license doesn't cover, said wherever the license is named. */
+export const QUOTED_WORDS = "The titles and version lines they quote are their authors' own words and are not covered.";
+
 export const STALE_DAYS = 3; // older than this on the day of the build, the data gives no numbers for "this week"
 export const WEEK_DAYS = 7; // "this week": the day of the last read and the six days before it
 export const SOON_DAYS = 30; // dates counted as coming soon, from the day of the build
@@ -36,6 +45,11 @@ const shortDay = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.s
 const day = (iso) => `<time datetime="${iso.slice(0, 10)}">${dayText(iso.slice(0, 10))}</time>`;
 /** "2026-12-26T21:08:02Z" -> "Dec 26, 2026 at 21:08 UTC" */
 const stamp = (iso) => `<time datetime="${iso}">${dayText(iso.slice(0, 10))} at ${iso.slice(11, 16)} UTC</time>`;
+
+/** The one-line citation, shown on the page and carried in the data file. */
+export function watchCitation(site, view) {
+  return `${site.name}, "${WATCH_TITLE}", ${site.url.replace(/^https:\/\//, '')}/watch/, data generated ${dayText(view.generated.slice(0, 10))}.`;
+}
 
 /** The state the data file holds for a source, or null when it holds none or the entry isn't in the expected form. */
 function stateOf(source, entry) {
@@ -481,9 +495,14 @@ ${about}
   }
 
   const failed = lines.filter((l) => !l.ok).length;
+  const use = `<h2 id="use-this-data">Use this data</h2>
+<p>Everything on this page comes as data too: <a href="${page.url(WATCH_JSON)}" download>the whole page (JSON)</a> and <a href="${page.url(WATCH_CSV)}" download>the documents (CSV)</a>. The <a href="${page.url(WATCH_FEED)}">Atom feed</a> gets a new entry when a document changes or a proposal's state does.</p>
+<p class="label">How to cite this page: ${esc(watchCitation(site, view))}</p>
+<p class="label">License: the data file and the CSV are under <a href="${WATCH_LICENSE.url}">${WATCH_LICENSE.name}</a>. ${esc(QUOTED_WORDS)} Reuse them with the citation above.</p>`;
   return `<div class="watch">
 <h1>${esc(WATCH_TITLE)}</h1>
 <p class="label">Data generated ${stamp(generated)} · ${plural(lines.length, 'document')}</p>
+<p class="label"><a href="${page.url(WATCH_FEED)}">Follow the changes (Atom feed)</a></p>
 <p>What changed in the documents that agent payments rest on, the dates that are coming, and the open proposals I watch. Made by code from public sources: <a href="#how-this-page-is-made">how this page is made</a>.</p>
 ${strip}
 ${dates}
@@ -499,6 +518,7 @@ ${lines.length ? `<ol class="entries">\n${lines.map((l) => lineHtml(page, l)).jo
 <ul class="entries">\n${unread.map((u) => unreadHtml(page, u)).join('\n')}\n</ul>`
       : ''
   }
+${use}
 ${about}
 </div>`;
 }

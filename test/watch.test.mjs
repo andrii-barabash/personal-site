@@ -411,7 +411,8 @@ test('summarize: says what changed, what failed and which cited revision is behi
 
 const TRACKERS = [{ slug: 'example', title: 'Example tracker: who checks what', path: '/trackers/example/' }];
 const PAGE = { url: (to) => `..${to}` };
-const render = (cited, data) => watchPage({}, PAGE, { view: watchView(cited, data, TRACKERS) });
+const SITE = { name: 'Example Person', url: 'https://example.com', disclosure: 'Views are my own.', pages: { watch: { description: 'What changed.' } } };
+const render = (cited, data) => watchPage(SITE, PAGE, { view: watchView(cited, data, TRACKERS) });
 
 test('page: each line has the label, owner, version, date, quoted title, both links and the tracker', async () => {
   const { cited, data } = await firstRun();
@@ -476,7 +477,7 @@ test('page: no data file, no data', async () => {
   for (const data of [null, {}, { generated: 'tomorrow', sources: [] }]) {
     const view = watchView(cited, data, TRACKERS);
     assert.equal(view.generated, null);
-    const html = watchPage({}, PAGE, { view });
+    const html = watchPage(SITE, PAGE, { view });
     assert.match(html, new RegExp(`<p class="label">${NO_DATA_WORDS}</p>`));
     assert.ok(!html.includes('<li'));
     assert.match(html, /3 other sources that this page doesn't read/);
@@ -488,6 +489,6 @@ test('page: a document no tracker cites any more is not shown, and an unknown tr
   const onlyDraft = { ...cited, sources: cited.sources.filter((s) => s.kind === 'ietf') };
   const html = render(onlyDraft, data);
   assert.ok(!html.includes('specs/spec.md'));
-  const none = watchPage({}, PAGE, { view: watchView(cited, data, []) });
+  const none = watchPage(SITE, PAGE, { view: watchView(cited, data, []) });
   assert.ok(!none.includes('Cited by'));
 });

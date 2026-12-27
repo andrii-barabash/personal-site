@@ -136,6 +136,10 @@ ${site.social.map((s) => `- [${s.name}](${s.url})`).join('\n')}
 ## Feeds
 
 ${link('All writing (Atom)', '/feed.xml')}
-${link('Money, Moved only (Atom)', '/money-moved/feed.xml')}
+${link('Money, Moved only (Atom)', '/money-moved/feed.xml')}${
+    watch?.generated
+      ? `\n${link('Agent payments: what changed (Atom)', '/watch/feed.xml', 'one entry per specification document for its last change, and one per proposal')}\n\n## Data\n\n${link('Agent payments: what changed, the data (JSON)', '/watch/watch.json')}\n${link('Agent payments: what changed, the documents (CSV)', '/watch/watch.csv')}`
+      : ''
+  }
 `;
 }

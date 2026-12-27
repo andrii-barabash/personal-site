@@ -24,7 +24,8 @@ import { answerPage, answersIndex } from './templates/answers.mjs';
 import { withContents } from './templates/contents.mjs';
 import { newPage, newsList } from './templates/news.mjs';
 import { ATTACK_FIELDS, attacksPage } from './templates/attacks.mjs';
-import { watchPage, watchView } from './templates/watch.mjs';
+import { WATCH_CSV, WATCH_FEED, WATCH_JSON, WATCH_TITLE, watchPage, watchView } from './templates/watch.mjs';
+import { watchCsv, watchFeed, watchJson } from './templates/watch-files.mjs';
 import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
 import { aboutGraph, answerArticle, blogPosting, dataset, homeGraph } from './templates/structured-data.mjs';
 import { esc, relativeUrl } from './templates/util.mjs';
@@ -735,7 +736,7 @@ async function build() {
       meta: site.pages.home,
       lastmod: news[0].date,
       jsonLd: homeGraph(site, { headshot }),
-      render: (p) => home(site, p, { latest: newsList(p, news.filter((n) => n.lead).slice(0, 5)), trackers: changed }),
+      render: (p) => home(site, p, { latest: newsList(p, news.filter((n) => n.lead).slice(0, 5)), trackers: changed, watch }),
     },
     { path: '/new/', meta: site.pages.new, lastmod: news[0].date, render: (p) => newPage(site, p, { news }) },
     {
@@ -750,6 +751,7 @@ async function build() {
       noindex: !watch.generated,
       lastmod: watch.generated?.slice(0, 10),
       wide: true,
+      feeds: watch.generated ? [{ href: WATCH_FEED, title: WATCH_TITLE }] : [],
       render: (p) => watchPage(site, p, { view: watch }),
     },
     // A tracker reads like a report: its tables use the width beside the text column.
@@ -901,6 +903,12 @@ async function build() {
       pieces: [...issues].reverse(),
     }),
   );
+  // The watch page's feed and its data, once it has data: the same view the page is made from.
+  if (watch.generated) {
+    await writeFile(join(OUT, WATCH_FEED), watchFeed(site, watch));
+    await writeFile(join(OUT, WATCH_JSON), watchJson(site, watch));
+    await writeFile(join(OUT, WATCH_CSV), watchCsv(site, watch));
+  }
   await writeFile(join(OUT, 'sitemap.xml'), sitemap(site, pages.filter((p) => !p.noindex)));
   await writeFile(join(OUT, 'robots.txt'), robotsTxt(site));
   await writeFile(join(OUT, 'llms.txt'), llmsTxt(site, { pieces, projects, trackers, catalog, answers, watch }));
