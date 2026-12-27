@@ -27,7 +27,7 @@ Quotes are from section 1.C, "Access and AI Agents", unless a bullet names anoth
 - **The bank's own controls.** Under "Security and Operability", it may require you to register an agent, and "may limit, prevent, restrict, suspend, terminate or refuse access or activity involving an AI Agent for any or no reason in our sole discretion".
 - **What isn't new.** Section 8.B of the [agreement in force now](https://www.bankofamerica.com/online-banking/service-agreement.go) already says that if you let another person use your login, you are "responsible for all transactions that person performs (even if he or she exceeds your authorization), until you notify us that the person is no longer authorized". The January text, also in section 8.B, extends that to "other Credentials" and reads "(even if he, she, or it exceeds your authorization or acts in a manner you did not intend)".
 - **The law still applies.** Nothing in the section limits any right or protection "that cannot be waived, limited or modified under applicable law".
-- **Other banks.** Seven of the 11 big US banks in my [bank terms tracker](/trackers/bank-terms-for-ai-agents/) name AI agents, and in all seven you answer for an agent you let in.
+- **Other banks.** Nine of the 13 big US banks in my [bank terms tracker](/trackers/bank-terms-for-ai-agents/) name AI agents, and in all nine you answer for an agent you let in.
 
 ## My view
 

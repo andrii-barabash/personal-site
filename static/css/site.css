@@ -177,9 +177,17 @@ a:hover {
   margin-top: 0;
 }
 
-.site-header nav a[aria-current="page"] {
+.site-header nav a[aria-current] {
   color: var(--ink);
+}
+
+.site-header nav a[aria-current="page"] {
   text-decoration: none;
+}
+
+/* On a page inside a section, the section stays a link back to its list. */
+.site-header nav a[aria-current="true"] {
+  text-decoration-thickness: 2px;
 }
 
 /* Type */
@@ -313,6 +321,22 @@ h2 .label {
   display: block;
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
+.on-this-page {
+  margin-bottom: 1.5rem;
+}
+
+.contents {
+  margin-top: 1.25rem;
+}
+
+.contents ul {
+  margin: 0.25rem 0 0.75rem;
+}
+
 .notice {
   margin-top: 0.75rem;
 }
@@ -411,10 +435,14 @@ blockquote {
   padding-block: 1.25rem 3rem;
 }
 
-.site-footer p {
-  margin: 0;
+.footer-nav {
   padding-top: 1.25rem;
   border-top: 1px solid var(--gray);
+  font-size: 1rem;
+}
+
+.site-footer p {
+  margin: 0;
   font-size: 0.875rem;
   color: var(--gray);
 }
@@ -526,6 +554,7 @@ blockquote {
 
   .site-footer p {
     padding-top: 4pt;
+    border-top: 1px solid var(--gray);
     font-size: 7.5pt;
     color: #333;
   }
@@ -642,7 +671,9 @@ blockquote {
     display: table;
     width: 100%;
     table-layout: fixed;
-    border-collapse: collapse;
+    /* Not "collapse": a collapsed border stays behind when the header row sticks. */
+    border-collapse: separate;
+    border-spacing: 0;
     margin: 0.75rem 0 2.75rem;
     font-size: 0.875rem;
   }
@@ -706,5 +737,292 @@ blockquote {
     padding-right: 0;
     font-size: 0.8125rem;
     line-height: 1.4;
+  }
+}
+
+/* Tables stay labelled (Andrii's call, 2026-12-26). While a table scrolls by, its
+   title stays at the top of the screen, with the column names under it. Where the
+   rows are stacked, every value carries its column's name already, so the name of
+   the row takes that place.
+   Stacked, a heading or a row's name can take several lines, so what sticks is a
+   one-line copy, from data-title and data-name (labelledTables in
+   templates/writing.mjs). The copy waits behind the heading or name, which covers it
+   until it has scrolled away. On a wide screen the heading fits on one line and
+   sticks itself. Nothing sticks on very short screens, where it would take too much
+   of the view, or in print. */
+.table-block {
+  margin-top: 1.75rem;
+}
+
+.table-section {
+  margin-top: 2.25rem;
+}
+
+.table-block > h2,
+.table-block > h3 {
+  margin-top: 0;
+}
+
+@media screen and (min-height: 30em) {
+  .report {
+    --title-line: 2.25rem;
+    --name-line: 1.875rem;
+  }
+
+  .table-block::before,
+  .table-block tr[data-name]::before {
+    position: sticky;
+    display: block;
+    overflow: hidden;
+    background: var(--bg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .table-block::before {
+    content: attr(data-title);
+    content: attr(data-title) / "";
+    top: 0;
+    z-index: 3;
+    height: var(--title-line);
+    margin-bottom: calc(-1 * var(--title-line));
+    font: 600 1.125rem/var(--title-line) var(--condensed);
+  }
+
+  .table-block > h2,
+  .table-block > h3 {
+    position: relative;
+    z-index: 4;
+    min-height: var(--title-line);
+    background: var(--bg);
+  }
+
+  .table-block tr[data-name]::before {
+    content: attr(data-name);
+    content: attr(data-name) / "";
+    top: var(--title-line);
+    z-index: 1;
+    height: var(--name-line);
+    margin-bottom: calc(-1 * var(--name-line));
+    border-bottom: 1px solid var(--ink);
+    font: 600 1.0625rem/1.45 var(--sans);
+  }
+
+  .table-block tr[data-name] > th {
+    position: relative;
+    z-index: 2;
+    min-height: var(--name-line);
+    margin-bottom: 0;
+    padding: 0 0 0.4rem;
+    background: var(--bg);
+  }
+
+  /* A link reached with the keyboard stops below what sticks, not behind it. */
+  .table-block a {
+    scroll-margin-top: 8rem;
+  }
+}
+
+@media screen and (min-height: 30em) and (min-width: 72em) {
+  .table-block::before,
+  .table-block tr[data-name]::before {
+    content: none;
+  }
+
+  .table-block > h2,
+  .table-block > h3 {
+    position: sticky;
+    top: 0;
+    overflow: hidden;
+    height: var(--title-line);
+    line-height: var(--title-line);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .table-block > h3 + table {
+    margin-top: 0.25rem;
+  }
+
+  .table-block tr[data-name] > th {
+    position: static;
+    padding: 0.65rem 1.25rem 0.65rem 0;
+  }
+
+  .table-block thead th {
+    position: sticky;
+    top: var(--title-line);
+    z-index: 2;
+    background: var(--bg);
+  }
+}
+
+/* The watch page (/watch/) reads as a dashboard: three numbers for the week,
+   then a timeline of the dates that are coming. No boxes: the numbers are set
+   large in the heading face and divided by rules, like a table's rows. The
+   timeline is a drawing made by the build (templates/watch.mjs). It needs the
+   whole frame to be read, so it shows from 72em; below that the list of dates
+   under it takes its place, as a line with a mark for each date. Text keeps
+   the site's 65-character column. */
+.strip {
+  margin: 1rem 0 0.5rem;
+  border-top: 2px solid var(--ink);
+}
+
+.strip-item {
+  display: grid;
+  grid-template-columns: 4.25rem 1fr;
+  column-gap: 1rem;
+  align-items: baseline;
+  margin: 0;
+  padding: 0.75rem 0 0.9rem;
+}
+
+.strip-item + .strip-item {
+  border-top: 1px solid var(--gray);
+}
+
+.strip-number {
+  grid-row: 1 / span 2;
+  font: 600 3.5rem/0.9 var(--condensed);
+  font-variant-numeric: tabular-nums;
+}
+
+.strip-what {
+  font: 600 1.375rem/1.2 var(--condensed);
+}
+
+.strip-item .label {
+  display: block;
+  grid-column: 2;
+  line-height: 1.5;
+}
+
+.timeline {
+  display: none;
+}
+
+.date-day,
+.proposal-state {
+  display: block;
+  font: 600 1.375rem/1.25 var(--condensed);
+}
+
+.proposal-state {
+  margin-top: 0.25rem;
+  font-size: 1.25rem;
+}
+
+.dates,
+.dates-passed {
+  overflow-wrap: anywhere;
+}
+
+/* The list of dates as a line: a bar for the day the page was built, a dot for each date. */
+.dates {
+  margin-left: 0.3125rem;
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--ink);
+}
+
+.dates > li {
+  position: relative;
+}
+
+.dates > li + li {
+  margin-top: 1.4em;
+}
+
+.dates > li::before {
+  content: "";
+  position: absolute;
+  top: 0.55rem;
+  left: calc(-1.25rem - 6px);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.dates > .watch-today::before {
+  top: 0.6rem;
+  left: calc(-1.25rem - 9px);
+  width: 16px;
+  height: 4px;
+  border-radius: 0;
+}
+
+@media (min-width: 48em) {
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 2.5rem;
+  }
+
+  .strip-item {
+    display: block;
+    padding-top: 1rem;
+  }
+
+  .strip-item + .strip-item {
+    border-top: 0;
+  }
+
+  .strip-number,
+  .strip-what {
+    display: block;
+  }
+
+  .strip-number {
+    margin-bottom: 0.5rem;
+    font-size: 4.5rem;
+  }
+
+  .strip-what {
+    margin-bottom: 0.25rem;
+  }
+}
+
+@media (min-width: 72em) {
+  .watch > * {
+    max-width: 65ch;
+  }
+
+  .watch > .watch-strip,
+  .watch > .timeline,
+  .watch > .dates {
+    max-width: none;
+  }
+
+  .timeline {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin: 1.5rem 0 1.75rem;
+  }
+
+  /* Beside the drawing, the dates sit in three columns, and the drawing marks the day of the build. */
+  .dates {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.75rem 2.5rem;
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .dates > li,
+  .dates > li + li {
+    margin-top: 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--gray);
+  }
+
+  .dates > li::before {
+    content: none;
+  }
+
+  .dates > .watch-today {
+    display: none;
   }
 }

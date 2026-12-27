@@ -1,4 +1,5 @@
-import { esc } from './util.mjs';
+import { groupLinks, shortName, wordsOf } from './contents.mjs';
+import { esc, trackerName } from './util.mjs';
 
 /** One line in a list of pieces: title, then date and type. */
 function entry(page, piece, label = piece.typeLabel) {
@@ -6,18 +7,80 @@ function entry(page, piece, label = piece.typeLabel) {
 <span class="label"><time datetime="${piece.date}">${esc(piece.dateText)}</time> · ${esc(label)}</span></li>`;
 }
 
-export function latestList(page, pieces) {
-  return `<ul class="entries">\n${pieces.map((p) => entry(page, p)).join('\n')}\n</ul>`;
+/** The build notes as a list. Their heading already says "Build notes", so the titles drop it. */
+export function buildNotes(page, notes) {
+  return `<ul class="entries">
+${notes
+  .map((p) => {
+    const title = p.title.replace(/^Build note: /, '');
+    return `<li><a href="${page.url(p.path)}">${esc(title[0].toUpperCase() + title.slice(1))}</a>
+<span class="label"><time datetime="${p.date}">${esc(p.dateText)}</time></span></li>`;
+  })
+  .join('\n')}
+</ul>`;
 }
 
-export function writingIndex(site, page, { pieces }) {
+/** How many newsletter issues the Writing page shows; /money-moved/ lists every one. */
+const NEWEST_ISSUES = 3;
+
+/**
+ * Everything written, grouped by kind, each group newest first. `trackerOf` gives the
+ * tracker that keeps a report's table up to date, when there is one.
+ */
+export function writingIndex(site, page, { pieces, trackerOf }) {
   const { url } = page;
+  const of = (type) => pieces.filter((p) => p.type === type);
+  const line = (piece, rest = '') => `<li><a href="${url(piece.path)}">${esc(piece.title)}</a>
+<span class="label"><time datetime="${piece.date}">${esc(piece.dateText)}</time>${rest}</span></li>`;
+  const list = (items) => `<ul class="entries">\n${items.join('\n')}\n</ul>`;
+  const kept = (tracker) => (tracker ? ` · Table kept up to date: <a href="${url(tracker.path)}">${esc(trackerName(tracker).name)}</a>` : '');
+  const issues = of('newsletter');
+
+  const groups = [
+    {
+      id: 'reports',
+      title: 'Reports',
+      count: of('report').length,
+      intro: 'One question each, compared across products and rules, with the sources linked.',
+      html: list(of('report').map((p) => line(p, kept(trackerOf(p))))),
+    },
+    {
+      id: 'money-moved',
+      title: 'Money, Moved',
+      count: issues.length,
+      intro: 'A weekly newsletter on how AI agents will move money.',
+      html: `${list(issues.slice(0, NEWEST_ISSUES).map((p) => line(p, ` · Issue ${p.issue}`)))}
+<p><a href="${url('/money-moved/')}">All ${issues.length} issues of Money, Moved</a></p>`,
+    },
+    {
+      id: 'build-notes',
+      title: 'Build notes',
+      count: of('build-note').length,
+      intro: 'Tests of my own payout prototype and its agent.',
+      html: buildNotes(page, of('build-note')),
+    },
+    {
+      id: 'posts',
+      title: 'Posts',
+      count: of('post').length,
+      intro: 'Selected posts from LinkedIn.',
+      html: list(of('post').map((p) => line(p))),
+    },
+  ].filter((g) => g.count);
+
   return `<h1>Writing</h1>
-<p>Money, Moved newsletter issues, build notes and selected posts, archived here in full. Each one first appeared on LinkedIn.</p>
-<ul class="entries">
-${pieces.map((p) => entry(page, p)).join('\n')}
-</ul>
-<p class="label">Every Money, Moved issue in order: <a href="${url('/money-moved/')}">Money, Moved</a>. Short answers with the evidence: <a href="${url('/answers/')}">Answers</a>. Tables kept up to date: <a href="${url('/trackers/')}">Trackers</a>. Attacks on my own payout prototype: <a href="${url('/attacks/')}">Attacks</a>. Feeds: <a href="${url('/feed.xml')}">all writing</a> · <a href="${url('/money-moved/feed.xml')}">Money, Moved only</a></p>`;
+<p>Reports, Money, Moved newsletter issues, build notes and selected posts, archived here in full. The reports were first published here; everything else first appeared on LinkedIn. To see the latest first, go to <a href="${url('/new/')}">everything new, by date</a>.</p>
+${groupLinks(groups)}
+${groups
+  .map(
+    (g) => `<section aria-labelledby="${g.id}">
+<h2 id="${g.id}">${g.title}</h2>
+<p>${g.intro}</p>
+${g.html}
+</section>`,
+  )
+  .join('\n')}
+<p class="label">Feeds: <a href="${url('/feed.xml')}">all writing</a> · <a href="${url('/money-moved/feed.xml')}">Money, Moved only</a></p>`;
 }
 
 export function moneyMoved(site, page, { issues }) {
@@ -117,6 +180,33 @@ ${more}${issueNav}`;
 }
 
 /**
+ * Wraps each table with the heading above it, and gives the wrapper the table's name
+ * and each row its own; a row with a blank first cell belongs to the one above it and
+ * gets none. The stylesheet keeps those names at the top of the screen
+ * while the table scrolls by (see "Tables stay labelled" in site.css). Applied to the
+ * page only; the feeds carry the plain tables.
+ */
+function labelledTables(html) {
+  const attr = (words) => words.replace(/"/g, '&quot;');
+  return html
+    .split(/(?=<h[23][\s>])/)
+    .map((part) => {
+      const end = part.lastIndexOf('</table>') + '</table>'.length;
+      const heading = part.match(/^<h([23])\b[^>]*>([\s\S]*?)<\/h\1>/);
+      if (!heading || !part.includes('</table>')) return part;
+      const block = part.slice(0, end).replace(
+        /<tr role="row">(<th role="rowheader"[^>]*>)([\s\S]*?)<\/th>/g,
+        (row, th, inner) => {
+          const name = attr(wordsOf(inner.match(/^<strong>([\s\S]*?)<\/strong>/)?.[1] ?? inner));
+          return name ? row.replace('<tr role="row">', () => `<tr role="row" data-name="${name}">`) : row;
+        },
+      );
+      return `<div class="table-block${heading[1] === '2' ? ' table-section' : ''}" data-title="${attr(shortName(wordsOf(heading[2])))}">\n${block}\n</div>${part.slice(end)}`;
+    })
+    .join('');
+}
+
+/**
  * A report reads like a paper. On a wide screen the text keeps the site's
  * 65-character column, and the sections with tables break out to the full
  * width of the page, so no table scrolls; each row's sources sit at its right
@@ -134,6 +224,6 @@ export function reportArticle(piece, header) {
   }
   return `<article class="report">
 ${header}
-${blocks.map((b) => `<div class="${b.wide ? 'report-wide' : 'report-text'}">\n${b.html}</div>`).join('\n')}
+${blocks.map((b) => `<div class="${b.wide ? 'report-wide' : 'report-text'}">\n${b.wide ? labelledTables(b.html) : b.html}</div>`).join('\n')}
 </article>`;
 }

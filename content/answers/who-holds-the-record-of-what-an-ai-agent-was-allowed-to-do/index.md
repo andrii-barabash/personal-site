@@ -1,7 +1,7 @@
 ---
 title: "Who holds the record of what an AI agent was allowed to do?"
 title_tag: "Who holds the record of what an AI agent was allowed to do?"
-description: "Who keeps the record of what you let an AI agent do: your bank, the wallet or the agent's company? What 12 US products say, and where a copy belongs."
+description: "Who keeps the record of what you let an AI agent do: your bank, the wallet or the agent's company? What 13 US products say, and where a copy belongs."
 published: 2026-12-12
 last_checked: 2026-12-12
 read_more:
@@ -11,11 +11,11 @@ read_more:
   - /trackers/bank-terms-for-ai-agents/
 ---
 
-Not the bank, in the products I track. Of 12 US products, OpenAI and Mastercard describe a record of what was approved, and Link, Walmart, Google and Coinbase a history of what happened. The other six, Citi and Wells Fargo among them, describe none. Bank of America's terms from January 25, 2027 say you must track what your agent does.
+Not the bank, in the products I track. Of 13 US products, OpenAI and Mastercard describe a record of what was approved, and Link, Walmart, Google and Coinbase a history of what happened. The other seven, Citi and Wells Fargo among them, describe none. Bank of America's terms from January 25, 2027 say you must track what your agent does.
 
 ## What the products say
 
-From my [tracker of AI agent spending limits](/trackers/agent-spending-limits/), which compares 14 products on their own pages. I re-read OpenAI's, Link's, Walmart's and Google's pages on December 12, 2026. Mastercard's and Coinbase's were last read on December 11.
+From my [tracker of AI agent spending limits](/trackers/agent-spending-limits/), which compares 16 products on their own pages. I re-read OpenAI's, Link's, Walmart's and Google's pages on December 12, 2026. Mastercard's and Coinbase's were last read on December 11.
 
 - **OpenAI.** In ChatGPT Wallet, "Each approval creates a clear record of the purchase the user authorized the agent to make." ([OpenAI](https://openai.com/index/introducing-chatgpt-wallet/))
 - **Mastercard.** Its Verifiable Intent framework, in a September 2026 white paper, describes "tamper-resistant proof of exactly what a consumer or business approved", and its dispute tools use that proof as evidence ([white paper](https://www.mastercard.com/content/dam/mccom/shared/news-and-trends/stories/2026/trust-for-agentic-commerce-white-paper/Trust%20for%20agentic%20commerce%20white%20paper.pdf)).
@@ -23,7 +23,7 @@ From my [tracker of AI agent spending limits](/trackers/agent-spending-limits/),
 - **Walmart.** You can check your purchase history "to see which purchases were made by your agent" ([Walmart](https://corporate.walmart.com/news/2026/11/black-friday-deals-with-meta-muse)).
 - **Google.** Receipts for purchases made by Gemini are in Google Wallet, and they "include the merchant name, amount, date, and payment method" ([Google](https://support.google.com/gemini/answer/18891937?hl=en)).
 - **Coinbase.** Your order history; no separate log of the agent's actions is described ([Coinbase](https://docs.cdp.coinbase.com/ai-agents/coinbase-for-agents/coinbase-mcp)).
-- **None described** by Microsoft's Copilot Checkout, Visa CLI, American Express, Circle, Citi or Wells Fargo.
+- **None described** by Microsoft's Copilot Checkout, PayPal's Agent Wallet, Visa CLI, American Express, Circle, Citi or Wells Fargo.
 
 ## What bank terms say
 

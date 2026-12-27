@@ -1,20 +1,30 @@
+import { groupLinks } from './contents.mjs';
 import { esc, siteLinks } from './util.mjs';
 
 // Answer pages: one question each, answered in the first paragraph, then the
 // evidence with links to the primary sources, then links to the longer pieces.
 // Each one lives in content/answers/<slug>/index.md (see build.mjs and README).
 
-export function answersIndex(site, page, { answers }) {
+/** `topics` are the groups from content/site.md, in order, each { id, title, answers }. */
+export function answersIndex(site, page, { topics }) {
   return `<h1>Answers</h1>
 <p>Short answers to questions about AI agents that pay. Each one starts with the answer, then shows the evidence with links to the companies' and regulators' own pages, and says when it was last checked.</p>
+${groupLinks(topics.map((t) => ({ id: t.id, title: esc(t.title), count: t.answers.length })))}
+${topics
+  .map(
+    (t) => `<section aria-labelledby="${t.id}">
+<h2 id="${t.id}">${esc(t.title)}</h2>
 <ul class="entries">
-${answers
+${t.answers
   .map(
     (a) => `<li><a href="${page.url(a.path)}">${esc(a.title)}</a>
 <span class="label">Last checked <time datetime="${a.last_checked}">${esc(a.checkedText)}</time></span></li>`,
   )
   .join('\n')}
-</ul>`;
+</ul>
+</section>`,
+  )
+  .join('\n')}`;
 }
 
 /** `readMore` is the list of { title, path } the answer links to at the end. */

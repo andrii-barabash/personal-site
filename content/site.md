@@ -86,6 +86,38 @@ press_topics:
     href: /attacks/
 
 # Printed at the bottom of every page.
+# The groups on /answers/, in order, each with its answers in reading order (folder names
+# in content/answers/). Every answer goes in exactly one. `id` is the group's anchor
+# (/answers/#<id>): once published, never change it.
+answer_topics:
+  - id: spending-limits
+    title: Spending limits
+    answers:
+      - how-do-spending-limits-for-ai-agents-work
+      - where-should-an-ai-agents-spending-limit-be-enforced
+      - can-two-ai-agents-overspend-a-shared-budget
+  - id: permission-and-proof
+    title: Permission and proof
+    answers:
+      - can-i-give-an-ai-agent-my-bank-login
+      - how-do-you-prove-a-customer-approved-an-ai-agents-payment
+      - who-holds-the-record-of-what-an-ai-agent-was-allowed-to-do
+      - how-do-you-revoke-an-ai-agents-permission-to-pay
+  - id: when-a-payment-goes-wrong
+    title: When a payment goes wrong
+    answers:
+      - who-is-liable-when-an-ai-agent-makes-a-wrong-payment
+      - how-do-disputes-work-when-an-ai-agent-buys-the-wrong-thing
+      - can-prompt-injection-make-an-ai-agent-pay-the-wrong-person
+      - what-do-bank-of-americas-terms-say-about-ai-agents
+  - id: x402-ap2-and-stablecoins
+    title: x402, AP2 and stablecoins
+    answers:
+      - what-is-x402-and-how-does-an-ai-agent-pay-with-it
+      - what-is-an-ap2-payment-mandate
+      - how-do-x402-ap2-and-verifiable-intent-differ
+      - can-a-stablecoin-payment-be-reversed-or-charged-back
+
 disclosure: Views are my own and not those of my employer, S&P Dow Jones Indices. Public information only; not investment advice.
 
 # Hand-written title and meta description for each page that has no front matter of its own.
@@ -99,12 +131,18 @@ pages:
   contact:
     title: Contact Andrii Barabash
     description: Email Andrii Barabash at andrii.barabash@gmail.com or download his contact card, to compare notes on agent payments and stablecoin rails.
+  new:
+    title: New | Andrii Barabash
+    description: What's new on Andrii Barabash's site, newest first. Writing, trackers and answers on AI agents that pay, tracker changes and corrections.
   writing:
     title: Writing | Andrii Barabash
-    description: Money, Moved newsletter issues, build notes and selected posts by Andrii Barabash on AI agents that pay and stablecoin money movement, in full.
+    description: Reports, Money, Moved issues, build notes and selected posts by Andrii Barabash on AI agents that pay and stablecoin money movement, in full.
   trackers:
     title: Trackers | Andrii Barabash
     description: Tables Andrii Barabash keeps up to date on how AI agents pay, re-checked against each company's own pages every month, each with a CSV download.
+  watch:
+    title: "Agent payments: what changed | Andrii Barabash"
+    description: The last change to each specification file and draft that Andrii Barabash's trackers on AI agent payments cite, read by code from public sources.
   answers:
     title: Answers | Andrii Barabash
     description: Short answers by Andrii Barabash to questions about AI agents that pay, each with the evidence from companies' and regulators' own pages.
@@ -113,7 +151,7 @@ pages:
     description: Every issue of Money, Moved, Andrii Barabash's weekly newsletter on how AI agents will move money, archived in full.
   projects:
     title: Projects | Andrii Barabash
-    description: Projects by Andrii Barabash. For now, one stablecoin payout prototype on a test network, with checks that run before anything is signed.
+    description: Projects by Andrii Barabash. For now, one stablecoin payout prototype on a test network, with the attacks and build notes that test it.
   notfound:
     title: Page not found | Andrii Barabash
     description: This page doesn't exist on andriibarabash.com. Links to the home page, writing and contact.

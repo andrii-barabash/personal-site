@@ -74,7 +74,7 @@ Sitemap: ${site.url}/sitemap.xml
 }
 
 /** A short plain-text summary for AI assistants, in the llms.txt format (llmstxt.org). */
-export function llmsTxt(site, { pieces, projects, trackers, catalog, answers }) {
+export function llmsTxt(site, { pieces, projects, trackers, catalog, answers, watch }) {
   const url = absolute(site);
   const link = (title, path, note) => `- [${title}](${url(path)})${note ? `: ${note}` : ''}`;
   const pieceLine = (p) => link(p.title, p.path, `${p.typeLabel}, ${p.dateText}. ${p.description}`);
@@ -108,10 +108,11 @@ ${answers.map((a) => link(a.title, a.path, `${a.answer} (Last checked ${a.checke
 ## Pages
 
 ${link('About', '/about/', 'bio, career timeline, education, a press bio in two lengths, topics and a headshot')}
+${link('New', '/new/', 'everything added or changed on this site, newest first')}
 ${link('Trackers', '/trackers/', 'tables kept up to date and re-checked every month, each with a CSV')}
-${link('Attacks', '/attacks/', 'every attack Andrii has published against his own payout prototype, with the result before and after the fix')}
+${watch?.generated ? `${link('Agent payments: what changed', '/watch/', 'the last change to each specification file and draft the trackers cite, read by code from GitHub and the IETF Datatracker')}\n` : ''}${link('Attacks', '/attacks/', 'every attack Andrii has published against his own payout prototype, with the result before and after the fix')}
 ${link('Answers', '/answers/', 'short answers to questions about AI agents that pay, with the evidence')}
-${link('Writing', '/writing/', 'every newsletter issue, build note and selected post, in full')}
+${link('Writing', '/writing/', 'every report, newsletter issue, build note and selected post, in full, grouped by kind')}
 ${link('Money, Moved', '/money-moved/', 'the weekly newsletter on how AI agents will move money, every issue in order')}
 ${link('Projects', '/projects/', projects.map((p) => p.title).join(', '))}
 ${link('Contact', '/contact/', 'email address and vCard')}
@@ -120,7 +121,7 @@ ${link('Contact', '/contact/', 'email address and vCard')}
 
 ${issues.map(pieceLine).join('\n')}
 
-## Build notes and posts
+## Reports, build notes and posts
 
 ${others.map(pieceLine).join('\n')}
 
@@ -135,6 +136,10 @@ ${site.social.map((s) => `- [${s.name}](${s.url})`).join('\n')}
 ## Feeds
 
 ${link('All writing (Atom)', '/feed.xml')}
-${link('Money, Moved only (Atom)', '/money-moved/feed.xml')}
+${link('Money, Moved only (Atom)', '/money-moved/feed.xml')}${
+    watch?.generated
+      ? `\n${link('Agent payments: what changed (Atom)', '/watch/feed.xml', 'one entry per specification document for its last change, and one per proposal')}\n\n## Data\n\n${link('Agent payments: what changed, the data (JSON)', '/watch/watch.json')}\n${link('Agent payments: what changed, the documents (CSV)', '/watch/watch.csv')}`
+      : ''
+  }
 `;
 }

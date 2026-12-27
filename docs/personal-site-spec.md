@@ -43,8 +43,9 @@ Keep the site small. Seven page types.
 ### 4.1 Home (`/`)
 - Name and one-line positioning: **Product manager. AI agents that pay and stablecoin money movement.**
 - Two or three sentences on what he does now (see content file, section 8).
+- "New" block: the five newest pieces and trackers (auto-listed from content), with a link to `/new/` (Andrii's call, 2026-12-26).
+- Every tracker, with the day it last changed.
 - "Now" block: the three current things, each one line with a link: the newsletter, the prototype, his role.
-- Latest three pieces of writing (auto-listed from content).
 - Contact line with the email address as visible text.
 - Links out to LinkedIn, X and GitHub, plain text links, marked as external.
 
@@ -55,7 +56,8 @@ Keep the site small. Seven page types.
 - A short "press bio" paragraph in third person and a downloadable headshot. Use his current LinkedIn profile photo: Andrii saves it himself into the repo as `static/andrii-barabash.jpg` (do not fetch it from LinkedIn at build time or hotlink it).
 
 ### 4.3 Writing (`/writing/` and `/writing/<slug>/`)
-- Index of all pieces, newest first, with type labels: **Newsletter** (Money, Moved issues), **Build note** (prototype notes), **Post** (a small selection of his most valuable LinkedIn posts; starting list in section 8).
+- Index of all pieces, grouped by kind, each group newest first (Andrii's call, 2026-12-26): **Report** (one question compared across companies), **Newsletter** (Money, Moved issues), **Build note** (prototype notes), **Post** (a small selection of his most valuable LinkedIn posts; starting list in section 8).
+- `/new/` lists everything added or changed on the site by date, newest first: writing, trackers, answers, tracker changes and corrections.
 - Each piece is a full-text page on this domain, with its date, a "first published on LinkedIn" line linking to the original, and the first-comment sources listed as a "Sources" section at the end.
 - Money, Moved gets its own landing section at `/money-moved/` listing every issue in order.
 - Images referenced by a piece are stored in the repo next to it.
@@ -64,6 +66,7 @@ Keep the site small. Seven page types.
 - One project for now: the stablecoin payout prototype. Page explains what it is, the six steps of its roadmap, what it proves and what it doesn't, in plain words. Content comes from the prototype's README; Andrii supplies it.
 - Link to the GitHub repo **only after Andrii confirms the repo is public**. Until then the page says the code is being prepared for release and shows no link. Never call it public before he says so.
 - Must always carry the line: "A personal, non-commercial prototype on a test network. No real money."
+- The index and the project's own page list the attacks on it and its build notes (Andrii's call, 2026-12-26).
 
 ### 4.5 Contact (`/contact/`)
 - Email address as plain, copyable text plus a `mailto:` link. No contact form in version 1 (a form needs a backend or a vendor).
@@ -76,7 +79,11 @@ Keep the site small. Seven page types.
 - `/llms.txt`: short plain-text summary of who he is and links to the main pages, for AI assistants.
 - `/humans.txt` optional.
 
-### 4.7 404 page
+### 4.7 Menu and footer
+- Menu: Writing, Trackers, Answers, Projects, About, Contact, with the current section marked. The footer links every list on the site above the disclosure (Andrii's call, 2026-12-26).
+- Answers are grouped by topic. Reports, trackers, the attack catalog and project pages open with links to their own sections (Andrii's call, 2026-12-26).
+
+### 4.8 404 page
 Plain page with links to Home, Writing and Contact.
 
 ## 5. Discoverability requirements
@@ -104,6 +111,7 @@ Use his existing brand so the site, the newsletter covers and his post images re
 - **Layout:** one text column, about 65 characters wide, generous line height, large readable body size (18px or more). Mobile first. No boxes, cards, bands or panels behind text. No stock images, no icons libraries, no animations.
 - **One frame for every page** (Andrii's call, 2026-12-06): the site name, the menu and the footer span one frame, at most 88rem wide and centred on very wide screens, and the text column sits at its left edge. The name and the titles stay in the same place on every page, and the page always keeps room for a scrollbar, so nothing shifts between pages.
 - **Reports** (Andrii's call, 2026-12-06): laid out like a paper. On wide screens the text keeps the site's 65-character column and tables use the whole frame, so they never scroll sideways. Each source sits next to the row it backs, at the row's right end, and the full numbered list of sources stays at the end. On narrow screens each table row is stacked.
+- **Tables keep their labels in view** (Andrii's call, 2026-12-26): while a table scrolls, its title and column names stay at the top of the screen. On narrow screens, where every value already carries its column's name, the title and the name of the row stay instead. The same on every table.
 - **Signature element:** the home page headline may use the newsletter's overprint style (two lines, blue over red, slightly rotated, printing dark where they overlap), done in CSS or inline SVG. Everything else stays quiet.
 - **Dark mode:** not in version 1.
 - **Accessibility:** WCAG 2.2 AA contrast, visible focus states, skip link, alt text required for every image (the build fails without it), respects `prefers-reduced-motion`.

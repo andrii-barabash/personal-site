@@ -17,15 +17,21 @@ import { parse as parseYaml } from 'yaml';
 
 import { layout } from './templates/layout.mjs';
 import { about, contact, home, notFound, vcard } from './templates/pages.mjs';
-import { latestList, moneyMoved, piecePage, writingIndex } from './templates/writing.mjs';
+import { moneyMoved, piecePage, writingIndex } from './templates/writing.mjs';
 import { projectPage, projectsIndex } from './templates/projects.mjs';
 import { trackerCsv, trackerPage, trackersIndex } from './templates/trackers.mjs';
 import { answerPage, answersIndex } from './templates/answers.mjs';
+import { withContents } from './templates/contents.mjs';
+import { newPage, newsList } from './templates/news.mjs';
 import { ATTACK_FIELDS, attacksPage } from './templates/attacks.mjs';
+import { WATCH_CSV, WATCH_FEED, WATCH_JSON, WATCH_TITLE, watchPage, watchView } from './templates/watch.mjs';
+import { watchCsv, watchFeed, watchJson } from './templates/watch-files.mjs';
 import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
 import { aboutGraph, answerArticle, blogPosting, dataset, homeGraph } from './templates/structured-data.mjs';
 import { esc, relativeUrl } from './templates/util.mjs';
 import { readPngText, shareText } from './scripts/png-text.mjs';
+import { collectWatchSources, trackerRows } from './scripts/watch.mjs';
+import { isDay, loadDates, loadProposals, utcDay } from './scripts/watch-lists.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(ROOT, 'content');
@@ -35,6 +41,14 @@ const DIST = join(ROOT, 'dist');
 const OUT = join(ROOT, `.dist-tmp-${process.pid}`);
 const HEADSHOT = join(STATIC, 'andrii-barabash.jpg');
 const SHARE_IMAGE = join(STATIC, 'share.png');
+// What scripts/watch.mjs last read, shown on /watch/. The build only reads it.
+const WATCH_DATA = join(ROOT, 'data', 'watch.json');
+// The two lists kept by hand for /watch/: the dates that are coming, and the open proposals.
+const WATCH_DATES = join(ROOT, 'data', 'watch-dates.json');
+const WATCH_PROPOSALS = join(ROOT, 'data', 'watch-proposals.json');
+// The day /watch/ counts days from: the UTC day of the build. WATCH_TODAY=YYYY-MM-DD
+// sets it, so `npm run check` can build twice, or as if on another day, and compare.
+const WATCH_TODAY = process.env.WATCH_TODAY || utcDay();
 const allowTodo = process.argv.includes('--allow-todo');
 const BASE_PATH = (process.env.BASE_PATH ?? '').replace(/\/+$/, '');
 
@@ -285,6 +299,7 @@ async function loadWriting() {
       path: `/writing/${slug}/`,
       dateText: dateText(date),
       typeLabel: TYPE_LABELS[data.type],
+      corrected: [...body.matchAll(/^\*Correction, ([A-Z][a-z]+ \d{1,2}, \d{4}):/gm)].map((m) => isoFromText(m[1], where)),
       html: renderMarkdown(body, { breaks: data.type !== 'newsletter' && !OWN_TYPES.has(data.type) }),
     });
   }
@@ -345,6 +360,7 @@ async function loadTrackers() {
       checkedText: dateText(last_checked),
       publishedText: dateText(first_published),
       ...tableData(body, where),
+      changes: changeLog(body, where),
       html: renderMarkdown(body),
     });
   }
@@ -390,6 +406,18 @@ async function loadAnswers() {
   return answers;
 }
 
+/** The answers in the groups that content/site.md lists under `answer_topics`; each answer is in exactly one. */
+function answersByTopic(topics, answers) {
+  const listed = topics.flatMap((t) => t.answers);
+  for (const slug of listed) {
+    if (!answers.some((a) => a.slug === slug)) throw new Error(`content/site.md: answer_topics has "${slug}", which is not in content/answers/`);
+    if (listed.indexOf(slug) !== listed.lastIndexOf(slug)) throw new Error(`content/site.md: answer_topics lists "${slug}" twice`);
+  }
+  const missing = answers.find((a) => !listed.includes(a.slug));
+  if (missing) throw new Error(`content/site.md: add "${missing.slug}" to a topic under answer_topics`);
+  return topics.map((t) => ({ ...t, answers: t.answers.map((slug) => answers.find((a) => a.slug === slug)) }));
+}
+
 /**
  * The attack catalog in content/attacks/index.md: front matter lists the attacks,
  * newest first; the body is the introduction. Each attack's `id` is its anchor
@@ -433,19 +461,89 @@ async function loadAttacks(pieces) {
   return { ...data, updated, updatedText: dateText(updated), path: '/attacks/', attacks, html: renderMarkdown(body) };
 }
 
+/** "December 26, 2026" as YYYY-MM-DD. */
+function isoFromText(text, where) {
+  const m = text.match(/^([A-Z][a-z]{2})[a-z]* (\d{1,2}), (\d{4})$/);
+  const month = m ? MONTHS.indexOf(m[1]) + 1 : 0;
+  if (!month) throw new Error(`${where}: "${text}" isn't a date like "December 26, 2026"`);
+  return `${m[3]}-${String(month).padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+}
+
+/**
+ * A tracker's "## What changed" list as data, newest first: { date, first, note }.
+ * `note` is the opening sentence under each date, as plain text. The oldest entry is
+ * `first`, the day the tracker was new. Left out: days that only say "No change to
+ * the table", and the day a tracker's report came out, which the report itself covers.
+ */
+function changeLog(body, where) {
+  const md = new Marked({ gfm: true });
+  const plain = (markdown) => textOf(md.parseInline(markdown.replace(/\[\^[^\]\s]+\]/g, ''))).replace(/\s+/g, ' ').trim();
+  const tokens = md.lexer(body);
+  const start = tokens.findIndex((t) => t.type === 'heading' && t.depth === 2 && t.text.trim() === 'What changed');
+  if (start === -1) throw new Error(`${where}: no "## What changed" list`);
+  const days = [];
+  for (const token of tokens.slice(start + 1)) {
+    if (token.type === 'heading' && token.depth <= 2) break;
+    if (token.type === 'heading') days.push({ date: isoFromText(plain(token.text), where), lines: [] });
+    else if (days.length && token.type === 'list') days.at(-1).lines.push(...token.items.map((item) => plain(item.text)));
+    else if (days.length && token.type === 'paragraph') days.at(-1).lines.push(plain(token.text));
+  }
+  if (!days.length) throw new Error(`${where}: "## What changed" has no dated entry`);
+  days.forEach((day, i) => {
+    if (!day.lines.length) throw new Error(`${where}: "What changed" says nothing under ${day.date}`);
+    if (i && day.date >= days[i - 1].date) throw new Error(`${where}: list "What changed" newest first (${day.date})`);
+  });
+  const changes = days
+    .filter((day) => !day.lines.every((line) => line.startsWith('No change to the table')))
+    .filter((day) => !day.lines[0].startsWith('First published as a report'))
+    // The first sentence ends at a full stop, but not at the one in "U.S. Bank".
+    .map((day) => ({ date: day.date, first: false, note: day.lines[0].match(/^.*?(?<!\b[A-Z])[.!?](?=\s|$)/)?.[0] ?? day.lines[0] }));
+  if (!changes.length) throw new Error(`${where}: "What changed" never says when the tracker was first published`);
+  changes[changes.length - 1] = { ...changes.at(-1), first: true, note: '' };
+  return changes;
+}
+
+/**
+ * What's new on the site, newest first: every piece, tracker and answer on the day it
+ * came out, every change to a tracker and every dated correction to a piece. `lead`
+ * marks what the home page shows: new writing and new trackers.
+ */
+function newsOf({ pieces, trackers, answers }) {
+  const item = ({ title, path }, date, kind, rest) => ({ title, path, date, dateText: dateText(date), kind, lead: false, ...rest });
+  return [
+    ...trackers.flatMap((t) => t.changes.filter((c) => c.first).map((c) => item(t, c.date, 'New tracker', { lead: true }))),
+    ...pieces.map((p) => item(p, p.date, p.typeLabel, { lead: true })),
+    ...trackers.flatMap((t) => t.changes.filter((c) => !c.first).map((c) => item(t, c.date, 'Tracker updated', { note: c.note }))),
+    ...pieces.flatMap((p) => p.corrected.map((date) => item(p, date, `${p.typeLabel} corrected`))),
+    ...answers.map((a) => item(a, a.published, 'New answer')),
+  ].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+}
+
+/** The day a note says its source was read ("read Dec 26, 2026"), as YYYY-MM-DD, or ''. */
+function readDate(note) {
+  const m = note.match(/\bread ([A-Z][a-z]{2})[a-z]* (\d{1,2}), (\d{4})/);
+  const month = m ? MONTHS.indexOf(m[1]) + 1 : 0;
+  return month ? `${m[3]}-${String(month).padStart(2, '0')}-${m[2].padStart(2, '0')}` : '';
+}
+
 /**
  * A tracker's tables as data, for its CSV and its Dataset structured data. Each row
  * has its group (the heading above its table), the product (the bold words in the
  * first cell), its scope (the words in brackets after them), the other cells as
- * plain text and the links of the sources cited in the row.
+ * plain text, the links of the sources cited in the row and the day they were read
+ * (from "read December 26, 2026" in the notes, the latest one; empty when none says).
  */
 function tableData(body, where) {
   const sources = new Map();
+  const readOn = new Map();
   const lines = [];
   for (const line of body.split('\n')) {
     const m = line.match(/^\[\^([^\]\s]+)\]:\s+(.+)$/);
     if (!m) lines.push(line);
-    else if (m[2].includes(': http')) sources.set(m[1], m[2].slice(m[2].lastIndexOf(': http') + 2));
+    else if (m[2].includes(': http')) {
+      sources.set(m[1], m[2].slice(m[2].lastIndexOf(': http') + 2));
+      readOn.set(m[1], readDate(m[2]));
+    }
   }
   const md = new Marked({ gfm: true });
   const plain = (markdown) => textOf(md.parseInline(markdown.replace(/\[\^[^\]\s]+\]/g, ''))).replace(/\s+/g, ' ').trim();
@@ -468,6 +566,7 @@ function tableData(body, where) {
         scope: first ? plain(first[2]).replace(/^\((.*)\)$/s, '$1') : '',
         cells: cells.slice(1).map(plain),
         sources: [...new Set(ids.map((id) => sources.get(id)))],
+        read: ids.map((id) => readOn.get(id)).sort().at(-1) ?? '',
       });
     }
   }
@@ -483,6 +582,16 @@ function textOf(html) {
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) =>
       e[0] !== '#' ? (named[e] ?? m) : String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1))),
     );
+}
+
+/** data/watch.json, or null when there is none yet. A file that isn't JSON stops the build, so a broken file never ships. */
+async function loadWatchData() {
+  if (!existsSync(WATCH_DATA)) return null;
+  try {
+    return JSON.parse(await readFile(WATCH_DATA, 'utf8'));
+  } catch (error) {
+    throw new Error(`data/watch.json: ${error.message}`);
+  }
 }
 
 /** Problems that stop the build: images without alt text, and unfinished content. */
@@ -531,6 +640,7 @@ async function build() {
   const projects = await loadProjects();
   const trackers = await loadTrackers();
   const answers = await loadAnswers();
+  const topics = answersByTopic(site.answer_topics, answers);
   const catalog = await loadAttacks(pieces);
   const reportOf = (tracker) => {
     const piece = pieces.find((p) => p.slug === tracker.report);
@@ -598,19 +708,52 @@ async function build() {
     }
   }
 
+  const news = newsOf({ pieces, trackers, answers });
+  // /watch/: the files and drafts the trackers cite today, with what the data file last read of each.
+  // Until there is a first reading, the page says so, stays out of search engines and nothing links to it.
+  // The two hand-kept lists are checked first: an item without a source or with a malformed date stops the build.
+  if (!isDay(WATCH_TODAY)) throw new Error(`WATCH_TODAY=${WATCH_TODAY} isn't a date (YYYY-MM-DD)`);
+  const watchDates = loadDates(WATCH_DATES);
+  const watchProposals = loadProposals(WATCH_PROPOSALS);
+  const watch = watchView(collectWatchSources(join(CONTENT, 'trackers')), await loadWatchData(), trackers, {
+    today: WATCH_TODAY,
+    dates: watchDates.items,
+    proposals: watchProposals.items,
+    rows: trackerRows(join(CONTENT, 'trackers')),
+  });
+  const watchProblems = [...watchDates.problems, ...watchProposals.problems, ...watch.problems];
+  if (watchProblems.length) throw new Error(`The watch page's hand-kept lists:\n  ${watchProblems.join('\n  ')}`);
+  site.watch_live = Boolean(watch.generated);
+  // What a project marked `tests: true` shows of its own testing: the attack catalog and the build notes.
+  const tests = { catalog, notes: pieces.filter((p) => p.type === 'build-note') };
+  // The home page lists the trackers by their last change, newest first.
+  const changed = trackers
+    .map((t) => ({ ...t, changed: t.changes[0].date, changedText: dateText(t.changes[0].date) }))
+    .sort((a, b) => (a.changed < b.changed ? 1 : a.changed > b.changed ? -1 : 0));
+
   const pages = [
     {
       path: '/',
       meta: site.pages.home,
-      lastmod: pieces[0].date,
+      lastmod: news[0].date,
       jsonLd: homeGraph(site, { headshot }),
-      render: (p) => home(site, p, { latest: latestList(p, pieces.slice(0, 3)) }),
+      render: (p) => home(site, p, { latest: newsList(p, news.filter((n) => n.lead).slice(0, 5)), trackers: changed, watch }),
     },
+    { path: '/new/', meta: site.pages.new, lastmod: news[0].date, render: (p) => newPage(site, p, { news }) },
     {
       path: '/trackers/',
       meta: site.pages.trackers,
       lastmod: trackers[0].last_checked,
       render: (p) => trackersIndex(site, p, { trackers }),
+    },
+    {
+      path: '/watch/',
+      meta: site.pages.watch,
+      noindex: !watch.generated,
+      lastmod: watch.generated?.slice(0, 10),
+      wide: true,
+      feeds: watch.generated ? [{ href: WATCH_FEED, title: WATCH_TITLE }] : [],
+      render: (p) => watchPage(site, p, { view: watch }),
     },
     // A tracker reads like a report: its tables use the width beside the text column.
     ...trackers.map((tracker) => ({
@@ -619,6 +762,7 @@ async function build() {
       jsonLd: dataset(site, tracker),
       image: tracker.image,
       wide: true,
+      contents: true,
       lastmod: tracker.last_checked,
       render: (p) =>
         trackerPage(site, p, {
@@ -630,6 +774,7 @@ async function build() {
     {
       path: '/attacks/',
       meta: { title: titleTag(site, catalog), description: catalog.description },
+      contents: true,
       lastmod: catalog.updated,
       render: (p) => attacksPage(site, p, { catalog }),
     },
@@ -637,7 +782,7 @@ async function build() {
       path: '/answers/',
       meta: site.pages.answers,
       lastmod: answers.reduce((max, a) => (a.last_checked > max ? a.last_checked : max), answers[0].last_checked),
-      render: (p) => answersIndex(site, p, { answers }),
+      render: (p) => answersIndex(site, p, { topics }),
     },
     ...answers.map((answer) => ({
       path: answer.path,
@@ -667,7 +812,7 @@ async function build() {
         }),
     },
     { path: '/contact/', meta: site.pages.contact, render: (p) => contact(site, p) },
-    { path: '/writing/', meta: site.pages.writing, lastmod: pieces[0].date, render: (p) => writingIndex(site, p, { pieces }) },
+    { path: '/writing/', meta: site.pages.writing, lastmod: pieces[0].date, render: (p) => writingIndex(site, p, { pieces, trackerOf }) },
     {
       path: '/money-moved/',
       meta: site.pages.money_moved,
@@ -675,11 +820,12 @@ async function build() {
       lastmod: issues.at(-1).date,
       render: (p) => moneyMoved(site, p, { issues }),
     },
-    { path: '/projects/', meta: site.pages.projects, render: (p) => projectsIndex(site, p, { projects }) },
+    { path: '/projects/', meta: site.pages.projects, render: (p) => projectsIndex(site, p, { projects, tests }) },
     ...projects.map((project) => ({
       path: project.path,
       meta: { title: titleTag(site, project), description: project.description },
-      render: (p) => projectPage(site, p, { project }),
+      contents: true,
+      render: (p) => projectPage(site, p, { project, tests: project.tests ? tests : null }),
     })),
     ...pieces.map((piece) => {
       const i = issues.indexOf(piece);
@@ -693,6 +839,7 @@ async function build() {
         piece,
         // A report's tables and side column use the width beside the text column.
         wide: piece.type === 'report',
+        contents: piece.type === 'report',
         lastmod: piece.date,
         feeds: piece.type === 'newsletter' ? [MONEY_MOVED_FEED] : [],
         render: (p) =>
@@ -701,7 +848,8 @@ async function build() {
     }),
   ];
 
-  for (const { path, meta, render, ...rest } of pages) {
+  // `contents` marks the long pages, which open with links to their own sections.
+  for (const { path, meta, render, contents, ...rest } of pages) {
     const page = {
       path,
       title: meta.title,
@@ -710,7 +858,8 @@ async function build() {
       ...rest,
       image: rest.image ?? shareImage,
     };
-    await writePage(path, newTabForOtherSites(layout(site, page, render(page)), ownHost));
+    const main = contents ? withContents(render(page), path) : render(page);
+    await writePage(path, newTabForOtherSites(layout(site, page, main), ownHost));
   }
 
   // Each tracker's table as CSV, next to its page.
@@ -755,9 +904,15 @@ async function build() {
       pieces: [...issues].reverse(),
     }),
   );
-  await writeFile(join(OUT, 'sitemap.xml'), sitemap(site, pages));
+  // The watch page's feed and its data, once it has data: the same view the page is made from.
+  if (watch.generated) {
+    await writeFile(join(OUT, WATCH_FEED), watchFeed(site, watch));
+    await writeFile(join(OUT, WATCH_JSON), watchJson(site, watch));
+    await writeFile(join(OUT, WATCH_CSV), watchCsv(site, watch));
+  }
+  await writeFile(join(OUT, 'sitemap.xml'), sitemap(site, pages.filter((p) => !p.noindex)));
   await writeFile(join(OUT, 'robots.txt'), robotsTxt(site));
-  await writeFile(join(OUT, 'llms.txt'), llmsTxt(site, { pieces, projects, trackers, catalog, answers }));
+  await writeFile(join(OUT, 'llms.txt'), llmsTxt(site, { pieces, projects, trackers, catalog, answers, watch }));
 
   const { errors, todos } = await audit();
   const files = (await walk(OUT)).length;

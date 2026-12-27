@@ -8,6 +8,8 @@ type: report
 
 *A cross-section of the rules that decide who gets your money back when an AI agent you set up pays wrong: two US regulations, three card networks, five agent wallets, seven stablecoin designs, seven US bank agreements and, for contrast, Brazil's Pix. Every cell comes from the rule, terms, documentation or specification itself, read between December 11 and 19, 2026; each source note gives its date. This report describes what the sources say. It isn't legal advice.*
 
+*Correction, December 26, 2026: This report says that no agent wallet promises a refund for an agent's mistake, and that American Express is the only company that promises to cover agent errors. PayPal's UK help page on Meta's Muse, which this report didn't use, says PayPal "may cover you if an eligible item doesn’t arrive or is significantly different from what you purchased because of Muse’s material error or omission".[^paypal-muse-help] It covers eligible purchases only, with time limits and other terms. The page shows no date, so I can't tell whether it said this on December 19. This note doesn't change the text below. The current PayPal rows are in my [spending limits tracker](/trackers/agent-spending-limits/).*
+
 ## What this shows
 
 - **Authority decides, not intent.** Under Regulation E and Regulation Z, a payment by someone you gave your card or login to isn't unauthorized. Visa's rules, last updated in April 2026, go further: the cardholder is responsible for a registered agent's actions "as if the Cardholder initiated the Transaction".
@@ -144,6 +146,7 @@ My [payout prototype](/projects/stablecoin-payout-prototype/) pays in test USDC 
 [^link-faq]: Link, "Link agent wallet FAQ", read Dec 19, 2026: https://support.link.com/questions/link-agent-wallet-faq
 [^paypal-us]: PayPal, "AI Agent Ready", read Dec 19, 2026: https://www.paypal.ai/agent-ready
 [^paypal-muse]: PayPal UK, "Shoppers Can Now Pay With PayPal In Muse, from Meta, With No Extra Setup for Merchants" (Dec 17, 2026), read Dec 19, 2026: https://www.paypal.com/uk/brc/article/paypal-in-meta-muse
+[^paypal-muse-help]: PayPal UK help, "Meta Muse: PayPal Now Available as a Payment Option", read Dec 26, 2026: https://www.paypal.com/uk/cshelp/article/meta-muse-paypal-now-available-as-a-payment-option-help1421
 [^stripe-orders]: Stripe docs, "Handle orders from agents", read Dec 19, 2026: https://docs.stripe.com/agentic-commerce/for-sellers/refunds-and-disputes
 [^stripe-fees]: Stripe support, "Understanding fees for refunded payments", read Dec 19, 2026: https://support.stripe.com/questions/understanding-fees-for-refunded-payments
 [^usdc]: Circle, "USDC Terms" (last updated Oct 15, 2026), read Dec 19, 2026: https://www.circle.com/legal/usdc-terms
