@@ -189,10 +189,20 @@ export function watchView(cited, data, trackers, { today = null, dates = [], pro
   for (const source of cited.sources) {
     const entry = entries.get(source.key);
     const state = stateOf(source, entry);
+    // A document has changed since a tracker read it when its last change is dated after the day
+    // the tracker's note gives. The same day doesn't count: the note doesn't say the time.
     const citedBy = source.cited_by
-      .map(({ tracker, rows: names }) => ({ tracker: trackers.find((t) => t.slug === tracker), rows: names }))
+      .map((by) => ({ ...by, tracker: trackers.find((t) => t.slug === by.tracker) }))
       .filter((c) => c.tracker)
-      .map(({ tracker, rows: names }) => ({ title: trackerName(tracker).name, path: tracker.path, rows: names }));
+      .map(({ tracker, rows: names, read, read_from }) => ({
+        slug: tracker.slug,
+        title: trackerName(tracker).name,
+        path: tracker.path,
+        rows: names,
+        read: isRealDay(read) ? read : null,
+        readFrom: read_from === 'note' ? 'note' : 'last_checked',
+        changedSince: Boolean(state && isRealDay(read) && isRealDay(entry.changed) && entry.changed > read),
+      }));
     const base = {
       key: source.key,
       kind: source.kind,
@@ -207,6 +217,16 @@ export function watchView(cited, data, trackers, { today = null, dates = [], pro
   }
   lines.sort((a, b) => (a.changed < b.changed ? 1 : a.changed > b.changed ? -1 : a.key < b.key ? -1 : 1));
   const files = cited.sources.filter((s) => s.kind === 'github').length;
+  // Per tracker: how many of the documents read here it cites, and which changed after it read them.
+  const sinceRead = new Map();
+  for (const line of lines) {
+    for (const by of line.citedBy) {
+      const t = sinceRead.get(by.slug) ?? { slug: by.slug, title: by.title, path: by.path, read: 0, changed: [] };
+      t.read += 1;
+      if (by.changedSince) t.changed.push({ key: line.key, label: line.label, changed: line.changed, readDay: by.read, readFrom: by.readFrom, rows: by.rows });
+      sinceRead.set(by.slug, t);
+    }
+  }
 
   // The tracker and row a hand-kept item bears on, when that tracker is on the site.
   const problems = [];
@@ -246,8 +266,21 @@ export function watchView(cited, data, trackers, { today = null, dates = [], pro
     strip: stripView({ generated, lines, coming: dated.coming, today: day0 }),
     dated,
     proposals: watched,
+    sinceRead: [...sinceRead.values()].sort((a, b) => (a.title < b.title ? -1 : 1)),
     problems,
   };
+}
+
+/** The line a tracker's own page carries about its sources that are read daily, or '' when the watch page has no data. */
+export function sinceReadLine(view, slug, url) {
+  if (!view?.generated) return '';
+  const t = (view.sinceRead ?? []).find((x) => x.slug === slug);
+  if (!t || !t.read) return '';
+  const n = t.changed.length;
+  const of = `${t.read} of this page's sources ${t.read === 1 ? 'is a file or draft' : 'are files or drafts'} that code reads every day`;
+  return n
+    ? `<p class="label since-read">${of}. <a href="${url('/watch/')}#changed-since-read">${n} ${n === 1 ? 'has' : 'have'} changed since ${n === 1 ? 'it was' : 'they were'} read for this page</a>, as of ${day(view.generated.slice(0, 10))}. A changed file doesn't mean a quoted line changed.</p>`
+    : `<p class="label since-read">${of}. <a href="${url('/watch/')}#changed-since-read">None has changed since it was read for this page</a>, as of ${day(view.generated.slice(0, 10))}.</p>`;
 }
 
 /** "rows A1, A2 and C3" when every row starts with a code, the rows' names otherwise. */
@@ -295,6 +328,37 @@ ${citedByLine(page, line)}</li>`;
 const unreadHtml = (page, item) => `<li class="watch-unread"><a href="${esc(item.links.document)}">${esc(item.label)}</a>
 <span class="label">${esc(item.owner)} · ${esc(item.where)}</span>
 ${citedByLine(page, item)}</li>`;
+
+// ---------------------------------------------------------------- changed since read
+
+function sinceReadHtml(page, view) {
+  const lineOf = new Map(view.lines.map((l) => [l.key, l]));
+  const flagged = (view.sinceRead ?? []).flatMap((t) => t.changed.map((c) => ({ ...c, tracker: t })));
+  const watched = (view.sinceRead ?? []).reduce((sum, t) => sum + t.read, 0);
+  const rule = `A document is listed here when its last change is dated after the day a tracker's note says it was read. A change on the same day isn't counted, because the note doesn't give the time. A changed file doesn't mean a quoted line changed: it means the row is due a second reading.`;
+  if (!flagged.length) {
+    return `<h2 id="changed-since-read">Changed since a tracker read it</h2>
+<p>None. The trackers cite the documents below ${watched} times, and each was last changed on or before the day it was read.</p>
+<p class="label">${rule}</p>`;
+  }
+  flagged.sort((a, b) => (a.changed < b.changed ? 1 : a.changed > b.changed ? -1 : a.tracker.title < b.tracker.title ? -1 : 1));
+  const items = flagged
+    .map((c) => {
+      const line = lineOf.get(c.key);
+      const change = line.kind === 'github' ? `<a href="${esc(line.links.change)}">commit ${line.commit.slice(0, 7)}</a>` : `<a href="${esc(line.links.change)}">revision ${esc(line.revision)}</a>`;
+      const rows = esc(rowsText(c.rows));
+      return `<li class="since-read-entry"><a href="${esc(line.links.document)}">${esc(c.label)}</a>
+<span class="label">Last changed ${day(c.changed)} · ${change}</span>
+<span class="label"><a href="${page.url(c.tracker.path)}">${esc(c.tracker.title)}</a>${rows} ${c.readFrom === 'note' ? 'read it on' : 'was last checked on'} ${day(c.readDay)}</span></li>`;
+    })
+    .join('\n');
+  return `<h2 id="changed-since-read">Changed since a tracker read it</h2>
+<p>${plural(flagged.length, 'citation')} out of ${watched}: the document changed after the tracker read it.</p>
+<ul class="entries since-read-list">
+${items}
+</ul>
+<p class="label">${rule}</p>`;
+}
 
 // ---------------------------------------------------------------- this week
 
@@ -475,6 +539,7 @@ export function watchPage(site, page, { view }) {
   const scope = `${plural(files, 'file')} in public GitHub repositories and ${plural(drafts, 'IETF draft')}`;
   const about = `<h2 id="how-this-page-is-made">How this page is made</h2>
 <p>Code produces this page from public sources: GitHub's record of commits, pull requests and issues, and the IETF Datatracker. I don't review it line by line. A commit title is a quotation: it is the author's own words, cut at 100 characters and not edited. The title of a pull request or an issue is quoted the same way. A version line is quoted from the file itself, and a file without one shows none. Dates are in UTC.</p>
+<p>"Changed since a tracker read it" compares two dates that are both on this site: the day a tracker's note says a document was read, and the day of that document's last change. Where a note gives no day, the tracker's last-checked date stands in, and the line says so.</p>
 <p>Two short lists are kept by hand: the dates that are coming, and the proposals. Each item names its source and the day that source was read. A draft's expiry date is not on those lists: code reads it from the Datatracker. Every count of days was worked out on the day this page was built and says which day that was, so it stays true on later days.</p>
 <p>The trackers also cite ${plural(outOfReach, 'other source')} that this page doesn't read, such as developer pages, bank documents and company pages. I re-read those by hand each month.</p>
 <p>This page describes what public sources show. It isn't legal or security advice.</p>`;
@@ -505,6 +570,7 @@ ${about}
 <p class="label"><a href="${page.url(WATCH_FEED)}">Follow the changes (Atom feed)</a></p>
 <p>What changed in the documents that agent payments rest on, the dates that are coming, and the open proposals I watch. Made by code from public sources: <a href="#how-this-page-is-made">how this page is made</a>.</p>
 ${strip}
+${sinceReadHtml(page, view)}
 ${dates}
 ${proposals}
 <h2 id="specification-changes">Specification changes</h2>

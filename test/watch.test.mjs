@@ -188,12 +188,13 @@ test('collectWatchSources: one entry per file or draft, the rest counted', () =>
     const [file, draft] = sources;
     assert.equal(file.label, 'Example protocol, the spec'); // the shortest note names the document
     assert.deepEqual(file.cited_by, [
-      { tracker: 'example', rows: ['A1. First row', 'A2. Second row'] },
-      { tracker: 'other', rows: [] },
+      // Two notes for the file, read Dec 13 and Dec 26: the earlier day stands.
+      { tracker: 'example', rows: ['A1. First row', 'A2. Second row'], read: '2026-12-13', read_from: 'note' },
+      { tracker: 'other', rows: [] }, // no note with a day and no last-checked date: no read day
     ]);
     assert.equal(draft.label, 'Example draft, draft-example-agent-auth-03');
     assert.deepEqual(draft.cited_revisions, ['03']);
-    assert.deepEqual(draft.cited_by, [{ tracker: 'example', rows: [] }]);
+    assert.deepEqual(draft.cited_by, [{ tracker: 'example', rows: [], read: '2026-12-26', read_from: 'note' }]);
   } finally {
     rmSync(dir, { recursive: true });
   }
@@ -278,7 +279,7 @@ test('collect: a first run reads every source', async () => {
       version: 'Version: 2, Status: Draft',
       ok: true,
       last_read: NOW,
-      cited_by: [{ tracker: 'example', rows: ['A1. First row', 'A2. Second row'] }],
+      cited_by: [{ tracker: 'example', rows: ['A1. First row', 'A2. Second row'], read: '2026-12-13', read_from: 'note' }],
     },
     {
       key: 'ietf:draft-example-agent-auth',
@@ -291,7 +292,7 @@ test('collect: a first run reads every source', async () => {
       state: 'Active',
       ok: true,
       last_read: NOW,
-      cited_by: [{ tracker: 'example', rows: [] }],
+      cited_by: [{ tracker: 'example', rows: [], read: '2026-12-26', read_from: 'note' }],
     },
   ]);
 });

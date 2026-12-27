@@ -24,7 +24,7 @@ import { answerPage, answersIndex } from './templates/answers.mjs';
 import { withContents } from './templates/contents.mjs';
 import { newPage, newsList } from './templates/news.mjs';
 import { ATTACK_FIELDS, attacksPage } from './templates/attacks.mjs';
-import { WATCH_CSV, WATCH_FEED, WATCH_JSON, WATCH_TITLE, watchPage, watchView } from './templates/watch.mjs';
+import { WATCH_CSV, WATCH_FEED, WATCH_JSON, WATCH_TITLE, sinceReadLine, watchPage, watchView } from './templates/watch.mjs';
 import { watchCsv, watchFeed, watchJson } from './templates/watch-files.mjs';
 import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
 import { aboutGraph, answerArticle, blogPosting, dataset, homeGraph } from './templates/structured-data.mjs';
@@ -769,6 +769,8 @@ async function build() {
           tracker,
           report: tracker.report ? reportOf(tracker) : null,
           readMore: tracker.read_more.map((path) => titleOf(path, `content/trackers/${tracker.slug}/index.md`)),
+          // Which of this page's sources changed after it read them (the watch page's data), once there is data.
+          sinceRead: sinceReadLine(watch, tracker.slug, p.url),
         }),
     })),
     {
