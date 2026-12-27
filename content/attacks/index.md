@@ -1,11 +1,38 @@
 ---
 title: "Attacks on my payout prototype"
 description: "Every published attack on Andrii Barabash's own stablecoin payout prototype: the question, who asked it, the test and the result before and after the fix."
-updated: 2026-12-21
+updated: 2026-12-27
 # Newest first. Each `id` is the entry's anchor (/attacks/#<id>): once published, never change it.
 # `source` is a page on this site (/writing/<slug>/) or the full URL of the published note;
 # an outside URL also needs `source_title`. Name whoever asked only with their consent.
 attacks:
+  - id: swapped-payout-address
+    title: "A payment request that names another address than the seller's own"
+    published: 2026-12-27
+    source: /writing/agent-payments-who-is-on-the-other-side/
+    asked_by: "I did, using the DNS record from Ben McAlilly's x402 Payout Proofs draft."
+    question: >-
+      A seller's server names the address it wants to be paid at. Can my agent
+      tell, before it signs, that the address is the seller's own?
+    test: >-
+      Before an agent payment is signed, the prototype now compares the address
+      in the payment request with the payout address the seller publishes in
+      its own DNS. On December 27 I ran three 1-cent payments on the test
+      network to my own test API, on a name I control, and changed the record
+      between them.
+    result: >-
+      With the record listing the seller's address, the payment was made and
+      recorded as a match. With the record changed to another address, it was
+      refused before anything was signed. With the record deleted, it was paid
+      and recorded as not published.
+    open: >-
+      For up to about three minutes after each change, lookups returned the old
+      record and the new one in turn, so one lookup can read either. DNS
+      answers are not authenticated, and a match is the domain owner's word. A
+      failed lookup didn't happen in that run and is only unit-tested. Few
+      sellers publish a record, and one that publishes none is still paid.
+    summary: "A request naming another address than the one in the seller's DNS was refused before signing; a seller with no record is still paid."
+
   - id: shared-budget-race
     title: "Two agents spend one budget at the same moment"
     published: 2026-12-10
