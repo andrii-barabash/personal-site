@@ -94,7 +94,7 @@ Each line belongs to the finding with the same number in "What the table shows".
 
 ## My test agent
 
-My test agent is my stablecoin payout prototype, a personal, non-commercial project on a test network. On a branch that is not merged yet, I added a check of a seller's published payout address in DNS before an agent payment is signed. It implements part of the draft in row B2, the row the first finding above starts from: it reads the record for the exact host that was called, and it does not verify the wallet's signature. It was built and unit-tested on Dec 26, 2026, with four new attack tests. It has not been run on the test network, and its lookup has not been tried against live DNS. Its limits: DNS answers are not authenticated, and a match is the domain owner's word.
+My test agent is my stablecoin payout prototype, a personal, non-commercial project on a test network. Before an agent payment is signed, it checks the address in the payment request against the payout address the seller publishes in DNS. It implements part of the draft in row B2, the row the first finding above starts from: it reads the record for the exact host that was called, and it does not verify the wallet's signature or read the file on the seller's site. It was built and unit-tested on Dec 26, 2026, with four attack tests, and run on the test network on Dec 27, 2026: three 1-cent payments to my own test API, on a name I control. With the record listing the seller's address, the payment was made and recorded as a match. With the record changed to another address, it was refused before anything was signed. With the record deleted, it was paid and recorded as not published. For up to about three minutes after each change, lookups returned the old record and the new one in turn, so within a record's lifetime (300 seconds here) one lookup can read either. A failed lookup did not happen in that run and is only unit-tested. Its limits: DNS answers are not authenticated, and a match is the domain owner's word.
 
 ## Considered and not included
 
@@ -134,6 +134,7 @@ What this page does differently is small. It asks the same six questions of ever
 ### December 27, 2026
 
 - First published. Every document was read on December 26, 2026.
+- Later the same day: the note on my own test agent now says its DNS check was run on the test network, and what the run showed. No row and no finding changed.
 
 ## How this is checked
 
