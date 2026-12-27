@@ -54,7 +54,7 @@ Still open:
 
 - **DNS answers are not authenticated.**
 - **A match is the domain owner's word.** The check does not verify the wallet's signature on a record.
-- **Few sellers publish a record, so for most of them the check has nothing to compare.** When a domain publishes none, the check records "not published" and the payment goes on. On Dec 26, 2026 Settle Watch's proofs page said "49 of 4,554 sellers (1.1%) publish a payout proof".[^settlewatch-proofs] These are Settle Watch's own numbers, by its own method. They count hosts, which are sites and not companies, and they are not a measure of all x402 sellers. My own test payments go to a local test API, which has no domain to look up.
+- **Few sellers publish a record, so for most of them the check has nothing to compare.** When a domain publishes none, the check records "not published" and the payment goes on. On Dec 26, 2026 Settle Watch's proofs page said "49 of 4,554 sellers (1.1%) publish a payout proof", with "20 in DNS".[^settlewatch-proofs] The rest are not DNS records: the draft also accepts a file on the seller's own site, as a weaker level.[^payout-draft] My check reads DNS only. These are Settle Watch's own numbers, by its own method. They count hosts, which are sites and not companies, and they are not a measure of all x402 sellers. My own test payments go to a local test API, which has no domain to look up.
 
 ## How I did this
 
