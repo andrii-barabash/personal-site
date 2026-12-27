@@ -13,8 +13,12 @@ name: Watch page
 
 on:
   schedule:
-    # Daily at 09:41 UTC: 4:41 am in New York in winter, 5:41 am in summer.
-    - cron: "41 9 * * *"
+    # Daily at 02:41 UTC: 9:41 pm in New York in winter, 10:41 pm in summer.
+    # GitHub starts scheduled runs late: the first three in this repository
+    # (December 20 and 27, 2026) began 6 to 7 hours after their time. From
+    # here a run can be 10 hours late and still finish before the commit step
+    # below stops committing, at 9:00 on a weekday in New York.
+    - cron: "41 2 * * *"
   workflow_dispatch:
 
 # The token reads public repositories through GitHub's API and pushes the one

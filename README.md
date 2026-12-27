@@ -404,13 +404,15 @@ two hand-kept lists; the page has no script.
   site's wording checks like any other text: one that trips them fails the
   job's checks, and that run's data is not published.
 - **The daily job commits one file** (turned on by Andrii on 2026-12-27).
-  `.github/workflows/watch.yml` runs every day at 09:41 UTC. It reads the
-  sources, writes `data/watch.json` with a summary of what changed since the
-  file in the repository (documents, expiry dates and proposals), uploads the
-  file as the run's `watch-data` artifact (kept 30 days), and runs the tests,
-  the build and the checks on that data. Only then may it commit, and the
-  commit is the one exception to "nothing reaches main without Andrii's
-  merge":
+  `.github/workflows/watch.yml` is set for 02:41 UTC every day: 9:41 pm in New
+  York in winter, 10:41 pm in summer. GitHub starts scheduled runs late (the
+  first three in this repository began 6 to 7 hours after their time), so the
+  evening start leaves room before 9:00. The job reads the sources, writes
+  `data/watch.json` with a summary of what changed since the file in the
+  repository (documents, expiry dates and proposals), uploads the file as the
+  run's `watch-data` artifact (kept 30 days), and runs the tests, the build
+  and the checks on that data. Only then may it commit, and the commit is the
+  one exception to "nothing reaches main without Andrii's merge":
   - it commits `data/watch.json` and nothing else; if any other file changed,
     the step fails and nothing is committed;
   - a failed test, build or check stops the job before the commit;
