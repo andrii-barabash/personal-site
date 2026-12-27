@@ -4,6 +4,10 @@ function profileLinks(site) {
   return `<ul class="inline-list">${site.social.map((s) => `<li>${profileLink(s)}</li>`).join('')}</ul>`;
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "2026-12-26" -> "Dec 26, 2026" */
+const dateWords = (iso) => `${MONTHS[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}, ${iso.slice(0, 4)}`;
+
 function emailLink(site) {
   return `<a href="mailto:${esc(site.email)}">${esc(site.email)}</a>`;
 }
@@ -12,7 +16,7 @@ function emailLink(site) {
  * `latest` is the rendered list of the newest writing and trackers; `trackers` are all
  * of them, the last changed first.
  */
-export function home(site, page, { latest, trackers }) {
+export function home(site, page, { latest, trackers, watch }) {
   const { url } = page;
   const now = site.now
     .map((item) => `<li>${esc(item.before)}<a href="${url(item.href)}">${esc(item.link)}</a>${esc(item.after)}</li>`)
@@ -24,6 +28,14 @@ export function home(site, page, { latest, trackers }) {
       return `<li><a href="${url(t.path)}">${esc(name)}</a>${rest ? `: ${esc(rest)}` : ''} <span class="label nowrap">Changed <time datetime="${t.changed}">${esc(t.changedText)}</time></span></li>`;
     })
     .join('\n');
+
+  // One line on the watch page, once it has data: this week's first number when the data is fresh enough to count from.
+  const strip = watch?.strip;
+  const changedLine = !watch?.generated
+    ? ''
+    : strip?.state === 'ok'
+      ? `\n<p class="watch-line"><a href="${url('/watch/')}">${strip.changed.count} of the ${strip.changed.of} specification documents these tables cite changed</a> in the 7 days up to <time datetime="${strip.week.to}">${esc(dateWords(strip.week.to))}</time>.</p>`
+      : `\n<p class="watch-line"><a href="${url('/watch/')}">The last change to each specification document these tables cite</a>.</p>`;
 
   return `<h1 class="overprint"><span class="op op-blue">${esc(site.given_name)}</span> <span class="op op-red">${esc(site.family_name)}</span></h1>
 <p class="positioning">${esc(site.positioning)}</p>
@@ -38,7 +50,7 @@ ${latest}
 <p>Tables I keep up to date, each with its sources.</p>
 <ul>
 ${tables}
-</ul>
+</ul>${changedLine}
 </section>
 <section aria-labelledby="now">
 <h2 id="now">Now</h2>

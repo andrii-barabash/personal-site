@@ -47,6 +47,7 @@ const run = (routes = GOOD, previous = null, now = NOW) => collect({ ...CITED, p
 const TRACKERS = [{ slug: 'example', title: 'Example tracker: who checks what', path: '/trackers/example/' }];
 const ROWS = new Map([['example', ['A1. First row', 'A2. Second row', 'Plain row']]]);
 const PAGE = { url: (to) => `..${to}` };
+const SITE = { name: 'Example Person', url: 'https://example.com', disclosure: 'Views are my own.', pages: { watch: { description: 'What changed.' } } };
 
 const hand = (id, date, more = {}) => ({
   id,
@@ -59,7 +60,7 @@ const hand = (id, date, more = {}) => ({
 });
 /** Hand-kept dates in the form datedView takes, through the same path as the page. */
 const viewOf = (dates, today = TODAY, data = null, proposals = []) => watchView(CITED, data, TRACKERS, { today, dates, proposals, rows: ROWS });
-const render = (view) => watchPage({}, PAGE, { view });
+const render = (view) => watchPage(SITE, PAGE, { view });
 
 // ---------------------------------------------------------------- days
 

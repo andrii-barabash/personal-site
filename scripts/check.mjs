@@ -1130,6 +1130,8 @@ await check('21. Every table sits in a block with its title and names its rows, 
 // source, and the data file claims nothing it can't have read.
 const WATCH_STALE_DAYS = 3; // days after which check 22 warns that the data file is old
 const WATCH_TIMELINE_DAYS = 90; // the days the timeline covers
+const WATCH_FILES = ['feed.xml', 'watch.json', 'watch.csv']; // made only once the page has data
+const WATCH_LICENSE_URL = 'https://creativecommons.org/licenses/by/4.0/';
 const WATCH_PASSED_DAYS = 30; // how long a date that has passed stays on the page
 await check('22. Watch page: every line, dated item and proposal has a source link and its dates; hand-kept dates are well formed; the data is not from the future and no read is later than it', async (out) => {
   const page = find('/watch/');
@@ -1266,7 +1268,9 @@ await check('22. Watch page: every line, dated item and proposal has a source li
     if (/class="strip-number"/.test(main)) out.problems.push('/watch/: numbers for this week without a data file');
     if (/class="proposal-state"/.test(main)) out.problems.push('/watch/: a proposal shows a state without a data file');
     if ([...coming, ...passed].some(([, html]) => !/Kept by hand/.test(textOf(html)))) out.problems.push('/watch/: a date read by code without a data file');
-    return out.notes.push('no data/watch.json yet: the page says "No data yet", is noindex and nothing links to it');
+    for (const name of WATCH_FILES) if (existsSync(join(DIST, 'watch', name))) out.problems.push(`/watch/${name} exists without a data file`);
+    if (/class="watch-line"/.test(find('/').html)) out.problems.push('the home page has a line on /watch/, which has no data yet');
+    return out.notes.push('no data/watch.json yet: the page says "No data yet", is noindex, nothing links to it, and it has no feed or data files');
   }
 
   const data = JSON.parse(await readFile(file, 'utf8'));
@@ -1376,7 +1380,90 @@ await check('22. Watch page: every line, dated item and proposal has a source li
     if (!link) out.problems.push(`/watch/: "${textOf(item).slice(0, 50)}..." (not read yet) has no source link`);
     else if (byLink.get(link)?.last_read) out.problems.push(`/watch/: "${textOf(item).slice(0, 50)}..." is listed as not read yet, but the data holds a state for it`);
   }
+  // The page's three files say what the page says: the feed, the data as JSON and the documents as CSV.
+  const fileText = new Map();
+  for (const name of WATCH_FILES) {
+    const path = join(DIST, 'watch', name);
+    if (!existsSync(path)) out.problems.push(`/watch/${name} is missing`);
+    else fileText.set(name, await readFile(path, 'utf8'));
+    if (!tagsOf(main).some((t) => t.name === 'a' && (t.attrs.href ?? '').endsWith(`/watch/${name}`))) out.problems.push(`/watch/: the page has no link to ${name}`);
+  }
+  for (const phrase of ['How to cite this page:', 'are not covered']) if (!textOf(main).includes(phrase)) out.problems.push(`/watch/: the page no longer says "${phrase}"`);
+  const changeLinks = lines.map((line) => outside(line)[1]);
+  const lineDays = lines.map((line) => line.match(/Last changed <time datetime="(\d{4}-\d{2}-\d{2})">/)?.[1]);
+  const statesShown = [...proposalsShown.values()].filter((html) => /class="proposal-state"/.test(html)).length;
+  if (fileText.has('feed.xml')) {
+    const feed = fileText.get('feed.xml');
+    for (const problem of xmlProblems(feed)) out.problems.push(`watch/feed.xml: ${problem}`);
+    if (!/<feed xmlns="http:\/\/www\.w3\.org\/2005\/Atom"/.test(feed)) out.problems.push('watch/feed.xml: not an Atom feed');
+    const head = feed.split('<entry>')[0];
+    for (const el of ['<id>', '<title>', '<author>', 'rel="self"', `<updated>${data.generated}</updated>`]) if (!head.includes(el)) out.problems.push(`watch/feed.xml: the feed has no ${el}`);
+    const entries = [...feed.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((m) => m[1]);
+    if (entries.length !== lines.length + statesShown) out.problems.push(`watch/feed.xml: ${entries.length} entries; the page has ${lines.length} lines and ${statesShown} proposals with a state`);
+    const ids = new Set();
+    const linked = new Map();
+    for (const entry of entries) {
+      const id = entry.match(/<id>([^<]+)<\/id>/)?.[1];
+      const link = decode(entry.match(/<link rel="alternate"[^>]*href="([^"]+)"/)?.[1] ?? '');
+      if (!id || ids.has(id)) out.problems.push(`watch/feed.xml: an entry has no id of its own (${id})`);
+      ids.add(id);
+      for (const el of ['<title>', '<updated>', '<published>', '<content type="html">']) if (!entry.includes(el)) out.problems.push(`watch/feed.xml: the entry ${link} has no ${el}`);
+      linked.set(link, entry.match(/<updated>(\d{4}-\d{2}-\d{2})T/)?.[1]);
+      if (/<script\b/i.test(decode(entry))) out.problems.push(`watch/feed.xml: the entry ${link} carries a script`);
+    }
+    changeLinks.forEach((link, i) => {
+      if (!linked.has(link)) out.problems.push(`watch/feed.xml: no entry for the change ${link}`);
+      else if (linked.get(link) !== lineDays[i]) out.problems.push(`watch/feed.xml: the entry for ${link} is dated ${linked.get(link)}; the page says ${lineDays[i]}`);
+    });
+    for (const [key, html] of proposalsShown) if (/class="proposal-state"/.test(html) && !linked.has(outside(html)[0])) out.problems.push(`watch/feed.xml: no entry for the proposal ${key}`);
+    for (const m of decode(feed).matchAll(/href="([^"]+)"/g)) if (!/^https:\/\//.test(decode(m[1]))) out.problems.push(`watch/feed.xml: a link that isn't absolute: ${m[1]}`);
+  }
+  if (fileText.has('watch.json')) {
+    let json = null;
+    try {
+      json = JSON.parse(fileText.get('watch.json'));
+    } catch (error) {
+      out.problems.push(`watch/watch.json: ${error.message}`);
+    }
+    if (json) {
+      if (json.generated !== data.generated) out.problems.push(`watch/watch.json: generated ${json.generated}; the data says ${data.generated}`);
+      if (!textOf(main).includes(json.how_to_cite ?? '\u0000')) out.problems.push('watch/watch.json: its citation is not the one on the page');
+      if (json.license?.url !== WATCH_LICENSE_URL || !json.license?.not_covered) out.problems.push('watch/watch.json: it does not name the license and what the license leaves out');
+      const got = (json.documents ?? []).map((d) => `${d.change_url} ${d.last_changed}`);
+      const want = changeLinks.map((link, i) => `${link} ${lineDays[i]}`);
+      if (got.join('\n') !== want.join('\n')) out.problems.push('watch/watch.json: its documents are not the page\'s lines, in the page\'s order');
+      if ((json.documents_not_read_yet ?? []).length !== unread.length) out.problems.push('watch/watch.json: its documents not read yet are not the page\'s');
+      if ((json.dates?.coming ?? []).map((d) => d.id).join() !== coming.map(([id]) => id).join()) out.problems.push('watch/watch.json: its coming dates are not the page\'s');
+      if ((json.dates?.passed ?? []).map((d) => d.id).join() !== passed.map(([id]) => id).join()) out.problems.push('watch/watch.json: its passed dates are not the page\'s');
+      if ((json.proposals ?? []).map((p) => p.url).join() !== watched.map((html) => outside(html)[0]).join()) out.problems.push('watch/watch.json: its proposals are not the page\'s');
+      const numbers = [...main.matchAll(/<span class="strip-number">(\d+)<\/span>/g)].map((m) => Number(m[1]));
+      const week = json.this_week ? [json.this_week.documents_changed, json.this_week.new_draft_revisions, json.this_week.dates_coming?.count] : [];
+      if (week.join() !== numbers.join()) out.problems.push(`watch/watch.json: this week's numbers are ${week.join(', ') || 'none'}; the page shows ${numbers.join(', ') || 'none'}`);
+    }
+  }
+  if (fileText.has('watch.csv')) {
+    const [head, ...rows] = parseCsv(fileText.get('watch.csv'));
+    const at = (name) => head.indexOf(name);
+    if (['Document', 'Last changed', 'Change link', 'Commit title (quoted)', 'Version line (quoted)'].some((name) => at(name) < 0)) out.problems.push('watch/watch.csv: a column is missing');
+    else {
+      if (rows.map((r) => `${r[at('Change link')]} ${r[at('Last changed')]}`).join('\n') !== changeLinks.map((link, i) => `${link} ${lineDays[i]}`).join('\n')) out.problems.push('watch/watch.csv: its rows are not the page\'s lines, in the page\'s order');
+      // Somebody else's words never start a cell bare: a spreadsheet would read "=..." as a formula.
+      for (const r of rows) for (const name of ['Commit title (quoted)', 'Version line (quoted)']) if (r[at(name)] && !/^\u201C[\s\S]*\u201D$/.test(r[at(name)])) out.problems.push(`watch/watch.csv: a quoted cell is not inside quotation marks: ${r[at(name)].slice(0, 40)}`);
+      for (const r of rows) for (const cell of r) if (/^[=+\-@\t\r]/.test(cell)) out.problems.push(`watch/watch.csv: a cell starts with a character a spreadsheet takes for a formula: ${cell.slice(0, 40)}`);
+    }
+  }
+  // The home page's line on this page carries the page's own first number, or none.
+  const homeLine = find('/').html.match(/<p class="watch-line">([\s\S]*?)<\/p>/)?.[1];
+  if (!homeLine) out.problems.push('the home page has no line on /watch/');
+  else {
+    const shown = homeLine.match(/>(\d+) of the (\d+) specification documents/);
+    const first = main.match(/<span class="strip-number">(\d+)<\/span>/)?.[1];
+    if (Boolean(shown) !== Boolean(first)) out.problems.push(`the home page ${shown ? 'gives a number for this week, but /watch/ shows none' : 'gives no number for this week, but /watch/ shows one'}`);
+    else if (shown && (shown[1] !== first || Number(shown[2]) !== lines.length)) out.problems.push(`the home page says ${shown[1]} of ${shown[2]} documents changed; /watch/ says ${first} of ${lines.length}`);
+  }
+
   const failed = data.sources.filter((s) => !s.ok).length;
+  out.notes.push(`the feed, the data file and the CSV carry the page's ${lines.length} lines; the home page's number is the page's`);
   out.notes.push(`${lines.length} lines and ${unread.length} documents not read yet on the page; data generated ${data.generated}, ${data.sources.length} sources, ${failed} not read in that run`);
   if (failed) out.warnings.push(`data/watch.json: ${failed} of ${data.sources.length} sources could not be read in the run of ${data.generated}`);
   // The page says when its data was read, so old data is honest. It is still worth a nudge.

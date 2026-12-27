@@ -16,7 +16,7 @@ npm install
 npm run build   # writes the site to dist/
 npm run dev     # serves dist/ at http://localhost:4000 and rebuilds on change
 npm run check   # the acceptance checks (spec section 10); run before every deploy
-npm test        # unit tests for the watch page's code (node:test, no network)
+npm test        # unit tests for the watch page's code and files (node:test, no network)
 ```
 
 `npm run build` fails if any `TODO(Andrii)` is left in the output or an image
@@ -78,7 +78,10 @@ more for the archive, links, trackers and wording:
     has a source link and the day it was read; no date in the two hand-kept
     lists is malformed; each count of days is right for the day of the build;
     the timeline shows only items that are in the list under it with a source;
-    and this week's numbers match the page's own lines and dates. It warns
+    and this week's numbers match the page's own lines and dates. Once there is
+    data, the feed, the data file and the CSV exist, carry the page's lines and
+    dates, and the home page's number is the page's; before that, none of them
+    exists. It warns
     when the data is more than 3 days old. See "Watch page" below. (Checks 19
     to 21 are described at the top of `scripts/check.mjs`.)
 19. Nothing gets lost: `/new/` lists every piece, tracker and answer, newest
@@ -155,6 +158,7 @@ scripts/watch-lists.mjs  reads and checks the two hand-kept lists below
 data/watch.json          what that read last found (absent until the first reading is committed)
 data/watch-dates.json    hand-kept: the dates that are coming, each with its source
 data/watch-proposals.json hand-kept: the pull requests and issues to watch
+templates/watch-files.mjs the watch page's feed, data file and CSV
 test/                    unit tests (npm test)
 deploy/cloudflare/       Cloudflare Pages response headers (_headers)
 .github/workflows/       the GitHub Pages mirror, the IndexNow ping, the weekly source check
@@ -407,9 +411,30 @@ two hand-kept lists; the page has no script.
   and the checks on that data. Its commit step is commented out. When Andrii
   turns it on, the job may commit `data/watch.json` and nothing else, and only
   after `npm run build` and `npm run check` pass.
+- **Three files for readers who don't visit the page** (added 2026-12-26,
+  `templates/watch-files.mjs`, $0). The build writes them from the same view
+  the page is made from, so they can't say anything the page doesn't:
+  - `/watch/feed.xml`, an Atom feed: one entry per document for its last
+    change, and one per proposal whose state has been read. An entry's id
+    carries the commit, the revision or the state, so a feed reader shows a new
+    entry when one of them changes and nothing when a run finds no change.
+  - `/watch/watch.json`: everything the page shows, as data, with the citation
+    line and the license.
+  - `/watch/watch.csv`: the documents, one row each, in the page's order. A
+    quoted title or version line sits inside curly quotation marks, so a cell
+    with somebody else's words never starts with `=`, `+`, `-` or `@`, which a
+    spreadsheet would read as a formula.
+
+  The page links to all three, says how to cite it and names the license: the
+  data file and the CSV are under CC BY 4.0, like the trackers' tables; the
+  titles and version lines they quote are their authors' own words and are not
+  covered. The home page carries one line under its list of trackers with this
+  week's first number, or a plain link when the data is too old to count from.
+  `llms.txt` lists the feed and the two data files. Check 22 compares all of
+  this with the page.
 - **Until a data file is committed**, the page says "No data yet", is marked
-  `noindex`, and the sitemap, `llms.txt`, the footer and `/trackers/` leave it
-  out. It already shows the hand-kept dates and the proposals, without any
+  `noindex`, has no feed, data file or CSV, and the sitemap, `llms.txt`, the
+  footer, the home page and `/trackers/` leave it out. It already shows the hand-kept dates and the proposals, without any
   state. With a data file they all list it.
 
 To run it now: Actions → Watch page → Run workflow. To try it locally:
