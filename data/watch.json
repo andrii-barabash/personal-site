@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-27T12:24:15Z",
+  "generated": "2026-12-27T16:36:41Z",
   "cited_sources": 157,
   "out_of_reach": 112,
   "sources": [
@@ -16,7 +16,7 @@
       "title": "Add risk_data, L2 aud/kid/iss, VCT versioning, constraint_policy, match_mode",
       "version": "Version: 0.1-draft, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -45,7 +45,7 @@
       "title": "Add risk_data, L2 aud/kid/iss, VCT versioning, constraint_policy, match_mode",
       "version": "Version: 0.1-draft, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -75,7 +75,7 @@
       "title": "Add risk_data, L2 aud/kid/iss, VCT versioning, constraint_policy, match_mode",
       "version": "Version: 0.1-draft, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -98,7 +98,7 @@
       "title": "BREAKING: field alignment per AP2 schema updates",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -121,7 +121,7 @@
       "title": "BREAKING: field alignment per AP2 schema updates",
       "version": "Version: 0.1-draft, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -166,7 +166,7 @@
       "title": "fix: Reframe discovery RFC to use seller terminology (#176)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -189,7 +189,7 @@
       "title": "docs: add intervention_required to RFC error code documentation (#143)",
       "version": "Version: 2026-01-16, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -212,7 +212,7 @@
       "title": "[SEP] Delegated Authentication: API contract for agent to merchant-specified authentication provide…",
       "version": "Version: 2026-01-28, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -242,7 +242,7 @@
       "title": "SEP: Mandatory Idempotency Requirements and Guarantees (#121)",
       "version": "Version: 2025-09-29, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -269,7 +269,7 @@
       "title": "SEP: Add Cart Capability (#188)",
       "version": "Status: Proposal",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -299,7 +299,7 @@
       "title": "Payment handler display order (merchant-suggested ordering) (#133)",
       "version": "Version: 2026-01-22, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -329,7 +329,7 @@
       "title": "RELEASE: 2026-04-17 (#227)",
       "version": "version: 2026-04-17",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -352,7 +352,7 @@
       "title": "fix: unwrap error envelope in released delegate_payment OpenAPI examples (#266)",
       "version": "version: 2026-04-17",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-security",
@@ -375,7 +375,7 @@
       "title": "x402-trust-guard 0.20.0: check the site the agent asked, not the one the seller's reply names",
       "version": "Version: x402payto1, Status: draft for discussion",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -398,7 +398,7 @@
       "title": "Added missing products & description frontmatter (#30248)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -421,7 +421,7 @@
       "title": "[Bots] Clarify bot verification requirements and add a reverse DNS validation page (#36589)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -444,7 +444,7 @@
       "title": "Added missing products & description frontmatter (#30248)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -467,7 +467,7 @@
       "title": "[Bots] Describe My bots as a filter in the edit steps (#36620)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -490,7 +490,7 @@
       "title": "fix(middleware): refuse a call as unchecked while the kept grants cannot be read",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -511,7 +511,7 @@
       "title": "Update ERC-8004: Updates from community feedback",
       "version": "status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -534,7 +534,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -557,7 +557,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -580,7 +580,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -609,7 +609,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -646,7 +646,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -683,7 +683,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -724,7 +724,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": "v0.2",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -759,7 +759,7 @@
       "title": "docs: mark repository as deprecated (#44)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -782,7 +782,7 @@
       "title": "Add AgentKit pre-payment fetch ergonomics (#24)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -805,7 +805,7 @@
       "title": "fix: verify SCA signatures on signed chain (#32)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -828,7 +828,7 @@
       "title": "docs: use PAYMENT-REQUIRED header on client-server page (#4604)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -851,7 +851,7 @@
       "title": "docs: point to SDK Features instead of naming SDKs in prose (#4813)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -882,7 +882,7 @@
       "title": "Update docs/getting-started/quickstart-for-buyers.mdx (#4874)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -907,7 +907,7 @@
       "title": "Update docs/guides/mcp-server-with-x402.mdx (#3869)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -932,7 +932,7 @@
       "title": "feat(extensions): support the optional jwk header in offer/receipt JWS (#4811)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -962,7 +962,7 @@
       "title": "feat: add batch-settlement payment scheme and Cloudflare network specification (#1145)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -992,7 +992,7 @@
       "title": "fix(ts): bind SIWX client challenge to the request origin (#3133)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -1015,7 +1015,7 @@
       "title": "docs(specs): add exact transaction-proof asset transfer method (#4545)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1038,7 +1038,7 @@
       "title": "docs(specs): add exact transaction-proof asset transfer method (#4545)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1067,7 +1067,7 @@
       "title": "docs(specs): add upto scheme spec for Casper Network (#4158)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1090,7 +1090,7 @@
       "title": "fix(core): warn when the PAYMENT-REQUIRED header is too large (#3805)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -1113,7 +1113,7 @@
       "title": "docs(specs): add exact transaction-proof asset transfer method (#4545)",
       "version": "Protocol Version: 2",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1140,7 +1140,7 @@
       "state": "Active",
       "expires": "2027-02-24",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -1159,7 +1159,7 @@
       "state": "Active",
       "expires": "2027-05-02",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -1182,7 +1182,7 @@
       "state": "Active",
       "expires": "2027-05-20",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z",
+      "last_read": "2026-12-27T16:36:41Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -1204,7 +1204,7 @@
       "title": "spec: add payout-proof extension (prove payTo belongs to the seller's domain)",
       "updated": "2026-12-27",
       "ok": true,
-      "last_read": "2026-12-27T12:24:15Z"
+      "last_read": "2026-12-27T16:36:41Z"
     }
   ]
 }
