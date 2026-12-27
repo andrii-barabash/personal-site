@@ -133,3 +133,5 @@ attacks:
 My stablecoin payout prototype is a personal, non-commercial project. It runs on a test network with test USDC, and I attack it to find what my checks miss. Each entry below is an attack I've published: the question behind it, who asked it, what the test did, and what happened before and after the fix.
 
 Readers are named only with their consent. Only attacks a note describes are listed: the November 23 note covered six attacks, and the three it describes are here.
+
+The [Agent Payment Attack Map](/trackers/agent-payment-attack-map/) sets 16 attacks on AI agent payments next to what five protocols' own documents say stops each one, and shows how this prototype did against each.
