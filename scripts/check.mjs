@@ -1151,8 +1151,9 @@ await check('22. Watch page: every line, dated item and proposal has a source li
   const sinceRead = items('since-read-entry'); // a document that changed after a tracker read it
   const papers = items('watch-paper'); // a paper on arXiv a tracker cites, with its current version
   const papersUnread = items('watch-paper-unread');
-  const known = lines.length + unread.length + coming.length + passed.length + watched.length + marker.length + sinceRead.length + papers.length + papersUnread.length;
-  if ((main.match(/<li\b/g) ?? []).length !== known) out.problems.push('/watch/: a list item is not a line, a document not read yet, a dated item, a proposal, a document changed since it was read, a paper or the mark for the day of the build');
+  const ownTrackers = items('watch-own'); // one of his own trackers, with the day of its last check
+  const known = lines.length + unread.length + coming.length + passed.length + watched.length + marker.length + sinceRead.length + papers.length + papersUnread.length + ownTrackers.length;
+  if ((main.match(/<li\b/g) ?? []).length !== known) out.problems.push('/watch/: a list item is not a line, a document not read yet, a dated item, a proposal, a document changed since it was read, a paper, one of his trackers or the mark for the day of the build');
   for (const phrase of ["isn't legal or security advice", "I don't review it line by line", "the author's own words", 'kept by hand', 'the day this page was built']) {
     if (!textOf(main).includes(phrase)) out.problems.push(`/watch/: the page no longer says "${phrase}"`);
   }
@@ -1274,6 +1275,7 @@ await check('22. Watch page: every line, dated item and proposal has a source li
     for (const name of WATCH_FILES) if (existsSync(join(DIST, 'watch', name))) out.problems.push(`/watch/${name} exists without a data file`);
     if (/class="watch-line"/.test(find('/').html)) out.problems.push('the home page has a line on /watch/, which has no data yet');
     if (papers.length || papersUnread.length || /id="research"/.test(main)) out.problems.push('/watch/: papers without a data file');
+    if (ownTrackers.length || /id="my-own-work"/.test(main)) out.problems.push('/watch/: the state of his own trackers without a data file');
     if (sinceRead.length || /id="changed-since-read"/.test(main)) out.problems.push('/watch/: it lists documents changed since a tracker read them, without a data file');
     for (const p of pages.filter((x) => /^\/trackers\/[^/]+\/$/.test(x.path))) if (/class="label since-read"/.test(p.html)) out.problems.push(`${p.path}: it says which sources changed since they were read, but /watch/ has no data`);
     return out.notes.push('no data/watch.json yet: the page says "No data yet", is noindex, nothing links to it, and it has no feed or data files');
@@ -1518,6 +1520,35 @@ await check('22. Watch page: every line, dated item and proposal has a source li
     } catch {
       // reported above
     }
+  }
+  // My own trackers and tests: every tracker once, with the day its own page gives and the count of
+  // sources worked out above; the catalog's count and newest entry as /attacks/ shows them.
+  if (!/<h2 id="my-own-work">/.test(main)) out.problems.push('/watch/: the section "My own trackers and tests" is missing');
+  if (ownTrackers.length !== trackerPages.length) out.problems.push(`/watch/: ${ownTrackers.length} of his trackers listed; the site has ${trackerPages.length}`);
+  for (const page of trackerPages) {
+    const slug = page.path.split('/')[2];
+    const html = ownTrackers.find((x) => tagsOf(x).some((t) => t.name === 'a' && (t.attrs.href ?? '').endsWith(`/trackers/${slug}/`)));
+    if (!html) {
+      out.problems.push(`/watch/: ${page.path} is not in "My own trackers and tests"`);
+      continue;
+    }
+    if (times(html)[0] !== lastCheckedOf(page.html)) out.problems.push(`/watch/: ${page.path} is shown as last checked ${times(html)[0]}; its own page says ${lastCheckedOf(page.html)}`);
+    const said = textOf(html);
+    const read = readHere.get(slug) ?? 0;
+    const want = due.filter(([s2]) => s2 === slug).length;
+    const saidRead = /none of its sources is read here/.test(said) ? 0 : Number(said.match(/(\d+) of its sources read here/)?.[1]);
+    const saidChanged = /none changed since/.test(said) || !saidRead ? 0 : Number(said.match(/(\d+) changed since/)?.[1]);
+    if (saidRead !== read || saidChanged !== want) out.problems.push(`/watch/: ${page.path} is shown with ${saidChanged} of ${saidRead} sources changed; the notes and the data give ${want} of ${read}`);
+    if (outside(html).length) out.problems.push(`/watch/: the line for ${page.path} links outside the site`);
+  }
+  const catalogPage = find('/attacks/');
+  if (catalogPage) {
+    const ids = [...catalogPage.html.matchAll(/<section class="attack" id="([^"]+)"/g)].map((m) => m[1]);
+    const ownText = textOf(main.match(/<h2 id="my-own-work">[\s\S]*?(?=<h2 )/)?.[0] ?? '');
+    const saidCount = Number(ownText.match(/has (\d+) published attacks?/)?.[1]);
+    if (ids.length && saidCount !== ids.length) out.problems.push(`/watch/: it says the attack catalog has ${saidCount} attacks; /attacks/ lists ${ids.length}`);
+    const newest = main.match(/href="[^"]*\/attacks\/#([^"]+)"/)?.[1];
+    if (ids.length && !ids.includes(newest)) out.problems.push(`/watch/: its newest attack, ${newest}, is not an entry on /attacks/`);
   }
   if (!/<h2 id="changed-since-read">/.test(main)) out.problems.push('/watch/: the section "Changed since a tracker read it" is missing');
   if (sinceRead.length !== due.length) out.problems.push(`/watch/: ${sinceRead.length} documents listed as changed since a tracker read them; the notes and the data give ${due.length}`);

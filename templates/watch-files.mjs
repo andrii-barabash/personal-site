@@ -209,6 +209,19 @@ export function watchData(site, view) {
       cited_by: readersOf(site, paper.citedBy),
     })),
     papers_not_read_yet: (view.papersUnread ?? []).map((paper) => ({ title_as_the_tracker_gives_it: paper.label, arxiv_id: paper.id, url: paper.links.document, cited_by: trackersOf(site, paper.citedBy) })),
+    my_own_work: view.own
+      ? {
+          as_of: view.today,
+          trackers: view.own.trackers.map((t) => ({ tracker: t.title, url: site.url + t.path, rows: t.rows, last_checked: t.lastChecked, sources_read_here_every_day: t.readHere, of_those_changed_since_read: t.changedSince })),
+          attack_catalog: {
+            url: `${site.url}/attacks/`,
+            published_attacks: view.own.attacks.count,
+            describe_before_and_after_a_fix: view.own.attacks.fixed,
+            say_what_is_still_open: view.own.attacks.open,
+            newest: view.own.attacks.newest ? { title: view.own.attacks.newest.title, url: `${site.url}/attacks/#${view.own.attacks.newest.id}`, published: view.own.attacks.newest.published } : null,
+          },
+        }
+      : null,
     documents_not_read_yet: view.unread.map((item) => ({ ...documentOf(site, item), cited_by: trackersOf(site, item.citedBy) })),
     sources_this_page_does_not_read: view.outOfReach,
     dates: { counted_from: view.today, coming: view.dated.coming.map((d) => dateOf(site, d)), passed: view.dated.passed.map((d) => dateOf(site, d)) },

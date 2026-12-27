@@ -425,6 +425,18 @@ two hand-kept lists; the page has no script.
   after the job through a `workflow_run` trigger. IndexNow is not pinged for
   these commits. To turn the commit off again, delete the step and set
   `contents: read`.
+- **My own trackers and tests** (added 2026-12-27, $0). A section near the
+  end of `/watch/`, made at build time from the site's own pages and nothing
+  else (`ownView` in `templates/watch.mjs`): each tracker with its number of
+  rows, the day of its last check, how long before the build that was, and
+  how many of its sources this page reads and how many changed since; and the
+  attack catalog's count, how many entries describe a fix, how many say what
+  is still open, and the newest entry. It counts only published attacks, so
+  it is as current as `/attacks/` is. The data file carries it as
+  `my_own_work`. Check 22: every tracker is listed once with its own page's
+  date and the counts worked out from the notes and the data, and the
+  catalog's count and newest entry are `/attacks/`'s. Tests:
+  `test/watch-own.test.mjs`.
 - **Research the trackers cite** (added 2026-12-27, $0). A tracker note that
   links to a paper on arXiv (`arxiv.org/abs/<number>`, with or without a
   version) puts that paper on the list. Once a day the job asks arXiv's public

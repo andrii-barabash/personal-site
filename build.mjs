@@ -24,7 +24,7 @@ import { answerPage, answersIndex } from './templates/answers.mjs';
 import { withContents } from './templates/contents.mjs';
 import { newPage, newsList } from './templates/news.mjs';
 import { ATTACK_FIELDS, attacksPage } from './templates/attacks.mjs';
-import { WATCH_CSV, WATCH_FEED, WATCH_JSON, WATCH_TITLE, sinceReadLine, watchPage, watchView } from './templates/watch.mjs';
+import { WATCH_CSV, WATCH_FEED, WATCH_JSON, WATCH_TITLE, ownView, sinceReadLine, watchPage, watchView } from './templates/watch.mjs';
 import { watchCsv, watchFeed, watchJson } from './templates/watch-files.mjs';
 import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
 import { aboutGraph, answerArticle, blogPosting, dataset, homeGraph } from './templates/structured-data.mjs';
@@ -715,12 +715,15 @@ async function build() {
   if (!isDay(WATCH_TODAY)) throw new Error(`WATCH_TODAY=${WATCH_TODAY} isn't a date (YYYY-MM-DD)`);
   const watchDates = loadDates(WATCH_DATES);
   const watchProposals = loadProposals(WATCH_PROPOSALS);
+  const watchRows = trackerRows(join(CONTENT, 'trackers'));
   const watch = watchView(collectWatchSources(join(CONTENT, 'trackers')), await loadWatchData(), trackers, {
     today: WATCH_TODAY,
     dates: watchDates.items,
     proposals: watchProposals.items,
-    rows: trackerRows(join(CONTENT, 'trackers')),
+    rows: watchRows,
   });
+  // The state of his own trackers and published tests, from the site's own pages.
+  watch.own = ownView(watch, trackers, watchRows, catalog);
   const watchProblems = [...watchDates.problems, ...watchProposals.problems, ...watch.problems];
   if (watchProblems.length) throw new Error(`The watch page's hand-kept lists:\n  ${watchProblems.join('\n  ')}`);
   site.watch_live = Boolean(watch.generated);

@@ -597,6 +597,67 @@ ${papers.length ? `<ol class="entries papers">\n${papers.map((p) => paperHtml(pa
   }`;
 }
 
+// ---------------------------------------------------------------- my own trackers and tests
+
+/**
+ * What the site itself says about Andrii's own work, for the watch page: each
+ * tracker with its rows, the day of its last check and how many of its sources
+ * are read here; and the attack catalog with its count and its newest entry.
+ * Everything comes from the site's own pages, so it is only as current as they are.
+ */
+export function ownView(view, trackers, rows, catalog) {
+  const since = new Map((view.sinceRead ?? []).map((t) => [t.slug, t]));
+  const attacks = catalog?.attacks ?? [];
+  const newest = [...attacks].sort((a, b) => (a.published < b.published ? 1 : a.published > b.published ? -1 : 0))[0] ?? null;
+  return {
+    trackers: [...trackers]
+      .sort((a, b) => (a.last_checked < b.last_checked ? 1 : a.last_checked > b.last_checked ? -1 : a.slug < b.slug ? -1 : 1))
+      .map((t) => ({
+        slug: t.slug,
+        title: trackerName(t).name,
+        path: t.path,
+        rows: rows.get(t.slug)?.length ?? 0,
+        lastChecked: t.last_checked,
+        readHere: since.get(t.slug)?.read ?? 0,
+        changedSince: since.get(t.slug)?.changed.length ?? 0,
+      })),
+    attacks: {
+      count: attacks.length,
+      fixed: attacks.filter((a) => a.html?.before && a.html?.after).length,
+      open: attacks.filter((a) => a.html?.open).length,
+      newest: newest ? { id: newest.id, title: newest.title, published: newest.published } : null,
+    },
+  };
+}
+
+function ownHtml(page, view) {
+  const own = view.own;
+  if (!own || !view.today) return '';
+  const ago = (date) => {
+    const n = daysBetween(date, view.today);
+    return n === 0 ? 'the day this page was built' : `${plural(n, 'day')} before this page was built`;
+  };
+  const trackers = own.trackers
+    .map((t) => {
+      const read = t.readHere
+        ? ` · ${t.readHere} of its sources read here every day, ${t.changedSince ? `<a href="#changed-since-read">${t.changedSince} changed since</a>` : 'none changed since'}`
+        : ' · none of its sources is read here';
+      return `<li class="watch-own"><a href="${page.url(t.path)}">${esc(t.title)}</a>
+<span class="label">${plural(t.rows, 'row')} · last checked ${day(t.lastChecked)}, ${ago(t.lastChecked)}${read}</span></li>`;
+    })
+    .join('\n');
+  const a = own.attacks;
+  const attacks = a.count
+    ? `<p>The <a href="${page.url('/attacks/')}">attack catalog</a> has ${plural(a.count, 'published attack')} on my own payout prototype, a personal project on a test network. ${a.fixed} of them describe what happened before and after a fix, and ${a.open} say what is still open. The newest is <a href="${page.url('/attacks/')}#${esc(a.newest.id)}">${esc(a.newest.title)}</a>, published ${day(a.newest.published)}. Only attacks I have written up are counted.</p>`
+    : '';
+  return `<h2 id="my-own-work">My own trackers and tests</h2>
+<p>The state of what I keep myself, from this site's own pages, as of ${day(view.today)}. Each tracker is re-checked against its sources by hand, monthly.</p>
+<ul class="entries own-trackers">
+${trackers}
+</ul>
+${attacks}`;
+}
+
 // ---------------------------------------------------------------- the page
 
 export function watchPage(site, page, { view }) {
@@ -650,6 +711,7 @@ ${lines.length ? `<ol class="entries">\n${lines.map((l) => lineHtml(page, l)).jo
       : ''
   }
 ${papersHtml(page, view)}
+${ownHtml(page, view)}
 ${use}
 ${about}
 </div>`;
