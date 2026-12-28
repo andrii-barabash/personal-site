@@ -146,7 +146,7 @@ README.md                 # how to build, deploy, move hosts, restore
 - **Mirror:** the same `dist/` deployed to a second, unrelated static host (GitHub Pages, $0 a month, confirmed by Andrii) under its default URL. If the primary host fails, pointing the domain's DNS at the mirror restores the site. The README has this as a five-step runbook.
 - **DNS** kept simple and documented in the README (every record listed), so it can be recreated at another provider.
 - **Backups:** the Git repo is the source of truth. The README says how to clone it and build from a laptop with no network services other than a static host.
-- **HTTPS** everywhere, HSTS, and a strict Content-Security-Policy that allows only same-origin resources (this also enforces principle 2).
+- **HTTPS** everywhere, HSTS, and a strict Content-Security-Policy that allows only same-origin resources (this also enforces principle 2), plus embedded `data:` images, so the icons of a visitor's browser extension show.
 - **No cookies, no analytics** in version 1. If Andrii later wants visit counts, use the host's built-in server-side numbers, not a script.
 
 ### 7.4 Email

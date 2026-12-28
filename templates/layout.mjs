@@ -12,7 +12,11 @@ const CSS_VERSION = createHash('sha256')
 
 // Only same-origin resources may load. This also enforces "no third-party
 // requests at runtime". The site ships no JavaScript, so scripts are off.
-const CSP = "default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+// Images may also be `data:`, embedded in a page or stylesheet and loaded from
+// nowhere: a visitor's browser extension draws its icons that way, and without
+// it Google Translate's button is an empty square.
+// deploy/cloudflare/_headers repeats this policy, and a browser applies both.
+const CSP = "default-src 'self'; img-src 'self' data:; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
 
 const NAV = [
   { href: '/writing/', label: 'Writing' },
