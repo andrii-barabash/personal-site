@@ -56,7 +56,7 @@ read_more:
 
 | Product | Proof you said yes | Who holds the signing key | Can an approval be reused | If the agent is tricked | A stop outside the agent | A record someone else can check |
 |---|---|---|---|---|---|---|
-| **Coinbase for Agents**[^coinbase] | You approve what the agent can do when you connect it, and "Coinbase checks that approval on every call". Per-trade confirmation only in the official ChatGPT plugin | Not stated for payments. The command-line tool uses an API key on your machine | Yes: the connection stands until revoked. Order limits are optional: "If you set no limits, orders aren't capped" | Limits hold: "Your prompt can't change them, and neither can the agent." No tool "can withdraw crypto or cash" | Revoke the connection in your Coinbase security settings, delete the API key, or set a limit to 0 | Settled x402 payments are "recorded on Base"; orders are in Coinbase's own history. A signed record of your approval: not stated |
+| **Coinbase for Agents**[^coinbase] | You approve what the agent can do when you connect it, and "Coinbase checks that approval on every call". Per-trade confirmation only in the official ChatGPT plugin | Not stated for payments. The command-line tool signs in with your Coinbase account or uses an API key, and keeps its credentials on your machine | Yes: the connection stands until revoked. Order limits are optional: "If you set no limits, orders aren't capped" | Limits hold: "Your prompt can't change them, and neither can the agent." No tool "can withdraw crypto or cash" | Revoke the connection in your Coinbase security settings, sign the command-line tool out or delete its API key, or set a limit to 0 | Settled x402 payments are "recorded on Base"; orders are in Coinbase's own history. A signed record of your approval: not stated |
 | **Circle Agent Wallets**[^circle][^circle-wallets][^circle-auth][^circle-policies][^circle-terms] | A one-time email code to sign in, and "a second email OTP" to change a spending policy. Payments "may occur without real-time human review" | Split between you and Circle ("2-of-2 MPC"); key shares "are never exposed to the agent" | Yes, within caps. "Sessions last 28 days"; caps per transaction, day, week and month, by default "100 USDC per month" | On you: the terms name "prompt injection", and Circle "has no ability to verify" whether a request with valid credentials was yours. Policies reject requests over a limit | The wallet rejects requests "that exceed a limit or violate an address rule", and Circle may "reject, delay, or suspend" requests. A pause switch for you: not stated | Transactions go on chain, and the wallet shows a history. A signed record of your approvals: not stated |
 
 ### Protocols that carry the approval
@@ -77,6 +77,10 @@ read_more:
 | **India: Reserve Bank of India guidance** (December 10, 2026; voluntary; for regulated entities, not specific to payments)[^rbi] | Not stated. Entities should set "clear boundaries for actions undertaken autonomously and those requiring human approval" | Not stated | Not stated. An agent's permissions "should be limited to what is necessary for the authorised purpose" | Entities should detect "attempts to cause an AI System to operate beyond its intended boundaries", and stay "fully accountable to its customers" | "Effective means to intervene, override, suspend or terminate the system independently of the AI Agent" (paragraph 142), including "an appropriate kill-switch mechanism" | Signed or kept by a third party: not stated. Entities should keep information "sufficient to support investigation" |
 
 ## What changed
+
+### December 28, 2026
+
+- **Re-read: Coinbase for Agents.** Its documentation changed after December 13: the command-line tool now "authenticates with Coinbase sign-in (Device OAuth) or a CDP API key", where it used an API key only. It was read again on December 28, 2026. Two cells changed: the tool's credentials, and the stop, which now includes signing the tool out ("run `coinbase env <name> --logout`"). Every quoted line in the row is still there. The other rows keep their dates.
 
 ### December 27, 2026
 
@@ -126,7 +130,7 @@ read_more:
 [^amex]: American Express, "Agentic Commerce Experiences", read Dec 13, 2026: https://www.americanexpress.com/en-us/company/agentic-commerce/
 [^citi]: Citi Online User Agreement, sections H and I (updated November 2026), read Dec 13, 2026: https://www.citi.com/tandc/view-printable-version
 [^wells-fargo]: Wells Fargo Online Access Agreement, section 15 (effective Nov 24, 2026), read Dec 13, 2026: https://www.wellsfargo.com/online-banking/online-access-agreement/
-[^coinbase]: Coinbase, "Coinbase MCP" documentation, read Dec 13, 2026: https://docs.cdp.coinbase.com/ai-agents/coinbase-for-agents/coinbase-mcp
+[^coinbase]: Coinbase, "Coinbase MCP" documentation, read Dec 28, 2026: https://docs.cdp.coinbase.com/ai-agents/coinbase-for-agents/coinbase-mcp
 [^circle]: Circle, "Introducing Circle Agent Stack" (May 11, 2026), read Dec 13, 2026: https://www.circle.com/blog/introducing-circle-agent-stack-financial-infrastructure-for-the-agentic-economy
 [^circle-wallets]: Circle docs, "Agent Wallets", read Dec 13, 2026: https://developers.circle.com/agent-stack/agent-wallets
 [^circle-auth]: Circle docs, "Authenticate an agent wallet", read Dec 13, 2026: https://developers.circle.com/agent-stack/agent-wallets/wallet-operations/authenticate
