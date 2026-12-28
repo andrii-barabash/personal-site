@@ -230,6 +230,15 @@ function dateText(iso) {
   return `${MONTHS[m - 1]} ${d}, ${y}`;
 }
 
+/** One calendar month after a day, or the month's last day when it is shorter. Trackers are re-checked monthly. */
+function monthAfter(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const year = m === 12 ? y + 1 : y;
+  const month = m === 12 ? 1 : m + 1;
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${year}-${String(month).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+}
+
 /** Width and height of a baseline or progressive JPEG, read from its SOF marker. */
 function jpegSize(buf) {
   let i = 2;
@@ -358,6 +367,8 @@ async function loadTrackers() {
       path: `/trackers/${name}/`,
       csvPath: `/trackers/${name}/${name}.csv`,
       checkedText: dateText(last_checked),
+      next_check: monthAfter(last_checked),
+      nextCheckText: dateText(monthAfter(last_checked)),
       publishedText: dateText(first_published),
       ...tableData(body, where),
       changes: changeLog(body, where),
