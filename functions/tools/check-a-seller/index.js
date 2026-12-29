@@ -80,7 +80,8 @@ async function fetchSeller(url, fetcher) {
   }
   if (body === null) {
     // A large body can still be a version 2 seller: the request is in the header.
-    if (!header) return { fetchError: 'too_large' };
+    // An ordinary large page (any status but 402) is simply not a payment request.
+    if (!header && response.status === 402) return { fetchError: 'too_large' };
     body = '';
   }
   return { status: response.status, header, body, redirect: location };

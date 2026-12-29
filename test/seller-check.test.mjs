@@ -234,6 +234,10 @@ test('a redirect is reported, not followed; a timeout and an oversized answer ar
   assert.equal((await check('https://example.com/', { fetcher: slow })).fetchError, 'timeout');
   const big = fakeNet({ seller: () => new Response('x'.repeat(70 * 1024), { status: 402 }), dns: () => json({ Status: 0 }) });
   assert.equal((await check('https://example.com/', { fetcher: big.fetcher })).fetchError, 'too_large');
+  // A large ordinary page is "no payment request", not an error.
+  const page = fakeNet({ seller: () => new Response('x'.repeat(70 * 1024), { status: 200 }), dns: () => json({ Status: 0 }) });
+  const ordinary = await check('https://example.com/', { fetcher: page.fetcher });
+  assert.deepEqual([ordinary.fetchError, ordinary.request.found, ordinary.status], [undefined, false, 200]);
 });
 
 test('the page: the shell with no address, the result and the pasted address with one', async () => {
