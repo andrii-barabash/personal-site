@@ -257,6 +257,14 @@ Decided by Andrii on 2026-12-05: domain `andriibarabash.com` (he owns it); Cloud
 
 Also decided: the S&P title shown is "Lead, UX Design & IT Business Analysis"; the selected posts are the six in section 8.
 
+Decided by Andrii on 2026-12-29: one page is written by a server, the seller check at `/tools/check-a-seller/`. It is the single exception to principle 1 (plain static files) and to "no forms". The rest of the site stays static, and the page itself ships no JavaScript.
+- The build writes the page with its form. On Cloudflare Pages a function (`functions/tools/check-a-seller/index.js`) answers at that address and puts the result into the page. The GitHub Pages mirror has no function, so the form there shows and does nothing.
+- The function sends one GET request to the pasted address and one DNS question. It never pays, signs or sends a payment header. It reads https addresses on public host names only, follows no redirect, waits 5 seconds and reads at most 64 KB.
+- The result states what the seller's payment request says and what the seller's DNS lists. It gives no verdict, score or ranking, and embeds no third-party payment figures. Result pages are not indexed and not cached.
+- The page's own policy allows a form to send to this site (`form-action 'self'`). Every other page keeps `form-action 'none'`. Check 23 holds all of this.
+- The rules are written for this site from public documents. No code from the prototype repo is used.
+- Also decided that day: the site stays static with no third-party code in the browser. Small scripts of the site's own are allowed on tool pages when a tool needs them, and the page must still work without them. None is used yet.
+
 Still open (none of these blocks the build):
 1. The headshot file: Andrii saves his LinkedIn photo as `static/andrii-barabash.jpg`. Until it exists, build without a photo and leave a clear note in the README; do not use a placeholder image.
 2. Newsletter cover images are optional. If Andrii adds them later as `cover.png` next to an issue's `index.md`, show them; otherwise show none.

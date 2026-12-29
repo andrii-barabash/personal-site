@@ -29,6 +29,7 @@ import { gzipSync } from 'node:zlib';
 import { parse as parseYaml } from 'yaml';
 import { serve } from './serve.mjs';
 import { collectWatchSources, linksOf, paperLinks } from './watch.mjs';
+import { RESULT_MARKER, TOOL_PATH, VALUE_MARKER } from '../lib/seller-check.mjs';
 import { checkDates, checkProposals, classifyProposal, isDay as isRealDay, proposalUrl, utcDay } from './watch-lists.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -300,7 +301,8 @@ await check('3. No JavaScript: no scripts, no event handlers, plain links for na
         if (/^on/.test(attr)) out.problems.push(`${page.path}: ${attr}= on <${tag.name}>`);
       }
       if (/^\s*javascript:/i.test(tag.attrs.href ?? '')) out.problems.push(`${page.path}: javascript: link`);
-      if (['button', 'form', 'input', 'select', 'textarea'].includes(tag.name)) out.problems.push(`${page.path}: <${tag.name}> needs JS or a backend`);
+      // One page has a form: the seller check, which a function on the host answers (check 23).
+      if (['button', 'form', 'input', 'select', 'textarea'].includes(tag.name) && page.path !== TOOL_PATH) out.problems.push(`${page.path}: <${tag.name}> needs JS or a backend`);
     }
     const nav = page.html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/)?.[1] ?? '';
     for (const path of ['/writing/', '/trackers/', '/answers/', '/projects/', '/about/', '/contact/']) {
@@ -1607,6 +1609,53 @@ await check('22. Watch page: every line, dated item and proposal has a source li
   // The page says when its data was read, so old data is honest. It is still worth a nudge.
   const age = daysBetween(data.generated.slice(0, 10), TODAY);
   if (age > WATCH_STALE_DAYS) out.warnings.push(`data/watch.json: generated ${dateText(data.generated.slice(0, 10))}, ${age} days ago; the page shows that date, and a fresh read is due`);
+});
+
+// 23. The one page with a form, and the function that answers it.
+await check('23. Seller check: one form that sends one address to its own page; no script; a policy that lets a form send here and nowhere else; the function keeps that policy', async (out) => {
+  const page = find(TOOL_PATH);
+  if (!page) {
+    out.problems.push(`${TOOL_PATH} is missing`);
+    return;
+  }
+  const forms = page.tags.filter((t) => t.name === 'form');
+  const inputs = page.tags.filter((t) => ['input', 'select', 'textarea'].includes(t.name));
+  const buttons = page.tags.filter((t) => t.name === 'button');
+  if (forms.length !== 1) out.problems.push(`${TOOL_PATH}: ${forms.length} forms, expected 1`);
+  else {
+    const form = forms[0];
+    if ((form.attrs.method ?? 'get').toLowerCase() !== 'get') out.problems.push(`${TOOL_PATH}: the form must use GET`);
+    const target = new URL(form.attrs.action ?? '', site.url + TOOL_PATH);
+    if (target.origin !== new URL(site.url).origin || target.pathname !== new URL(site.url + TOOL_PATH).pathname) out.problems.push(`${TOOL_PATH}: the form sends to ${form.attrs.action}, not to its own page`);
+  }
+  if (inputs.length !== 1 || inputs[0].name !== 'input' || inputs[0].attrs.name !== 'u' || inputs[0].attrs.type !== 'url') out.problems.push(`${TOOL_PATH}: expected one field, <input type="url" name="u">`);
+  if (buttons.length !== 1 || buttons[0].attrs.type !== 'submit') out.problems.push(`${TOOL_PATH}: expected one submit button`);
+  if (page.html.split(RESULT_MARKER).length !== 2) out.problems.push(`${TOOL_PATH}: the place for the result must appear once`);
+  if (page.html.split(VALUE_MARKER).length !== 2) out.problems.push(`${TOOL_PATH}: the place for the pasted address must appear once`);
+
+  // Only this page may let a form send, and only to this site.
+  const policy = (p) => p.tags.find((t) => t.name === 'meta' && t.attrs['http-equiv'] === 'Content-Security-Policy')?.attrs.content ?? '';
+  for (const p of pages) {
+    const formAction = policy(p).match(/form-action ([^;]+)/)?.[1];
+    const want = p.path === TOOL_PATH ? "'self'" : "'none'";
+    if (formAction !== want) out.problems.push(`${p.path}: form-action is ${formAction}, expected ${want}`);
+  }
+
+  // The function sends its own headers (the host's _headers file doesn't reach a function's answer).
+  const fnFile = join(ROOT, 'functions', 'tools', 'check-a-seller', 'index.js');
+  if (!existsSync(fnFile)) out.problems.push('functions/tools/check-a-seller/index.js is missing');
+  else {
+    const fn = await readFile(fnFile, 'utf8');
+    const fnPolicy = fn.match(/const CSP = "([^"]+)"/)?.[1] ?? '';
+    const expected = `${policy(page)}; frame-ancestors 'none'`;
+    if (fnPolicy !== expected) out.problems.push(`the function's Content-Security-Policy differs from the page's:\n      function: ${fnPolicy}\n      page:     ${expected}`);
+    if (/\bPAYMENT-SIGNATURE\b|\bX-PAYMENT\b(?!-)/.test(fn)) out.problems.push('the function must never send a payment header');
+    if (!/redirect: 'manual'/.test(fn)) out.problems.push('the function must not follow redirects');
+  }
+  // The static host has no function: its headers file must not promise a form elsewhere.
+  const headers = await readFile(join(ROOT, 'deploy', 'cloudflare', '_headers'), 'utf8');
+  if (!/form-action 'none'/.test(headers)) out.problems.push("deploy/cloudflare/_headers: the site-wide policy must keep form-action 'none'");
+  out.notes.push(`${TOOL_PATH}: one GET form to its own page, one address field, no script; ${pages.length - 1} other pages allow no form`);
 });
 
 // ---------------------------------------------------------------- summary

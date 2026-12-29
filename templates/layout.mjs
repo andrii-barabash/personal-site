@@ -28,7 +28,7 @@ const NAV = [
 ];
 
 /** Lists that belong to a menu item but don't sit under its address. */
-const SECTION_OF = { '/money-moved/': '/writing/', '/attacks/': '/projects/', '/watch/': '/trackers/' };
+const SECTION_OF = { '/money-moved/': '/writing/', '/attacks/': '/projects/', '/watch/': '/trackers/', '/tools/check-a-seller/': '/projects/' };
 
 /**
  * The footer links every list on the site, the ones the menu leaves out included.
@@ -53,6 +53,8 @@ const FOOTER = [
  * `page.url(path)` turns a site path into a URL that works from this page.
  * `page.image` is the share image ({ path, width, height, alt }); `page.jsonLd` is optional.
  * `page.wide` widens the main area for a report, whose tables need the room.
+ * `page.form` is set on the one page with a form (/tools/check-a-seller/): its policy lets
+ * a form send to this site and nowhere else. Every other page keeps "form-action 'none'".
  */
 export function layout(site, page, main) {
   const { url, image } = page;
@@ -80,7 +82,7 @@ export function layout(site, page, main) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<meta http-equiv="Content-Security-Policy" content="${page.form ? CSP.replace("form-action 'none'", "form-action 'self'") : CSP}">
 <title>${esc(page.title)}</title>
 <meta name="description" content="${esc(page.description)}">
 ${page.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${esc(canonical)}">
