@@ -10,6 +10,7 @@ read_more:
   - /trackers/agent-payment-attack-map/
   - /trackers/agent-payment-security/
   - /trackers/agent-spending-limits/
+  - /writing/94-8-of-registered-on-chain-ai-agents-cant-provide-a-real-service/
 ---
 
 *When an AI agent pays, how does each side prove who it is, and is that identity tied to where the money goes? This page puts that question to 18 identity mechanisms and answers it from each one's own documents. The rows are in four groups: the agent proves itself to a seller, the seller proves itself to an agent, a registry or third party vouches, and the person behind the agent. Others call this subject "Know Your Agent". Every answer cell holds a short quote from that system's own documents with a plain sentence, or says "Not stated". "Not stated" means the documents I read are silent after a search for the terms of the question. It never means that a system is unsafe, and a company may describe the matter somewhere I did not read. There are no ratings and no rankings on this page. The table is re-checked every month and when a specification changes. This page describes what the sources say. It isn't legal or security advice.*
