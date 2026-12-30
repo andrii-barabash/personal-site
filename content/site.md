@@ -152,6 +152,9 @@ pages:
   projects:
     title: Projects | Andrii Barabash
     description: Projects by Andrii Barabash. For now, one stablecoin payout prototype on a test network, with the attacks and build notes that test it.
+  check_a_seller:
+    title: Check a seller before your agent pays | Andrii Barabash
+    description: Paste the address of an API that charges over x402 to see what its payment request asks for and whether the seller's DNS lists the payout address.
   notfound:
     title: Page not found | Andrii Barabash
     description: This page doesn't exist on andriibarabash.com. Links to the home page, writing and contact.

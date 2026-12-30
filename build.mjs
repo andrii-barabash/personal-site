@@ -19,6 +19,7 @@ import { layout } from './templates/layout.mjs';
 import { about, contact, home, notFound, vcard } from './templates/pages.mjs';
 import { moneyMoved, piecePage, writingIndex } from './templates/writing.mjs';
 import { projectPage, projectsIndex } from './templates/projects.mjs';
+import { sellerCheck, TOOL_PATH } from './templates/tools.mjs';
 import { trackerCsv, trackerPage, trackersIndex } from './templates/trackers.mjs';
 import { answerPage, answersIndex } from './templates/answers.mjs';
 import { withContents } from './templates/contents.mjs';
@@ -836,7 +837,20 @@ async function build() {
       lastmod: issues.at(-1).date,
       render: (p) => moneyMoved(site, p, { issues }),
     },
-    { path: '/projects/', meta: site.pages.projects, render: (p) => projectsIndex(site, p, { projects, tests }) },
+    { path: '/projects/', meta: site.pages.projects, render: (p) => projectsIndex(site, p, { projects, tests, tool: { path: TOOL_PATH } }) },
+    // The one page with a form. On Cloudflare a function answers at this address and fills in
+    // the result (functions/tools/check-a-seller/index.js); the file written here is its shell.
+    {
+      path: TOOL_PATH,
+      meta: site.pages.check_a_seller,
+      form: true,
+      render: (p) =>
+        sellerCheck(site, p, {
+          identityTracker: trackers.find((t) => t.slug === 'agent-payment-identity'),
+          project: projects[0],
+          windowNote: pieces.find((piece) => piece.path.includes('a-seller-asked-for-30-days')),
+        }),
+    },
     ...projects.map((project) => ({
       path: project.path,
       meta: { title: titleTag(site, project), description: project.description },
