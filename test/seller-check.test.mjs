@@ -76,6 +76,10 @@ test('a token is called USDC only when its address is the published one for that
   const fake = describeOffer(offer({ network: 'eip155:8453' }));
   assert.deepEqual([fake.isUsdc, fake.amount, fake.tokenNameBySeller, fake.amountAtomic], [false, null, 'USDC', '10000']);
   assert.equal(describeOffer(offer({ network: 'eip155:999999' })).networkName, null);
+  // Algorand names a token by asset number; Circle's USDC there is 31566704.
+  const algo = describeOffer(offer({ network: 'algorand:wGHE2Pwdvd7S12BL5FaOP20EGYesN73k', asset: '31566704', payTo: 'N6PN2Z6Q2JZV6SKWRN7WO334NPUBEPDPBABOZTRRVN5GAPKQGDZQ6VWW6Q' }));
+  assert.deepEqual([algo.isUsdc, algo.amount, algo.networkName], [true, '0.01', 'Algorand']);
+  assert.equal(describeOffer(offer({ network: 'algorand:wGHE2Pwdvd7S12BL5FaOP20EGYesN73k', asset: '31566705' })).isUsdc, false);
   assert.equal(describeOffer(offer()).testNetwork, true);
 });
 
@@ -151,6 +155,12 @@ test("a seller's text can't put markup or control characters on the page", () =>
   });
   assert.ok(!/<script|<img|onerror=alert\(1\)>/.test(html), html);
   assert.ok(html.includes('&lt;script&gt;'));
+});
+
+test('a network the page cannot name stays out of the heading and shows in the terms', () => {
+  const html = renderResult({ url: 'https://api.example.com/r', host: 'api.example.com', checkedAt: '2026-12-29 16:00 UTC', now: 1_800_000_000, status: 402, request: readPaymentRequired({ status: 402, header: b64(v2([offer({ network: 'somechain:averyveryverylongnetworkidentifier0123456789' })])), body: '' }), dns: [null] });
+  assert.match(html, /<h3 class="terms-summary">Asks for 10000 units of a token this page can&#39;t name on a network this page can&#39;t name, paid at once\.<\/h3>/);
+  assert.match(html, /<code>somechain:averyveryverylongnetworkidentifier0123456789<\/code>/);
 });
 
 test('the result states facts and gives no verdict', () => {

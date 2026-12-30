@@ -27,7 +27,7 @@ export function sellerCheck(site, page, { identityTracker, project, windowNote }
 ${RESULT_MARKER}
 <h2 id="how-to-read">How to read the result</h2>
 <ul>
-<li><strong>Amount and token.</strong> A payment request gives the amount in the token's smallest units and the token as a contract address. This page calls a token USDC only when that address is the one Circle publishes for the network. For any other address it shows the address, and the name the seller gives it, marked as the seller's word.</li>
+<li><strong>Amount and token.</strong> A payment request gives the amount in the token's smallest units and the token as a contract address. This page calls a token USDC only when that address is the one Circle publishes for the network (on Algorand, the asset number). For any other address it shows the address, and the name the seller gives it, marked as the seller's word.</li>
 <li><strong>Pay to, and the seller's DNS.</strong> A seller can list its payout address in its own DNS, in a TXT record named <code>_x402-payto</code> under its domain. The record comes from a draft by Ben McAlilly, one author's proposal and not part of x402${identityTracker ? ` (<a href="${url(identityTracker.path)}">row B2 of my identity tracker</a>)` : ''}. "Listed" means the address in the request is one the domain's owner published. "Not the listed address" means the domain published an address for this network and the request names another. "Nothing published" is the usual case and says nothing either way.</li>
 <li><strong>Signature valid for.</strong> The longest time the seller asks a signed payment to stay usable. A payer can sign a shorter time.${windowNote ? ` My own test agent was asked for 30 days and signed 60 seconds (<a href="${url(windowNote.path)}">build note</a>).` : ''}</li>
 <li><strong>Hold, deadlines and fee.</strong> Under x402's auth-capture scheme the money can sit in an escrow contract until the seller collects it. The request then names a capture deadline, a refund deadline and the fee that may be taken. These are the numbers a payer agrees to by signing.</li>
@@ -39,7 +39,7 @@ ${RESULT_MARKER}
 <li>It asks DNS about the exact host in the address, not its parent domains. It reads the record's address only: the optional wallet signature and the well-known file in the draft are not checked.</li>
 <li>It reads https addresses on public site names, doesn't follow redirects, waits 5 seconds and reads at most 64 KB.</li>
 <li>It stores nothing. Cloudflare, which hosts this site, handles the request like any other page view.</li>
-<li>It shows no payment history. <a href="https://x402scan.achivx.com/">x402scan by ACHIVX</a> keeps the public record of x402 payments per seller.</li>
+<li>It shows no payment history. <a href="https://x402scan.achivx.com/">x402scan by ACHIVX</a> keeps a public record of x402 payments by seller.</li>
 </ul>
 <h2 id="where-from">Where the checks come from</h2>
 <p>${project ? `They are the checks my <a href="${url(project.path)}">${esc(project.title)}</a> runs before it signs a payment, rewritten for this page to read and report without paying.` : 'They are the checks my test agent runs before it signs a payment, rewritten for this page to read and report without paying.'} It reads public documents: the x402 specification, its auth-capture scheme, and the Payout Proofs draft.</p>`;
