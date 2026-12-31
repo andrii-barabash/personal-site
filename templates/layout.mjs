@@ -12,7 +12,11 @@ const CSS_VERSION = createHash('sha256')
 
 // Only same-origin resources may load. This also enforces "no third-party
 // requests at runtime". The site ships no JavaScript, so scripts are off.
-const CSP = "default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+// Images may also be `data:`, embedded in a page or stylesheet and loaded from
+// nowhere: a visitor's browser extension draws its icons that way, and without
+// it Google Translate's button is an empty square.
+// deploy/cloudflare/_headers repeats this policy, and a browser applies both.
+const CSP = "default-src 'self'; img-src 'self' data:; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
 
 const NAV = [
   { href: '/writing/', label: 'Writing' },
@@ -24,7 +28,7 @@ const NAV = [
 ];
 
 /** Lists that belong to a menu item but don't sit under its address. */
-const SECTION_OF = { '/money-moved/': '/writing/', '/attacks/': '/projects/', '/watch/': '/trackers/' };
+const SECTION_OF = { '/money-moved/': '/writing/', '/attacks/': '/projects/', '/watch/': '/trackers/', '/tools/check-a-seller/': '/projects/' };
 
 /**
  * The footer links every list on the site, the ones the menu leaves out included.
@@ -49,6 +53,8 @@ const FOOTER = [
  * `page.url(path)` turns a site path into a URL that works from this page.
  * `page.image` is the share image ({ path, width, height, alt }); `page.jsonLd` is optional.
  * `page.wide` widens the main area for a report, whose tables need the room.
+ * `page.form` is set on the one page with a form (/tools/check-a-seller/): its policy lets
+ * a form send to this site and nowhere else. Every other page keeps "form-action 'none'".
  */
 export function layout(site, page, main) {
   const { url, image } = page;
@@ -76,7 +82,7 @@ export function layout(site, page, main) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="${CSP}">
+<meta http-equiv="Content-Security-Policy" content="${page.form ? CSP.replace("form-action 'none'", "form-action 'self'") : CSP}">
 <title>${esc(page.title)}</title>
 <meta name="description" content="${esc(page.description)}">
 ${page.noindex ? '<meta name="robots" content="noindex">\n' : ''}<link rel="canonical" href="${esc(canonical)}">

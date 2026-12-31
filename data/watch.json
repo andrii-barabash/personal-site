@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-27T16:36:41Z",
+  "generated": "2026-12-31T09:50:00Z",
   "cited_sources": 157,
-  "out_of_reach": 112,
+  "out_of_reach": 98,
   "sources": [
     {
       "key": "github:agent-intent/verifiable-intent@main:spec/README.md",
@@ -16,19 +16,23 @@
       "title": "Add risk_data, L2 aud/kid/iss, VCT versioning, constraint_policy, match_mode",
       "version": "Version: 0.1-draft, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
           "rows": [
             "D5. Fake agent"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "C2. Verifiable Intent issuer-signed keys"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -45,20 +49,24 @@
       "title": "Add risk_data, L2 aud/kid/iss, VCT versioning, constraint_policy, match_mode",
       "version": "Version: 0.1-draft, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
           "rows": [
             "B1. Swapped payment details",
             "C1. Charge differs"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "C2. Verifiable Intent issuer-signed keys"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -75,13 +83,15 @@
       "title": "Add risk_data, L2 aud/kid/iss, VCT versioning, constraint_policy, match_mode",
       "version": "Version: 0.1-draft, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "C2. Verifiable Intent issuer-signed keys"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -98,13 +108,15 @@
       "title": "BREAKING: field alignment per AP2 schema updates",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "C2. Verifiable Intent issuer-signed keys"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -121,7 +133,7 @@
       "title": "BREAKING: field alignment per AP2 schema updates",
       "version": "Version: 0.1-draft, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -137,19 +149,25 @@
             "D4. Stolen credentials",
             "D5. Fake agent",
             "E2. Record changed"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "C2. Verifiable Intent issuer-signed keys"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-security",
           "rows": [
             "Mastercard Verifiable Intent"
-          ]
+          ],
+          "read": "2026-12-13",
+          "read_from": "note"
         }
       ]
     },
@@ -166,13 +184,15 @@
       "title": "fix: Reframe discovery RFC to use seller terminology (#176)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
           "rows": [
             "D4. Stolen credentials"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         }
       ]
     },
@@ -189,13 +209,15 @@
       "title": "docs: add intervention_required to RFC error code documentation (#143)",
       "version": "Version: 2026-01-16, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
           "rows": [
             "E1. Unclear retry"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         }
       ]
     },
@@ -212,20 +234,24 @@
       "title": "[SEP] Delegated Authentication: API contract for agent to merchant-specified authentication provide…",
       "version": "Version: 2026-01-28, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
           "rows": [
             "D2. Forged or edited approval",
             "D5. Fake agent"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "D3. Agentic Commerce Protocol delegate authentication"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -242,7 +268,7 @@
       "title": "SEP: Mandatory Idempotency Requirements and Guarantees (#121)",
       "version": "Version: 2025-09-29, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -252,7 +278,9 @@
             "D1. Replay",
             "D2. Forged or edited approval",
             "D3. Outlives itself"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         }
       ]
     },
@@ -269,20 +297,24 @@
       "title": "SEP: Add Cart Capability (#188)",
       "version": "Status: Proposal",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
           "rows": [
             "B3. Fake seller",
             "D5. Fake agent"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "D3. Agentic Commerce Protocol delegate authentication"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -299,20 +331,24 @@
       "title": "Payment handler display order (merchant-suggested ordering) (#133)",
       "version": "Version: 2026-01-22, Status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
           "rows": [
             "B1. Swapped payment details",
             "E2. Record changed"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-security",
           "rows": [
             "Agentic Commerce Protocol"
-          ]
+          ],
+          "read": "2026-12-13",
+          "read_from": "note"
         }
       ]
     },
@@ -329,13 +365,15 @@
       "title": "RELEASE: 2026-04-17 (#227)",
       "version": "version: 2026-04-17",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "D3. Agentic Commerce Protocol delegate authentication"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -352,36 +390,40 @@
       "title": "fix: unwrap error envelope in released delegate_payment OpenAPI examples (#266)",
       "version": "version: 2026-04-17",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-security",
           "rows": [
             "Agentic Commerce Protocol"
-          ]
+          ],
+          "read": "2026-12-13",
+          "read_from": "note"
         }
       ]
     },
     {
       "key": "github:benmcalillycreative/x402-trust-board@main:docs/payout-proof-spec.md",
       "kind": "github",
-      "label": "Ben McAlilly, \"x402 Payout Proofs (draft)\" (status \"draft for discussion\", version x402payto1, repository version of Dec 25, 2026)",
+      "label": "Ben McAlilly, \"x402 Payout Proofs (draft)\" (status \"draft for discussion\", version x402payto1, repository version of Dec 27, 2026)",
       "owner": "benmcalillycreative",
       "repo": "x402-trust-board",
       "ref": "main",
       "path": "docs/payout-proof-spec.md",
-      "commit": "c7a1090842c2c32ffa97441076591924b69327ac",
-      "changed": "2026-12-24",
-      "title": "x402-trust-guard 0.20.0: check the site the agent asked, not the one the seller's reply names",
+      "commit": "c49e8deea7b25f24e1e720bfa88a8098b635b96a",
+      "changed": "2026-12-29",
+      "title": "Payout proof text: what a match doesn't prove, one result per entry, tie it to the payment, limits …",
       "version": "Version: x402payto1, Status: draft for discussion",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "B2. A payout address in the seller's DNS (x402 Payout Proofs draft)"
-          ]
+          ],
+          "read": "2026-12-28",
+          "read_from": "note"
         }
       ]
     },
@@ -398,13 +440,15 @@
       "title": "Added missing products & description frontmatter (#30248)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "A3. Cloudflare Web Bot Auth, with the IETF draft under it"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -421,13 +465,15 @@
       "title": "[Bots] Clarify bot verification requirements and add a reverse DNS validation page (#36589)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "A3. Cloudflare Web Bot Auth, with the IETF draft under it"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -444,13 +490,15 @@
       "title": "Added missing products & description frontmatter (#30248)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "A3. Cloudflare Web Bot Auth, with the IETF draft under it"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -467,13 +515,15 @@
       "title": "[Bots] Describe My bots as a filter in the edit steps (#36620)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "A3. Cloudflare Web Bot Auth, with the IETF draft under it"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -485,16 +535,18 @@
       "repo": "kya-os-mcp",
       "ref": "main",
       "path": "README.md",
-      "commit": "cfc17c092a1220897f0f2e7b56444a2fd2ecd120",
-      "changed": "2026-12-22",
-      "title": "fix(middleware): refuse a call as unchecked while the kept grants cannot be read",
+      "commit": "6715ecd114e01ce26fcebe462ff38bad592a021e",
+      "changed": "2026-12-29",
+      "title": "Merge branch 'main' into feat/call-record-signing",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
-          "rows": []
+          "rows": [],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -511,13 +563,15 @@
       "title": "Update ERC-8004: Updates from community feedback",
       "version": "status: Draft",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "C1. ERC-8004 identity registry"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -534,13 +588,15 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "B3. AP2 merchant signature"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -557,13 +613,15 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "D2. AP2 user credential and user signature"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -580,19 +638,23 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "D2. AP2 user credential and user signature"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-security",
           "rows": [
             "Google's Agent Payments Protocol (AP2)"
-          ]
+          ],
+          "read": "2026-12-13",
+          "read_from": "note"
         }
       ]
     },
@@ -609,7 +671,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -617,19 +679,25 @@
             "D1. Replay",
             "D3. Outlives itself",
             "D5. Fake agent"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "D2. AP2 user credential and user signature"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-security",
           "rows": [
             "Google's Agent Payments Protocol (AP2)"
-          ]
+          ],
+          "read": "2026-12-13",
+          "read_from": "note"
         }
       ]
     },
@@ -646,7 +714,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -654,19 +722,25 @@
             "B1. Swapped payment details",
             "C1. Charge differs",
             "C2. Split under the cap"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "D2. AP2 user credential and user signature"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-security",
           "rows": [
             "Google's Agent Payments Protocol (AP2)"
-          ]
+          ],
+          "read": "2026-12-13",
+          "read_from": "note"
         }
       ]
     },
@@ -683,7 +757,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -694,20 +768,26 @@
             "C3. Budget race",
             "D2. Forged or edited approval",
             "D4. Stolen credentials"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "B3. AP2 merchant signature",
             "D2. AP2 user credential and user signature"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-security",
           "rows": [
             "Google's Agent Payments Protocol (AP2)"
-          ]
+          ],
+          "read": "2026-12-13",
+          "read_from": "note"
         }
       ]
     },
@@ -724,7 +804,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": "v0.2",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -735,14 +815,18 @@
             "D3. Outlives itself",
             "E1. Unclear retry",
             "E2. Record changed"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "B3. AP2 merchant signature",
             "D2. AP2 user credential and user signature"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -759,13 +843,15 @@
       "title": "docs: mark repository as deprecated (#44)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "D4. World AgentKit and AgentBook"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -782,13 +868,15 @@
       "title": "Add AgentKit pre-payment fetch ergonomics (#24)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "D4. World AgentKit and AgentBook"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -805,13 +893,15 @@
       "title": "fix: verify SCA signatures on signed chain (#32)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "D4. World AgentKit and AgentBook"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -828,13 +918,15 @@
       "title": "docs: use PAYMENT-REQUIRED header on client-server page (#4604)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
           "rows": [
             "E1. Unclear retry"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         }
       ]
     },
@@ -846,12 +938,12 @@
       "repo": "x402",
       "ref": "main",
       "path": "docs/faq.md",
-      "commit": "130e0e8076ad21dbcd2ce16bb3829b42b91042f8",
-      "changed": "2026-12-18",
-      "title": "docs: point to SDK Features instead of naming SDKs in prose (#4813)",
+      "commit": "d77854d96fd2c1f002de7d2a7b9cd6d90360ed53",
+      "changed": "2026-12-29",
+      "title": "docs: say that third-party listings are neither reviewed nor recommended (#4961)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -859,13 +951,17 @@
             "C1. Charge differs",
             "D2. Forged or edited approval",
             "D4. Stolen credentials"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-security",
           "rows": [
             "x402"
-          ]
+          ],
+          "read": "2026-12-27",
+          "read_from": "note"
         }
       ]
     },
@@ -882,7 +978,7 @@
       "title": "Update docs/getting-started/quickstart-for-buyers.mdx (#4874)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -890,7 +986,9 @@
             "C1. Charge differs",
             "C2. Split under the cap",
             "C3. Budget race"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         }
       ]
     },
@@ -907,7 +1005,7 @@
       "title": "Update docs/guides/mcp-server-with-x402.mdx (#3869)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -915,7 +1013,9 @@
             "A1. Planted instruction",
             "A2. Malicious tool",
             "B1. Swapped payment details"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         }
       ]
     },
@@ -932,20 +1032,24 @@
       "title": "feat(extensions): support the optional jwk header in offer/receipt JWS (#4811)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
           "rows": [
             "B3. Fake seller",
             "E2. Record changed"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "B1. x402 offer-and-receipt extension"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -962,20 +1066,24 @@
       "title": "feat: add batch-settlement payment scheme and Cloudflare network specification (#1145)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
           "rows": [
             "D5. Fake agent"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "A5. x402 http-message-signatures extension",
             "B6. x402 server-signed responses"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -992,13 +1100,15 @@
       "title": "fix(ts): bind SIWX client challenge to the request origin (#3133)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "A4. x402 sign-in-with-x extension"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -1015,13 +1125,15 @@
       "title": "docs(specs): add exact transaction-proof asset transfer method (#4545)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
           "rows": [
             "D1. Replay"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         }
       ]
     },
@@ -1038,19 +1150,23 @@
       "title": "docs(specs): add exact transaction-proof asset transfer method (#4545)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
           "rows": [
             "B1. Swapped payment details"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         },
         {
           "tracker": "agent-payment-security",
           "rows": [
             "x402"
-          ]
+          ],
+          "read": "2026-12-27",
+          "read_from": "note"
         }
       ]
     },
@@ -1067,13 +1183,15 @@
       "title": "docs(specs): add upto scheme spec for Casper Network (#4158)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
           "rows": [
             "D3. Outlives itself"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         }
       ]
     },
@@ -1090,13 +1208,15 @@
       "title": "fix(core): warn when the PAYMENT-REQUIRED header is too large (#3805)",
       "version": null,
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "B6. x402 server-signed responses"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -1113,7 +1233,7 @@
       "title": "docs(specs): add exact transaction-proof asset transfer method (#4545)",
       "version": "Protocol Version: 2",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1123,7 +1243,9 @@
             "D1. Replay",
             "D3. Outlives itself",
             "E1. Unclear retry"
-          ]
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
         }
       ]
     },
@@ -1140,11 +1262,13 @@
       "state": "Active",
       "expires": "2027-02-24",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
-          "rows": []
+          "rows": [],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -1159,13 +1283,15 @@
       "state": "Active",
       "expires": "2027-05-02",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "A3. Cloudflare Web Bot Auth, with the IETF draft under it"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     },
@@ -1182,13 +1308,15 @@
       "state": "Active",
       "expires": "2027-05-20",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z",
+      "last_read": "2026-12-31T09:50:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
           "rows": [
             "C3. Skyfire KYAPay"
-          ]
+          ],
+          "read": "2026-12-26",
+          "read_from": "note"
         }
       ]
     }
@@ -1202,9 +1330,378 @@
       "number": 4524,
       "state": "open",
       "title": "spec: add payout-proof extension (prove payTo belongs to the seller's domain)",
-      "updated": "2026-12-27",
+      "updated": "2026-12-30",
       "ok": true,
-      "last_read": "2026-12-27T16:36:41Z"
+      "last_read": "2026-12-31T09:50:00Z"
+    }
+  ],
+  "papers": [
+    {
+      "key": "arxiv:2604.08407",
+      "kind": "arxiv",
+      "label": "\"Your Agent Is Mine: Measuring Malicious Intermediary Attacks on the LLM Supply Chain\", preprint, arXiv 2604.08407 v1 (Apr 9, 2026), abstract",
+      "id": "2604.08407",
+      "cited_versions": [
+        1
+      ],
+      "version": 1,
+      "changed": "2026-04-09",
+      "first": "2026-04-09",
+      "ok": true,
+      "last_read": "2026-12-31T09:50:00Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "A2. Malicious tool",
+            "D4. Stolen credentials"
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
+        }
+      ]
+    },
+    {
+      "key": "arxiv:2604.15367",
+      "kind": "arxiv",
+      "label": "\"SoK: Security of Autonomous LLM Agents in Agentic Commerce\", preprint, arXiv 2604.15367 v2 (May 1, 2026)",
+      "id": "2604.15367",
+      "cited_versions": [
+        2
+      ],
+      "version": 2,
+      "changed": "2026-05-01",
+      "first": "2026-04-15",
+      "ok": true,
+      "last_read": "2026-12-31T09:50:00Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "C2. Split under the cap"
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
+        }
+      ]
+    },
+    {
+      "key": "arxiv:2605.11781",
+      "kind": "arxiv",
+      "label": "\"Five Attacks on x402 Agentic Payment Protocol\", preprint, arXiv 2605.11781 v1 (May 12, 2026)",
+      "id": "2605.11781",
+      "cited_versions": [
+        1
+      ],
+      "version": 1,
+      "changed": "2026-05-12",
+      "first": "2026-05-12",
+      "ok": true,
+      "last_read": "2026-12-31T09:50:00Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "D1. Replay"
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
+        }
+      ]
+    },
+    {
+      "key": "arxiv:2605.30998",
+      "kind": "arxiv",
+      "label": "\"Free-Riding the Agentic Web: A Systematic Security Analysis of x402 Payments\", preprint, arXiv 2605.30998 v2 (Jun 22, 2026)",
+      "id": "2605.30998",
+      "cited_versions": [
+        2
+      ],
+      "version": 2,
+      "changed": "2026-06-22",
+      "first": "2026-05-29",
+      "ok": true,
+      "last_read": "2026-12-31T09:50:00Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "C3. Budget race",
+            "D3. Outlives itself"
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
+        }
+      ]
+    },
+    {
+      "key": "arxiv:2606.04193",
+      "kind": "arxiv",
+      "label": "\"Notarized Agents: Receiver-Attested Confidential Receipts for AI Agent Actions\", preprint, arXiv 2606.04193 v1 (Jun 2, 2026), abstract",
+      "id": "2606.04193",
+      "cited_versions": [
+        1
+      ],
+      "version": 1,
+      "changed": "2026-06-02",
+      "first": "2026-06-02",
+      "ok": true,
+      "last_read": "2026-12-31T09:50:00Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "E2. Record changed"
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
+        }
+      ]
+    },
+    {
+      "key": "arxiv:2606.26028",
+      "kind": "arxiv",
+      "label": "\"Can Trustless Agents Be Trusted? An Empirical Study of the ERC-8004 Decentralized AI Agent Ecosystem\", preprint, arXiv 2606.26028 v3 (Oct 20, 2026), abstract",
+      "id": "2606.26028",
+      "cited_versions": [
+        3
+      ],
+      "version": 3,
+      "changed": "2026-10-18",
+      "first": "2026-06-24",
+      "ok": true,
+      "last_read": "2026-12-31T09:50:00Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "B3. Fake seller"
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
+        },
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [],
+          "read": "2026-12-26",
+          "read_from": "note"
+        }
+      ]
+    },
+    {
+      "key": "arxiv:2607.21824",
+      "kind": "arxiv",
+      "label": "\"Protocol-Level Attacks on Agentic Commerce Platforms: A Cross-Platform Taxonomy, AIP-Bench, and Unified Defense\", preprint, arXiv 2607.21824 v1 (Jul 23, 2026)",
+      "id": "2607.21824",
+      "cited_versions": [
+        1
+      ],
+      "version": 1,
+      "changed": "2026-07-23",
+      "first": "2026-07-23",
+      "ok": true,
+      "last_read": "2026-12-31T09:50:00Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "A2. Malicious tool",
+            "B1. Swapped payment details",
+            "C3. Budget race",
+            "D2. Forged or edited approval",
+            "D3. Outlives itself"
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
+        },
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [],
+          "read": "2026-12-26",
+          "read_from": "note"
+        }
+      ]
+    },
+    {
+      "key": "arxiv:2608.23858",
+      "kind": "arxiv",
+      "label": "\"Beyond the Mandate: A Systematic Security Analysis of the Agent Payments Protocol (AP2)\", preprint, arXiv 2608.23858 v1 (Aug 24, 2026)",
+      "id": "2608.23858",
+      "cited_versions": [
+        1
+      ],
+      "version": 1,
+      "changed": "2026-08-24",
+      "first": "2026-08-24",
+      "ok": true,
+      "last_read": "2026-12-31T09:50:00Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "C1. Charge differs",
+            "D1. Replay",
+            "D4. Stolen credentials",
+            "E2. Record changed"
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
+        },
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [],
+          "read": "2026-12-26",
+          "read_from": "note"
+        }
+      ]
+    },
+    {
+      "key": "arxiv:2609.04706",
+      "kind": "arxiv",
+      "label": "\"FinalityBench: An Effect-Level Benchmark for Agent Decisions Under Delayed and Conflicting Financial Finality\", preprint, arXiv 2609.04706 v1 (Sep 4, 2026)",
+      "id": "2609.04706",
+      "cited_versions": [
+        1
+      ],
+      "version": 2,
+      "changed": "2026-12-30",
+      "first": "2026-09-04",
+      "ok": true,
+      "last_read": "2026-12-31T09:50:00Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "E1. Unclear retry"
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
+        }
+      ]
+    },
+    {
+      "key": "arxiv:2610.35835",
+      "kind": "arxiv",
+      "label": "\"I-HITL: Inalienable Human-in-the-Loop\", preprint, arXiv 2610.35835 v4 (Dec 2, 2026)",
+      "id": "2610.35835",
+      "cited_versions": [
+        4
+      ],
+      "version": 4,
+      "changed": "2026-12-02",
+      "first": "2026-10-26",
+      "ok": true,
+      "last_read": "2026-12-31T09:50:00Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "A1. Planted instruction"
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
+        }
+      ]
+    },
+    {
+      "key": "arxiv:2612.30153",
+      "kind": "arxiv",
+      "label": "\"Who Holds the Wallet? A Multivocal Review of Authorization and Recovery Disclosures in Transactional AI Agents\", preprint, arXiv 2612.30153 v1 (Dec 18, 2026), abstract",
+      "id": "2612.30153",
+      "cited_versions": [
+        1
+      ],
+      "version": 1,
+      "changed": "2026-12-18",
+      "first": "2026-12-18",
+      "ok": true,
+      "last_read": "2026-12-31T09:50:00Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "E1. Unclear retry"
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
+        }
+      ]
+    },
+    {
+      "key": "arxiv:2612.34920",
+      "kind": "arxiv",
+      "label": "C. Chen and 5 other authors, \"Broken Promises: Agent Abuse in the ERC-8004 Ecosystem\", arXiv 2612.34920, version 2 (22 Dec 2026), abstract",
+      "id": "2612.34920",
+      "cited_versions": [
+        2
+      ],
+      "version": 2,
+      "changed": "2026-12-22",
+      "first": "2026-12-21",
+      "ok": true,
+      "last_read": "2026-12-31T09:50:00Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [],
+          "read": "2026-12-26",
+          "read_from": "note"
+        }
+      ]
+    },
+    {
+      "key": "arxiv:2612.38047",
+      "kind": "arxiv",
+      "label": "\"Liquid Reputation for a World of Agents: Newcomer Exploration, Revocation, and the Cost of Re-entry\", preprint, arXiv 2612.38047 v1 (Dec 22, 2026), abstract and section 1",
+      "id": "2612.38047",
+      "cited_versions": [
+        1
+      ],
+      "version": 1,
+      "changed": "2026-12-22",
+      "first": "2026-12-22",
+      "ok": true,
+      "last_read": "2026-12-31T09:50:00Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "B3. Fake seller"
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
+        },
+        {
+          "tracker": "agent-payment-identity",
+          "rows": [],
+          "read": "2026-12-26",
+          "read_from": "note"
+        }
+      ]
+    },
+    {
+      "key": "arxiv:2612.39883",
+      "kind": "arxiv",
+      "label": "\"Vulnerabilities in LLM Judges for Cross-Organization Multi-Agent Systems\", preprint, arXiv 2612.39883 v1 (Dec 23, 2026), abstract and section V-B",
+      "id": "2612.39883",
+      "cited_versions": [
+        1
+      ],
+      "version": 1,
+      "changed": "2026-12-23",
+      "first": "2026-12-23",
+      "ok": true,
+      "last_read": "2026-12-31T09:50:00Z",
+      "cited_by": [
+        {
+          "tracker": "agent-payment-attack-map",
+          "rows": [
+            "A3. Approver talked into yes"
+          ],
+          "read": "2026-12-25",
+          "read_from": "note"
+        }
+      ]
     }
   ]
 }

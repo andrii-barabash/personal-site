@@ -1026,3 +1026,247 @@ blockquote {
     display: none;
   }
 }
+
+/* The seller check (/tools/check-a-seller/): the site's one form and its result. */
+.seller-check {
+  margin: 2.25rem 0 0;
+}
+
+.seller-check label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+/* One control: the field and its button share a border. */
+.seller-check-field {
+  display: flex;
+  border: 1px solid var(--ink);
+  background: #fff;
+}
+
+
+.seller-check input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 1rem 1.1rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 1rem;
+}
+
+/* The focus ring sits inside the shared border, on the part that has focus. */
+.seller-check input:focus-visible,
+.seller-check button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: -3px;
+}
+
+.seller-check input::placeholder {
+  color: #8a867e;
+}
+
+.seller-check button {
+  flex: 0 0 auto;
+  padding: 0 1.5rem;
+  border: 0;
+  border-left: 1px solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seller-check button:hover {
+  background: var(--blue);
+}
+
+.seller-check button:focus-visible {
+  outline-color: #fff;
+}
+
+.seller-check-note {
+  margin: 0.6rem 0 0;
+  font-size: 0.875rem;
+  color: var(--gray);
+}
+
+.seller-check-result {
+  margin: 3rem 0;
+}
+
+/* A sheet of terms: who asked and when, one sentence, then the terms in groups. */
+.terms {
+  margin: 1.25rem 0 0;
+  border: 1px solid #d6d3cd;
+  background: #fff;
+}
+
+.terms + .terms {
+  margin-top: 1.5rem;
+}
+
+.terms-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  padding: 0.85rem 1.75rem;
+  border-bottom: 1px solid #e7e5e0;
+  font-size: 0.875rem;
+  color: var(--gray);
+}
+
+.terms-host {
+  font-family: var(--mono);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.terms-way {
+  margin: 1.5rem 1.75rem -0.75rem;
+  font-size: 0.875rem;
+  color: var(--gray);
+}
+
+.terms .terms-summary {
+  max-width: 24em;
+  margin: 0;
+  padding: 1.75rem 1.75rem 2rem;
+  font-family: var(--condensed);
+  font-size: clamp(1.625rem, 4.6vw, 2.125rem);
+  font-weight: 600;
+  line-height: 1.16;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.terms-text {
+  margin: -0.75rem 1.75rem 1.5rem;
+  color: var(--gray);
+}
+
+.terms-group {
+  padding: 1.25rem 1.75rem 1.4rem;
+  border-top: 1px solid #e7e5e0;
+}
+
+.terms-group h4 {
+  margin: 0 0 0.6rem;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--gray);
+}
+
+.terms-group dl {
+  margin: 0;
+}
+
+.term {
+  display: grid;
+  grid-template-columns: 12.5rem minmax(0, 1fr);
+  gap: 0 1.5rem;
+  padding: 0.4rem 0;
+}
+
+.term dt {
+  font-size: 0.9375rem;
+  line-height: 1.8;
+  color: var(--gray);
+}
+
+.term dd {
+  margin: 0;
+}
+
+.terms code {
+  font-size: 0.9375em;
+  overflow-wrap: anywhere;
+}
+
+/* The second line of a term: what the value means or where it came from. */
+.term-note {
+  display: block;
+  margin-top: 0.1rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--gray);
+}
+
+/* The one place the result uses color: what the seller's DNS says about the payout address. */
+.mark {
+  display: inline-block;
+  padding: 0.05rem 0.55rem 0.1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  background: #eeece8;
+  color: var(--ink);
+}
+
+.mark-match {
+  background: #e4ebfb;
+  color: #1c3f9e;
+}
+
+.mark-differs {
+  background: #fde8e5;
+  color: #a3231a;
+}
+
+.terms-foot {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--gray);
+}
+
+.terms-foot p {
+  margin: 0 0 0.5rem;
+}
+
+.terms-foot code {
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40em) {
+  .terms-head,
+  .terms-group {
+    padding-left: 1.1rem;
+    padding-right: 1.1rem;
+  }
+
+  .terms .terms-summary {
+    padding: 1.35rem 1.1rem 1.5rem;
+  }
+
+  .terms-text {
+    margin-left: 1.1rem;
+    margin-right: 1.1rem;
+  }
+
+  .terms-way {
+    margin-left: 1.1rem;
+  }
+
+  .term {
+    grid-template-columns: 1fr;
+    padding: 0.5rem 0;
+  }
+
+  .term dt {
+    font-size: 0.875rem;
+  }
+
+  .seller-check button {
+    padding: 0 1rem;
+  }
+}

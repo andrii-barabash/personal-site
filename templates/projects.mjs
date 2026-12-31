@@ -24,7 +24,7 @@ ${buildNotes(page, notes)}`;
 }
 
 /** `tests` is what a project marked `tests: true` in its front matter shows (see build.mjs). */
-export function projectsIndex(site, page, { projects, tests }) {
+export function projectsIndex(site, page, { projects, tests, tool }) {
   return `<h1>Projects</h1>
 <ul class="entries">
 ${projects
@@ -34,7 +34,15 @@ ${projects
 <span class="entry-note"><strong>${PROTOTYPE_NOTICE}</strong></span></li>`,
   )
   .join('\n')}
-</ul>${projects.some((p) => p.tests) ? `\n${testsList(page, tests)}` : ''}`;
+</ul>${
+    tool
+      ? `\n<h2 id="tools">Tools</h2>
+<ul class="entries">
+<li><a href="${page.url(tool.path)}">Check a seller before your agent pays</a>
+<span class="entry-note">Paste the address of an API that charges over x402. The page reads its payment request and shows what it asks for, and whether the seller's own DNS lists the payout address. Nothing is paid.</span></li>
+</ul>`
+      : ''
+  }${projects.some((p) => p.tests) ? `\n${testsList(page, tests)}` : ''}`;
 }
 
 export function projectPage(site, page, { project, tests }) {

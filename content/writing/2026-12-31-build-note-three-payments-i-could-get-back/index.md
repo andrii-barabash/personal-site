@@ -4,7 +4,7 @@ title_tag: "Build note: three agent payments I could get back"
 description: "Every payment my test agent made was final once it settled. On Sunday I ran three over x402's auth-capture scheme that could be undone, and found a bug first."
 date: 2026-12-31
 type: build-note
-original: https://www.linkedin.com/in/andriibarabash/recent-activity/all/
+original: https://lnkd.in/p/gMqvChez
 sources:
   - "x402 Foundation, \"Scheme: auth-capture\", read Dec 27, 2026: https://github.com/x402-foundation/x402/blob/main/specs/schemes/auth-capture/scheme_auth_capture.md"
 ---

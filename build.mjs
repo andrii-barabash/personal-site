@@ -19,12 +19,13 @@ import { layout } from './templates/layout.mjs';
 import { about, contact, home, notFound, vcard } from './templates/pages.mjs';
 import { moneyMoved, piecePage, writingIndex } from './templates/writing.mjs';
 import { projectPage, projectsIndex } from './templates/projects.mjs';
+import { sellerCheck, TOOL_PATH } from './templates/tools.mjs';
 import { trackerCsv, trackerPage, trackersIndex } from './templates/trackers.mjs';
 import { answerPage, answersIndex } from './templates/answers.mjs';
 import { withContents } from './templates/contents.mjs';
 import { newPage, newsList } from './templates/news.mjs';
 import { ATTACK_FIELDS, attacksPage } from './templates/attacks.mjs';
-import { WATCH_CSV, WATCH_FEED, WATCH_JSON, WATCH_TITLE, sinceReadLine, watchPage, watchView } from './templates/watch.mjs';
+import { WATCH_CSV, WATCH_FEED, WATCH_JSON, WATCH_TITLE, ownView, sinceReadLine, watchPage, watchView } from './templates/watch.mjs';
 import { watchCsv, watchFeed, watchJson } from './templates/watch-files.mjs';
 import { atomFeed, llmsTxt, robotsTxt, sitemap } from './templates/feeds.mjs';
 import { aboutGraph, answerArticle, blogPosting, dataset, homeGraph } from './templates/structured-data.mjs';
@@ -230,6 +231,15 @@ function dateText(iso) {
   return `${MONTHS[m - 1]} ${d}, ${y}`;
 }
 
+/** One calendar month after a day, or the month's last day when it is shorter. Trackers are re-checked monthly. */
+function monthAfter(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const year = m === 12 ? y + 1 : y;
+  const month = m === 12 ? 1 : m + 1;
+  const last = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${year}-${String(month).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+}
+
 /** Width and height of a baseline or progressive JPEG, read from its SOF marker. */
 function jpegSize(buf) {
   let i = 2;
@@ -358,6 +368,8 @@ async function loadTrackers() {
       path: `/trackers/${name}/`,
       csvPath: `/trackers/${name}/${name}.csv`,
       checkedText: dateText(last_checked),
+      next_check: monthAfter(last_checked),
+      nextCheckText: dateText(monthAfter(last_checked)),
       publishedText: dateText(first_published),
       ...tableData(body, where),
       changes: changeLog(body, where),
@@ -715,12 +727,15 @@ async function build() {
   if (!isDay(WATCH_TODAY)) throw new Error(`WATCH_TODAY=${WATCH_TODAY} isn't a date (YYYY-MM-DD)`);
   const watchDates = loadDates(WATCH_DATES);
   const watchProposals = loadProposals(WATCH_PROPOSALS);
+  const watchRows = trackerRows(join(CONTENT, 'trackers'));
   const watch = watchView(collectWatchSources(join(CONTENT, 'trackers')), await loadWatchData(), trackers, {
     today: WATCH_TODAY,
     dates: watchDates.items,
     proposals: watchProposals.items,
-    rows: trackerRows(join(CONTENT, 'trackers')),
+    rows: watchRows,
   });
+  // The state of his own trackers and published tests, from the site's own pages.
+  watch.own = ownView(watch, trackers, watchRows, catalog);
   const watchProblems = [...watchDates.problems, ...watchProposals.problems, ...watch.problems];
   if (watchProblems.length) throw new Error(`The watch page's hand-kept lists:\n  ${watchProblems.join('\n  ')}`);
   site.watch_live = Boolean(watch.generated);
@@ -822,7 +837,20 @@ async function build() {
       lastmod: issues.at(-1).date,
       render: (p) => moneyMoved(site, p, { issues }),
     },
-    { path: '/projects/', meta: site.pages.projects, render: (p) => projectsIndex(site, p, { projects, tests }) },
+    { path: '/projects/', meta: site.pages.projects, render: (p) => projectsIndex(site, p, { projects, tests, tool: { path: TOOL_PATH } }) },
+    // The one page with a form. On Cloudflare a function answers at this address and fills in
+    // the result (functions/tools/check-a-seller/index.js); the file written here is its shell.
+    {
+      path: TOOL_PATH,
+      meta: site.pages.check_a_seller,
+      form: true,
+      render: (p) =>
+        sellerCheck(site, p, {
+          identityTracker: trackers.find((t) => t.slug === 'agent-payment-identity'),
+          project: projects[0],
+          windowNote: pieces.find((piece) => piece.path.includes('a-seller-asked-for-30-days')),
+        }),
+    },
     ...projects.map((project) => ({
       path: project.path,
       meta: { title: titleTag(site, project), description: project.description },

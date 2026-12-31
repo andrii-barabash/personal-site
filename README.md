@@ -119,6 +119,7 @@ still go live. Run locally and before a pull request, it fails.
 | [IndexNow](https://www.indexnow.org/) | Tells Bing and other search engines which pages changed, after each deploy | $0, no account |
 | GitHub Actions and `pdftotext` (Ubuntu's `poppler-utils`) | The weekly source check (see [Source watch](#source-watch)) | $0 a month on a public repo |
 | GitHub Actions, GitHub's REST API, the IETF Datatracker's public API and arXiv's public API (one request a day) | The daily read for the watch page (see [Watch page](#watch-page)); no account, the job's own read-only token | $0 a month on a public repo |
+| Cloudflare Pages Functions, free plan, and Cloudflare's public DNS-over-HTTPS resolver (`cloudflare-dns.com`) | The seller check (see [Seller check](#seller-check)): one function, called only for that page | $0 a month; the free plan allows 100,000 function requests a day |
 | `andriibarabash.com` at Squarespace Domains | The domain | The yearly renewal fee Andrii already pays |
 
 The font files are IBM's own Latin1 WOFF2 files, unmodified, copied from the
@@ -425,6 +426,18 @@ two hand-kept lists; the page has no script.
   after the job through a `workflow_run` trigger. IndexNow is not pinged for
   these commits. To turn the commit off again, delete the step and set
   `contents: read`.
+- **My own trackers and tests** (added 2026-12-27, $0). A section near the
+  end of `/watch/`, made at build time from the site's own pages and nothing
+  else (`ownView` in `templates/watch.mjs`): each tracker with its number of
+  rows, the day of its last check, how long before the build that was, and
+  how many of its sources this page reads and how many changed since; and the
+  attack catalog's count, how many entries describe a fix, how many say what
+  is still open, and the newest entry. It counts only published attacks, so
+  it is as current as `/attacks/` is. The data file carries it as
+  `my_own_work`. Check 22: every tracker is listed once with its own page's
+  date and the counts worked out from the notes and the data, and the
+  catalog's count and newest entry are `/attacks/`'s. Tests:
+  `test/watch-own.test.mjs`.
 - **Research the trackers cite** (added 2026-12-27, $0). A tracker note that
   links to a paper on arXiv (`arxiv.org/abs/<number>`, with or without a
   version) puts that paper on the list. Once a day the job asks arXiv's public
@@ -599,6 +612,35 @@ if one is missing or its title is out of date.
 `scripts/share-image.html`). Run it after changing the headline or the
 positioning line, adding a tracker or an answer, or changing one's title, and
 commit the new PNGs. Rendering the same text gives the same file.
+
+## Seller check
+
+`/tools/check-a-seller/` is the one page a server writes. A visitor pastes the
+address of an API that charges over x402; the page shows what the seller's
+payment request asks for and whether the seller's DNS lists the payout address.
+
+| Part | Where | What it does |
+|---|---|---|
+| The rules | `lib/seller-check.mjs` | Pure code, no network: which addresses are read, how a payment request is found and described, how DNS payout records are matched, and the result's HTML. Tested in `test/seller-check.test.mjs` |
+| The page | `templates/tools.mjs` | The form and the explanation, built like any other page. Two markers in it are where the function puts the result and the pasted address |
+| The function | `functions/tools/check-a-seller/index.js` | A Cloudflare Pages Function. Fetches the built page from the site's own files, runs the check, fills in the result, and sends its own security headers (the `_headers` file does not reach a function's answer) |
+| The check | check 23 in `scripts/check.mjs` | One GET form to its own page, one address field, no script; only this page may let a form send; the function's policy matches the page's; the function follows no redirect and sends no payment header |
+
+What the function will fetch: one `https://` address on a public host name
+(no IP addresses, no `localhost`, no internal names), the standard port, GET
+only, no redirects followed, 5 seconds, 64 KB. Then one DNS-over-HTTPS question
+for `_x402-payto.<host>`. Nothing is stored.
+
+Cloudflare picks up the `functions/` folder on its own during the Pages build.
+The mirror on GitHub Pages has no functions: the page shows there, and
+submitting the form changes nothing.
+
+To try it locally with a made-up seller, run the tests: the last four call the
+function with a fake network. `npm run dev` serves the page without the function.
+
+One setting lives in the Cloudflare dashboard, not in this repo: a rate-limit
+rule on `/tools/check-a-seller/` (Security, WAF, Rate limiting rules; the free
+plan includes one rule).
 
 ## Hosting
 

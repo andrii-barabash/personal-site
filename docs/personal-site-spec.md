@@ -146,7 +146,7 @@ README.md                 # how to build, deploy, move hosts, restore
 - **Mirror:** the same `dist/` deployed to a second, unrelated static host (GitHub Pages, $0 a month, confirmed by Andrii) under its default URL. If the primary host fails, pointing the domain's DNS at the mirror restores the site. The README has this as a five-step runbook.
 - **DNS** kept simple and documented in the README (every record listed), so it can be recreated at another provider.
 - **Backups:** the Git repo is the source of truth. The README says how to clone it and build from a laptop with no network services other than a static host.
-- **HTTPS** everywhere, HSTS, and a strict Content-Security-Policy that allows only same-origin resources (this also enforces principle 2).
+- **HTTPS** everywhere, HSTS, and a strict Content-Security-Policy that allows only same-origin resources (this also enforces principle 2), plus embedded `data:` images, so the icons of a visitor's browser extension show.
 - **No cookies, no analytics** in version 1. If Andrii later wants visit counts, use the host's built-in server-side numbers, not a script.
 
 ### 7.4 Email
@@ -256,6 +256,14 @@ Use only these facts. Do not add numbers, claims, clients, titles or dates that 
 Decided by Andrii on 2026-12-05: domain `andriibarabash.com` (he owns it); Cloudflare Pages with a GitHub Pages mirror; contact email `andrii.barabash@gmail.com`; career facts as on his public LinkedIn profile; archive includes selected LinkedIn posts; email list later; headshot is his LinkedIn photo; overwrite the existing `personal-site` repo.
 
 Also decided: the S&P title shown is "Lead, UX Design & IT Business Analysis"; the selected posts are the six in section 8.
+
+Decided by Andrii on 2026-12-29: one page is written by a server, the seller check at `/tools/check-a-seller/`. It is the single exception to principle 1 (plain static files) and to "no forms". The rest of the site stays static, and the page itself ships no JavaScript.
+- The build writes the page with its form. On Cloudflare Pages a function (`functions/tools/check-a-seller/index.js`) answers at that address and puts the result into the page. The GitHub Pages mirror has no function, so the form there shows and does nothing.
+- The function sends one GET request to the pasted address and one DNS question. It never pays, signs or sends a payment header. It reads https addresses on public host names only, follows no redirect, waits 5 seconds and reads at most 64 KB.
+- The result states what the seller's payment request says and what the seller's DNS lists. It gives no verdict, score or ranking, and embeds no third-party payment figures. Result pages are not indexed and not cached.
+- The page's own policy allows a form to send to this site (`form-action 'self'`). Every other page keeps `form-action 'none'`. Check 23 holds all of this.
+- The rules are written for this site from public documents. No code from the prototype repo is used.
+- Also decided that day: the site stays static with no third-party code in the browser. Small scripts of the site's own are allowed on tool pages when a tool needs them, and the page must still work without them. None is used yet.
 
 Still open (none of these blocks the build):
 1. The headshot file: Andrii saves his LinkedIn photo as `static/andrii-barabash.jpg`. Until it exists, build without a photo and leave a clear note in the README; do not use a placeholder image.
