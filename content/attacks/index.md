@@ -1,11 +1,68 @@
 ---
 title: "Attacks on my payout prototype"
 description: "Every published attack on Andrii Barabash's own stablecoin payout prototype: the question, who asked it, the test and the result before and after the fix."
-updated: 2026-12-27
+updated: 2026-12-31
 # Newest first. Each `id` is the entry's anchor (/attacks/#<id>): once published, never change it.
 # `source` is a page on this site (/writing/<slug>/) or the full URL of the published note;
 # an outside URL also needs `source_title`. Name whoever asked only with their consent.
 attacks:
+  - id: hold-limits-hidden-at-signing
+    title: "Signing limits the screen didn't show"
+    published: 2026-12-31
+    source: /writing/build-note-three-payments-i-could-get-back/
+    asked_by: "Nobody. The live run found it."
+    question: >-
+      When I sign a mandate, does the screen show me everything I'm signing?
+    test: >-
+      On December 27, before three test payments held in escrow, I went to
+      sign a mandate with two new limits: how long a seller may hold the money,
+      and how long it must stay refundable.
+    before: >-
+      The signing screen showed the payees, the caps and the end time, and
+      neither of the two new limits. I would have signed limits I couldn't see.
+    after: >-
+      Nothing was signed. The screen now shows both limits, and I signed the
+      mandate as it then read.
+    summary: "The signing screen left out two limits of the mandate; it was fixed before anything was signed."
+
+  - id: taking-a-hold-back-early
+    title: "Taking held money back before the seller's deadline"
+    published: 2026-12-31
+    source: /writing/build-note-three-payments-i-could-get-back/
+    asked_by: "I did."
+    question: >-
+      A payment held in escrow can be taken back by the payer once the seller's
+      deadline to collect has passed. Can the payer take it back sooner?
+    test: >-
+      On December 27, three 1-cent payments to my own test seller on the test
+      network, each held in escrow. The seller collected and then refunded the
+      first, and cancelled the second. It ignored the third, and I asked for
+      that one back 97 seconds before the deadline.
+    result: >-
+      The early try was refused and nothing was sent. After the deadline I took
+      the cent back without the seller.
+    open: >-
+      Once a seller collects, the money comes back only if the seller chooses
+      to refund. The hold protects against a seller that goes quiet, not one
+      that takes the money and doesn't deliver.
+    summary: "Taking a held payment back 97 seconds early was refused; after the deadline it came back without the seller."
+
+  - id: seller-holds-too-long
+    title: "A seller that asks to hold the money too long, or adds a fee"
+    published: 2026-12-31
+    source: /writing/build-note-three-payments-i-could-get-back/
+    asked_by: "I did."
+    question: >-
+      The seller's payment request sets how long it may hold the money and
+      whether anyone takes a fee. Will my agent sign whatever it asks?
+    test: >-
+      Unit tests, not live payments: requests that ask for a longer hold, and
+      requests with a fee.
+    result: >-
+      The checks refuse a hold longer than 10 minutes, and any fee, before
+      anything is signed.
+    summary: "A request for a hold longer than 10 minutes, or with any fee, is refused before signing; unit-tested only."
+
   - id: swapped-payout-address
     title: "A payment request that names another address than the seller's own"
     published: 2026-12-27
