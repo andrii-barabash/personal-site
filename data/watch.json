@@ -1,7 +1,7 @@
 {
-  "generated": "2027-01-01T10:10:51Z",
-  "cited_sources": 157,
-  "out_of_reach": 98,
+  "generated": "2027-01-02T09:34:00Z",
+  "cited_sources": 175,
+  "out_of_reach": 116,
   "sources": [
     {
       "key": "github:agent-intent/verifiable-intent@main:spec/README.md",
@@ -16,7 +16,7 @@
       "title": "Add risk_data, L2 aud/kid/iss, VCT versioning, constraint_policy, match_mode",
       "version": "Version: 0.1-draft, Status: Draft",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -49,7 +49,7 @@
       "title": "Add risk_data, L2 aud/kid/iss, VCT versioning, constraint_policy, match_mode",
       "version": "Version: 0.1-draft, Status: Draft",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -83,7 +83,7 @@
       "title": "Add risk_data, L2 aud/kid/iss, VCT versioning, constraint_policy, match_mode",
       "version": "Version: 0.1-draft, Status: Draft",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -108,7 +108,7 @@
       "title": "BREAKING: field alignment per AP2 schema updates",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -133,7 +133,7 @@
       "title": "BREAKING: field alignment per AP2 schema updates",
       "version": "Version: 0.1-draft, Status: Draft",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -184,7 +184,7 @@
       "title": "fix: Reframe discovery RFC to use seller terminology (#176)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -209,7 +209,7 @@
       "title": "docs: add intervention_required to RFC error code documentation (#143)",
       "version": "Version: 2026-01-16, Status: Draft",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -234,7 +234,7 @@
       "title": "[SEP] Delegated Authentication: API contract for agent to merchant-specified authentication provide…",
       "version": "Version: 2026-01-28, Status: Draft",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -268,7 +268,7 @@
       "title": "SEP: Mandatory Idempotency Requirements and Guarantees (#121)",
       "version": "Version: 2025-09-29, Status: Draft",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -297,7 +297,7 @@
       "title": "SEP: Add Cart Capability (#188)",
       "version": "Status: Proposal",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -331,7 +331,7 @@
       "title": "Payment handler display order (merchant-suggested ordering) (#133)",
       "version": "Version: 2026-01-22, Status: Draft",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -365,7 +365,7 @@
       "title": "RELEASE: 2026-04-17 (#227)",
       "version": "version: 2026-04-17",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -390,7 +390,7 @@
       "title": "fix: unwrap error envelope in released delegate_payment OpenAPI examples (#266)",
       "version": "version: 2026-04-17",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-security",
@@ -415,7 +415,7 @@
       "title": "Payout proof text: what a match doesn't prove, one result per entry, tie it to the payment, limits …",
       "version": "Version: x402payto1, Status: draft for discussion",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -440,7 +440,7 @@
       "title": "Added missing products & description frontmatter (#30248)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -465,7 +465,7 @@
       "title": "[Bots] Clarify bot verification requirements and add a reverse DNS validation page (#36589)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -490,7 +490,7 @@
       "title": "Added missing products & description frontmatter (#30248)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -515,7 +515,7 @@
       "title": "[Bots] Describe My bots as a filter in the edit steps (#36620)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -540,7 +540,7 @@
       "title": "Merge branch 'main' into feat/call-record-signing",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -563,7 +563,7 @@
       "title": "Update ERC-8004: Updates from community feedback",
       "version": "status: Draft",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -588,7 +588,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -613,7 +613,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -638,7 +638,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -671,7 +671,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -714,7 +714,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -757,7 +757,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -804,7 +804,7 @@
       "title": "feat: Release Ap2 v0.2 (#233)",
       "version": "v0.2",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -843,7 +843,7 @@
       "title": "docs: mark repository as deprecated (#44)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -868,7 +868,7 @@
       "title": "Add AgentKit pre-payment fetch ergonomics (#24)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -893,7 +893,7 @@
       "title": "fix: verify SCA signatures on signed chain (#32)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -918,7 +918,7 @@
       "title": "docs: use PAYMENT-REQUIRED header on client-server page (#4604)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -943,7 +943,7 @@
       "title": "docs: say that third-party listings are neither reviewed nor recommended (#4961)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -978,7 +978,7 @@
       "title": "Update docs/getting-started/quickstart-for-buyers.mdx (#4874)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1005,7 +1005,7 @@
       "title": "Update docs/guides/mcp-server-with-x402.mdx (#3869)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1032,7 +1032,7 @@
       "title": "feat(extensions): support the optional jwk header in offer/receipt JWS (#4811)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1066,7 +1066,7 @@
       "title": "feat: add batch-settlement payment scheme and Cloudflare network specification (#1145)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1100,7 +1100,7 @@
       "title": "docs: correct USDC spec examples and MCP accepts docstring (#4989)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -1125,7 +1125,7 @@
       "title": "docs(specs): add exact transaction-proof asset transfer method (#4545)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1150,7 +1150,7 @@
       "title": "docs(specs): add exact transaction-proof asset transfer method (#4545)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1183,7 +1183,7 @@
       "title": "docs(specs): add upto scheme spec for Casper Network (#4158)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1208,7 +1208,7 @@
       "title": "fix(core): warn when the PAYMENT-REQUIRED header is too large (#3805)",
       "version": null,
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -1233,7 +1233,7 @@
       "title": "docs(specs): add exact transaction-proof asset transfer method (#4545)",
       "version": "Protocol Version: 2",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1262,7 +1262,7 @@
       "state": "Active",
       "expires": "2027-02-24",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -1283,7 +1283,7 @@
       "state": "Active",
       "expires": "2027-05-02",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -1308,7 +1308,7 @@
       "state": "Active",
       "expires": "2027-05-20",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -1330,9 +1330,9 @@
       "number": 4524,
       "state": "open",
       "title": "spec: add payout-proof extension (prove payTo belongs to the seller's domain)",
-      "updated": "2027-01-01",
+      "updated": "2027-01-02",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z"
+      "last_read": "2027-01-02T09:34:00Z"
     }
   ],
   "papers": [
@@ -1348,7 +1348,7 @@
       "changed": "2026-04-09",
       "first": "2026-04-09",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1373,7 +1373,7 @@
       "changed": "2026-05-01",
       "first": "2026-04-15",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1397,7 +1397,7 @@
       "changed": "2026-05-12",
       "first": "2026-05-12",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1421,7 +1421,7 @@
       "changed": "2026-06-22",
       "first": "2026-05-29",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1446,7 +1446,7 @@
       "changed": "2026-06-02",
       "first": "2026-06-02",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1470,7 +1470,7 @@
       "changed": "2026-10-18",
       "first": "2026-06-24",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1500,7 +1500,7 @@
       "changed": "2026-07-23",
       "first": "2026-07-23",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1534,7 +1534,7 @@
       "changed": "2026-08-24",
       "first": "2026-08-24",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1567,7 +1567,7 @@
       "changed": "2026-12-30",
       "first": "2026-09-04",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1591,7 +1591,7 @@
       "changed": "2026-12-02",
       "first": "2026-10-26",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1615,7 +1615,7 @@
       "changed": "2026-12-18",
       "first": "2026-12-18",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1639,7 +1639,7 @@
       "changed": "2026-12-22",
       "first": "2026-12-21",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-identity",
@@ -1661,7 +1661,7 @@
       "changed": "2026-12-22",
       "first": "2026-12-22",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
@@ -1691,7 +1691,7 @@
       "changed": "2026-12-23",
       "first": "2026-12-23",
       "ok": true,
-      "last_read": "2027-01-01T10:10:51Z",
+      "last_read": "2027-01-02T09:34:00Z",
       "cited_by": [
         {
           "tracker": "agent-payment-attack-map",
