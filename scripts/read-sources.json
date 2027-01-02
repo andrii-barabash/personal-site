@@ -1,58 +1,60 @@
 [
  {
-  "id": "occ-framework",
-  "url": "https://www.occ.gov/news-issuances/news-releases/2026/nr-occ-2026-97a.pdf",
-  "top": 6,
-  "head": 6
- },
- {
-  "id": "fca-ai-hub",
-  "url": "https://www.fca.org.uk/firms/ai-financial-services",
-  "head": 3,
-  "top": 2,
-  "links": 50
- },
- {
-  "id": "mas-safr-page",
-  "url": "https://www.mas.gov.sg/publications/monographs-or-information-paper/2026/safeguards-for-agentic-finance-at-runtime",
-  "head": 3,
-  "top": 3,
-  "links": 25
- },
- {
-  "id": "fsc-dec30",
-  "url": "https://www.fsc.go.kr/eng/pr010101/88498",
+  "id": "fca-agentic-approach",
+  "url": "https://www.fca.org.uk/firms/innovation/ai-approach/agentic-ai",
   "allAgent": true,
-  "top": 6,
-  "head": 4
+  "top": 5,
+  "head": 5
  },
  {
-  "id": "hkma-paper-9-10",
+  "id": "mas-safr-pdf",
+  "url": "https://www.mas.gov.sg/-/media/mas-media-library/development/fintech/ai-safr/safr-v1-1.pdf",
+  "allAgent": true,
+  "top": 4,
+  "head": 8
+ },
+ {
+  "id": "hkma-paper-10",
   "url": "https://www.hkma.gov.hk/media/eng/doc/key-information/press-release/2026/20261102e3a1.pdf",
   "top": 0,
   "head": 0,
-  "grep": "Know Your Agent|10\\. Way forward|feedback (timetable|should)|should be (sent|submitted)|on or before|9\\.[1-6] |mandate"
+  "grep": "Way forward|2027|invited to (submit|provide)|comments (should|are|may)|@hkma"
  },
  {
-  "id": "rba-agentic",
-  "url": "https://www.rba.gov.au/payments-and-infrastructure/regulatory-reviews/review-of-payments-system-regulation-2026/issues-prioritisation/agentic-commerce-payments.html",
-  "allAgent": true,
-  "top": 5,
-  "head": 3,
-  "grep": "submission|feedback|stakeholders|prioritis"
- },
- {
-  "id": "hmt-dates",
-  "url": "https://www.gov.uk/government/consultations/modernising-payment-services-regulation/modernising-payment-services-regulation-consultation",
+  "id": "hmt-landing",
+  "url": "https://www.gov.uk/government/consultations/modernising-payment-services-regulation",
   "top": 0,
   "head": 0,
-  "grep": "consultation (closes|will close|will run|period)|respond by|Responses should|deadline for|Question \\d+.*agentic|agentic.*\\?"
+  "grep": "closes|closed|11:59|This consultation|Consultation description|ran from"
+ },
+ {
+  "id": "rba-review",
+  "url": "https://www.rba.gov.au/payments-and-infrastructure/regulatory-reviews/review-of-payments-system-regulation-2026/",
+  "top": 0,
+  "head": 0,
+  "grep": "submission|consultation|by \\d|2027|next steps|Issues Prioritisation",
+  "links": 12
  },
  {
   "id": "fsb-final",
   "url": "https://www.fsb.org/2026/10/sound-practices-for-responsible-adoption-of-artificial-intelligence-ai-final-report/",
+  "top": 0,
+  "head": 0,
+  "grep": "agent|sound practices|final report",
+  "links": 0
+ },
+ {
+  "id": "fsb-pdf-guess-from-page",
+  "url": "https://www.fsb.org/2026/10/sound-practices-for-responsible-adoption-of-artificial-intelligence-ai-final-report/",
+  "top": 0,
+  "head": 0,
+  "grep": "\\.pdf|Download"
+ },
+ {
+  "id": "fca-consumers",
+  "url": "https://www.fca.org.uk/consumers/using-personal-ai-agents",
+  "allAgent": true,
   "top": 3,
-  "head": 6,
-  "links": 15
+  "head": 4
  }
 ]

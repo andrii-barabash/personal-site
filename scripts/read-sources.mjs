@@ -54,12 +54,13 @@ for (const s of list) {
       console.log(`@@ TOPIC ${topic} (${hits.length})`);
       for (const h of hits) console.log(`   [${h.i}${seen.has(h.i) ? ' again' : ''}] ${seen.has(h.i) ? h.p.slice(0, 80) + '…' : h.p.slice(0, 2200)}`), seen.add(h.i);
     }
+    for (const l of links.filter((x) => /\.pdf/i.test(x.href)).slice(0, 8)) console.log(`@@ PDF ${l.text.slice(0, 90)} -> ${l.href}`);
     if (s.grep) {
       const re = new RegExp(s.grep, 'i');
       console.log(`@@ GREP ${s.grep}`);
       for (const [i, p] of paras.entries()) if (re.test(p)) console.log(`   [${i}] ${p.slice(0, 2200)}`);
     }
-    if (links.length) {
+    if (links.length && (s.links ?? 30) > 0) {
       console.log('@@ LINKS');
       for (const l of links.slice(0, s.links ?? 30)) console.log(`   ${l.text.slice(0, 110)} -> ${l.href}`);
     }
