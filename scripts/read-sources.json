@@ -1,60 +1,53 @@
 [
  {
-  "id": "fca-agentic-approach",
-  "url": "https://www.fca.org.uk/firms/innovation/ai-approach/agentic-ai",
-  "allAgent": true,
-  "top": 5,
-  "head": 5
- },
- {
-  "id": "mas-safr-pdf",
-  "url": "https://www.mas.gov.sg/-/media/mas-media-library/development/fintech/ai-safr/safr-v1-1.pdf",
-  "allAgent": true,
+  "id": "fsb-pdf",
+  "url": "https://www.fsb.org/uploads/P151026-1.pdf",
   "top": 4,
-  "head": 8
+  "head": 6,
+  "grep": "Sound practice \\d+|agentic AI"
  },
  {
-  "id": "hkma-paper-10",
-  "url": "https://www.hkma.gov.hk/media/eng/doc/key-information/press-release/2026/20261102e3a1.pdf",
-  "top": 0,
+  "id": "fsc-list-2",
+  "url": "https://www.fsc.go.kr/eng/pr010101?curPage=2",
   "head": 0,
-  "grep": "Way forward|2027|invited to (submit|provide)|comments (should|are|may)|@hkma"
+  "top": 0,
+  "links": 60
  },
  {
-  "id": "hmt-landing",
-  "url": "https://www.gov.uk/government/consultations/modernising-payment-services-regulation",
-  "top": 0,
-  "head": 0,
-  "grep": "closes|closed|11:59|This consultation|Consultation description|ran from"
+  "id": "rbi-a",
+  "url": "https://rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13782",
+  "top": 3,
+  "head": 4,
+  "grep": "kill-switch|independently of the AI Agent|clear boundaries"
  },
  {
-  "id": "rba-review",
-  "url": "https://www.rba.gov.au/payments-and-infrastructure/regulatory-reviews/review-of-payments-system-regulation-2026/",
+  "id": "rbi-b",
+  "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13782",
   "top": 0,
-  "head": 0,
-  "grep": "submission|consultation|by \\d|2027|next steps|Issues Prioritisation",
-  "links": 12
+  "head": 4,
+  "grep": "kill-switch|independently of the AI Agent|clear boundaries"
  },
  {
-  "id": "fsb-final",
-  "url": "https://www.fsb.org/2026/10/sound-practices-for-responsible-adoption-of-artificial-intelligence-ai-final-report/",
-  "top": 0,
+  "id": "cfpb-search",
+  "url": "https://www.consumerfinance.gov/search/?q=agentic",
   "head": 0,
-  "grep": "agent|sound practices|final report",
+  "top": 0,
+  "grep": "result|agentic|No results",
   "links": 0
  },
  {
-  "id": "fsb-pdf-guess-from-page",
-  "url": "https://www.fsb.org/2026/10/sound-practices-for-responsible-adoption-of-artificial-intelligence-ai-final-report/",
-  "top": 0,
+  "id": "cfpb-search-2",
+  "url": "https://www.consumerfinance.gov/search/?q=%22AI+agent%22",
   "head": 0,
-  "grep": "\\.pdf|Download"
+  "top": 0,
+  "grep": "result|AI agent|No results",
+  "links": 0
  },
  {
-  "id": "fca-consumers",
-  "url": "https://www.fca.org.uk/consumers/using-personal-ai-agents",
+  "id": "drcf-statement",
+  "url": "https://www.drcf.org.uk/siteassets/drcf/pdf-files/drcf-joint-statement-protecting-people-and-businesses-in-and-agentic-economy2.pdf?v=427414",
   "allAgent": true,
   "top": 3,
-  "head": 4
+  "head": 5
  }
 ]
