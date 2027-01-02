@@ -46,6 +46,67 @@ export function collectSources(dir = TRACKERS) {
   return [...byUrl.values()];
 }
 
+// Every quoted passage a tracker shows above its "What changed" heading, with the sources the
+// same line cites. A line that cites two or three sources (a row whose agreement has a current
+// and an upcoming version, say) is checked against all of them: the passage must be in one.
+// Lines under "What changed" are history and may quote words a source no longer has.
+export function collectQuotes(dir = TRACKERS) {
+  const quotes = [];
+  for (const slug of readdirSync(dir)) {
+    const file = join(dir, slug, 'index.md');
+    if (!existsSync(file)) continue;
+    const lines = readFileSync(file, 'utf8').split('\n');
+    const urlOf = new Map();
+    for (const line of lines) {
+      const m = line.match(/^\[\^([^\]]+)\]:\s*(.*?):?\s*(https?:\/\/\S+)\s*$/);
+      if (m) urlOf.set(m[1], m[3]);
+    }
+    const end = lines.findIndex((l) => /^##\s+What changed\s*$/.test(l));
+    for (const line of end === -1 ? lines : lines.slice(0, end)) {
+      if (/^\[\^[^\]]+\]:/.test(line)) continue;
+      const cited = (text) => [...new Set([...text.matchAll(/\[\^([^\]]+)\]/g)].map((m) => urlOf.get(m[1])).filter(Boolean))];
+      const urls = cited(line);
+      if (!urls.length) continue;
+      const where = line.startsWith('|') ? line.split('|')[1].replace(/\*\*|\[\^[^\]]+\]/g, '').trim().slice(0, 80) : 'text above the table';
+      // In a table row, a cell with its own notes is checked against those; a cell with none, against the row's.
+      const parts = line.startsWith('|') ? line.split('|').slice(1, -1) : [line];
+      for (const part of parts) {
+        const own = cited(part);
+        for (const m of part.matchAll(/"([^"]{6,})"/g)) quotes.push({ tracker: slug, where, quote: m[1], urls: own.length ? own : urls });
+      }
+    }
+  }
+  return quotes;
+}
+
+// The same words can differ in form between a tracker and a fetched page or PDF: curly or straight
+// quotes, a ligature, a soft hyphen, a line break in the middle. Fold those away before comparing.
+export function foldForMatch(text) {
+  return text
+    .normalize('NFKC')
+    .replace(/[\u2018\u2019\u201B\u2032]/g, "'")
+    .replace(/[\u201C\u201D\u201F\u2033]/g, '"')
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/\u00AD/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+// "found" when the passage is in one of the texts; spaces and hyphens are ignored on a second try,
+// since a PDF turned into text can split, join or hyphenate words at line ends. "unchecked" when no text could be read.
+export function findQuote(quote, texts) {
+  const readable = texts.filter((t) => typeof t === 'string' && t.length);
+  if (!readable.length) return 'unchecked';
+  const q = foldForMatch(quote);
+  const tight = (text) => text.replace(/[ -]/g, ''); // also without hyphens: a PDF hyphenates at line ends
+  for (const t of readable) {
+    const f = foldForMatch(t);
+    if (f.includes(q) || tight(f).includes(tight(q))) return 'found';
+  }
+  return 'missing';
+}
+
 // A file on GitHub is compared as the file itself, not the page around it.
 export function fetchableUrl(url) {
   const m = url.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/);
@@ -176,6 +237,7 @@ async function main() {
   mkdirSync(join(outDir, 'texts'), { recursive: true });
 
   const index = {};
+  const liveText = new Map(); // url -> the text fetched in this run (never last week's copy)
   const changed = [];
   const failed = [];
   const fresh = [];
@@ -193,6 +255,7 @@ async function main() {
     }
     const entry = { url: s.url, labels: s.labels, trackers: s.trackers, checked: date };
     if (text) {
+      liveText.set(s.url, text);
       writeFileSync(join(outDir, 'texts', `${id}.txt`), text);
       Object.assign(entry, { status: 'ok', sha256: hashOf(text), chars: text.length, since: prev?.sha256 === hashOf(text) ? prev.since : date });
       if (!prevText) fresh.push(s);
@@ -230,6 +293,13 @@ async function main() {
     lines.push(`- [${labelOf(s)}](${s.url}) (${s.trackers.join(', ')}): ${lineCount(diff.removed.length)} gone, ${diff.added.length} new${number ? `, #${number}` : ''}`);
   }
 
+  // Every quoted passage above "What changed", looked for in this run's text of the sources its line cites.
+  const quoteResults = sourcesAt >= 0 ? [] : collectQuotes().map((q) => ({ ...q, result: findQuote(q.quote, q.urls.map((u) => liveText.get(u))) }));
+  writeFileSync(join(outDir, 'quotes.json'), JSON.stringify(quoteResults, null, 2));
+  const tally = (result) => quoteResults.filter((q) => q.result === result);
+  const nameOf = (url) => labelOf(sources.find((s) => s.url === url) ?? { url, labels: [] });
+  const quoteLine = (q) => `- ${q.tracker}, ${q.where}: "${clip(q.quote)}" (${q.urls.map((u) => `[${nameOf(u)}](${u})`).join('; ')})`;
+
   const ok = sources.length - failed.length;
   const report = [
     `Run of ${date}: ${sources.length} sources cited by ${new Set(sources.flatMap((s) => s.trackers)).size} trackers. Fetched ${ok}: ${ok - changed.length - fresh.length} unchanged, ${changed.length} changed, ${fresh.length} read for the first time. ${failed.length} couldn't be fetched.`,
@@ -243,6 +313,14 @@ async function main() {
     failed.length
       ? failed.map(({ s, error, kept }) => `- [${labelOf(s)}](${s.url}) (${s.trackers.join(', ')}): ${error}${kept ? '; last good copy kept' : '; no copy yet'}`).join('\n') + '\n\nThese stay on the monthly read by hand.'
       : 'None.',
+    '',
+    '### Quoted words',
+    '',
+    `${quoteResults.length} quoted passages stand above "What changed" in the trackers. Each was looked for, word for word, in the text fetched in this run from the sources its line cites: ${tally('found').length} found, ${tally('missing').length} not found, ${tally('unchecked').length} not checked because none of its sources could be fetched.`,
+    '',
+    tally('missing').length ? `**Not found**\n\n${tally('missing').map(quoteLine).join('\n')}\n\nA passage can be missing because the source changed, because the page shows it only after a click, or because the PDF's text breaks it up. Read the source before changing the tracker.` : '**Not found:** none.',
+    '',
+    tally('unchecked').length ? `**Not checked**\n\n${tally('unchecked').map(quoteLine).join('\n')}` : '**Not checked:** none.',
     '',
     '### Read for the first time',
     '',

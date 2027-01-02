@@ -298,6 +298,12 @@ source the trackers cite, every Sunday at 08:17 UTC (added 2026-12-17, $0):
   changed, what couldn't be fetched (some banks' sites refuse GitHub's
   servers; those stay on the monthly read by hand) and what was read for the
   first time.
+- Every quoted passage a tracker shows above its `## What changed` heading is
+  looked for, word for word, in the text fetched in that run from the sources
+  its table cell or line cites (added 2027-01-01). The weekly report lists the
+  passages found, not found and not checked. Quotes, ligatures, hyphens and
+  line breaks are folded before comparing, since a PDF's text breaks words up.
+  "Not found" is a reason to read the source, not proof that it changed.
 - A source that can't be fetched keeps its last good copy, so the next run
   still has something to compare with.
 - Nothing on the site changes, and nothing is committed.
