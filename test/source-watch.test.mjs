@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { collectQuotes, findQuote, foldForMatch } from '../scripts/source-watch.mjs';
+import { alsoRead, closestText, collectQuotes, findQuote, foldForMatch } from '../scripts/source-watch.mjs';
 
 const tracker = (dir, slug, body) => {
   mkdirSync(join(dir, slug), { recursive: true });
@@ -56,4 +56,22 @@ test('findQuote: word for word, whatever the quotes, ligatures, hyphens and line
   assert.equal(findQuote('must track', ['you should track']), 'missing');
   assert.equal(findQuote('any words', [undefined, '']), 'unchecked');
   assert.equal(foldForMatch('A\u00ADB  \n c—d'), 'ab c-d');
+});
+
+test('findQuote: a raw Markdown file keeps a link\'s words and loses its emphasis marks', () => {
+  assert.equal(findQuote('signed by the buyer and settled directly onchain', ['Every payload is **signed by the buyer** and settled [directly onchain](https://x.example/a_(b)).']), 'found');
+  assert.equal(findQuote('the agent_id field', ['the `agent_id` field']), 'found');
+});
+
+test('closestText: the stretch of the source that shares the most words with a passage that is gone', () => {
+  const near = closestText('payments under your threshold go through alone', ['Intro text here.\nWith the setting on, payments under your spending limit go through without asking.\nOther words follow.']);
+  assert.ok(near.share > 0.5 && near.share < 1);
+  assert.match(near.text, /payments under your spending limit go through/);
+  assert.equal(closestText('anything', [undefined, '']), null);
+});
+
+test('alsoRead: a paper quoted from its arXiv abstract page is also read as the PDF', () => {
+  assert.deepEqual(alsoRead('https://arxiv.org/abs/2610.35835'), ['https://arxiv.org/pdf/2610.35835']);
+  assert.deepEqual(alsoRead('https://arxiv.org/abs/2610.35835v2'), ['https://arxiv.org/pdf/2610.35835v2']);
+  assert.deepEqual(alsoRead('https://bank.example/a.pdf'), []);
 });

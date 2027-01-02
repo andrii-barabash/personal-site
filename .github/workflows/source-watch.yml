@@ -12,6 +12,11 @@ on:
     # Sundays 08:17 UTC: 3:17 am in New York in winter, 4:17 am in summer.
     - cron: "17 8 * * 0"
   workflow_dispatch:
+    inputs:
+      explain:
+        description: "Only read and explain: file no issues, and print the closest text for each quoted passage that isn't found"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -46,8 +51,10 @@ jobs:
       - name: Fetch and compare
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: node scripts/source-watch.mjs "$RUNNER_TEMP/last" "$RUNNER_TEMP/now"
+        run: node scripts/source-watch.mjs "$RUNNER_TEMP/last" "$RUNNER_TEMP/now" ${{ inputs.explain && '--dry-run --explain' || '' }}
+      # An explain run keeps no copies: next week still compares with the last full run.
       - uses: actions/upload-artifact@v7
+        if: ${{ !inputs.explain }}
         with:
           name: source-texts
           path: ${{ runner.temp }}/now

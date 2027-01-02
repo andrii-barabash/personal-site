@@ -84,6 +84,9 @@ export function collectQuotes(dir = TRACKERS) {
 export function foldForMatch(text) {
   return text
     .normalize('NFKC')
+    // A Markdown file read raw: a link keeps its words, and emphasis and code marks go.
+    .replace(/\[([^\]\n]*)\]\((?:[^()\n]|\([^()\n]*\))*\)/g, '$1')
+    .replace(/[*_`]/g, '')
     .replace(/[\u2018\u2019\u201B\u2032]/g, "'")
     .replace(/[\u201C\u201D\u201F\u2033]/g, '"')
     .replace(/[\u2010-\u2015\u2212]/g, '-')
@@ -105,6 +108,46 @@ export function findQuote(quote, texts) {
     if (f.includes(q) || tight(f).includes(tight(q))) return 'found';
   }
   return 'missing';
+}
+
+// For a passage that wasn't found: the stretch of a source that shares the most words with it, so a
+// reader can tell a changed sentence from a passage the page never had in this form.
+export function closestText(quote, texts) {
+  const want = foldForMatch(quote).split(' ').filter(Boolean);
+  if (!want.length) return null;
+  const need = new Map();
+  for (const w of want) need.set(w, (need.get(w) ?? 0) + 1);
+  let best = null;
+  for (const t of texts) {
+    if (typeof t !== 'string' || !t.length) continue;
+    const words = foldForMatch(t).split(' ');
+    const size = want.length + Math.max(2, Math.ceil(want.length / 4));
+    const have = new Map();
+    let score = 0;
+    for (let i = 0; i < words.length; i++) {
+      const add = words[i];
+      if (need.has(add)) {
+        have.set(add, (have.get(add) ?? 0) + 1);
+        if (have.get(add) <= need.get(add)) score++;
+      }
+      const out = i - size;
+      if (out >= 0 && need.has(words[out])) {
+        if (have.get(words[out]) <= need.get(words[out])) score--;
+        have.set(words[out], have.get(words[out]) - 1);
+      }
+      if (!best || score > best.score) best = { score, end: i, words, size };
+    }
+  }
+  if (!best) return null;
+  const from = Math.max(0, best.end - best.size + 1);
+  return { share: best.score / want.length, text: best.words.slice(from, best.end + 1).join(' ') };
+}
+
+// Where else a source's full words are: an arXiv abstract page has only the abstract, so a passage
+// quoted from the paper is also looked for in the paper's PDF.
+export function alsoRead(url) {
+  const m = url.match(/^https:\/\/arxiv\.org\/abs\/([\w.\/-]+?)(v\d+)?$/);
+  return m ? [`https://arxiv.org/pdf/${m[1]}${m[2] ?? ''}`] : [];
 }
 
 // A file on GitHub is compared as the file itself, not the page around it.
@@ -208,7 +251,7 @@ function changeBody(s, diff, date) {
   ].join('\n');
 }
 
-async function github(method, path, body) {
+async function github(method, path, body, tries = 3) {
   const res = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}${path}`, {
     method,
     headers: {
@@ -218,6 +261,11 @@ async function github(method, path, body) {
     },
     body: body ? JSON.stringify(body) : undefined,
   });
+  if (res.status >= 500 && tries > 1) {
+    // GitHub's own error: wait and ask again, so one bad answer doesn't lose the run.
+    await new Promise((r) => setTimeout(r, 5000));
+    return github(method, path, body, tries - 1);
+  }
   if (!res.ok && !(method === 'POST' && path === '/labels' && res.status === 422)) {
     throw new Error(`${method} ${path}: HTTP ${res.status} ${await res.text()}`);
   }
@@ -227,6 +275,7 @@ async function github(method, path, body) {
 async function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run') || !process.env.GITHUB_TOKEN;
+  const explain = args.includes('--explain');
   const sourcesAt = args.indexOf('--sources');
   const [prevDir, outDir] = args.filter((a, i) => !a.startsWith('--') && (sourcesAt < 0 || i !== sourcesAt + 1));
   if (!outDir) throw new Error('usage: node scripts/source-watch.mjs <last run folder> <this run folder> [--dry-run]');
@@ -294,7 +343,30 @@ async function main() {
   }
 
   // Every quoted passage above "What changed", looked for in this run's text of the sources its line cites.
-  const quoteResults = sourcesAt >= 0 ? [] : collectQuotes().map((q) => ({ ...q, result: findQuote(q.quote, q.urls.map((u) => liveText.get(u))) }));
+  const quotes = sourcesAt >= 0 ? [] : collectQuotes();
+  const extraText = new Map(); // url -> text read only for the quotes (a paper's PDF behind its abstract page)
+  const textsFor = (q) => q.urls.flatMap((u) => [liveText.get(u), ...alsoRead(u).map((x) => extraText.get(x))]);
+  for (const q of quotes) {
+    if (findQuote(q.quote, q.urls.map((u) => liveText.get(u))) === 'found') continue;
+    for (const extra of q.urls.flatMap(alsoRead)) {
+      if (extraText.has(extra)) continue;
+      try {
+        extraText.set(extra, await fetchText(extra));
+        console.log(`ok     ${extra} (for quotes)`);
+      } catch (e) {
+        extraText.set(extra, null);
+        console.log(`FAILED ${extra} (for quotes: ${e.message})`);
+      }
+    }
+  }
+  const quoteResults = quotes.map((q) => ({ ...q, result: findQuote(q.quote, textsFor(q)) }));
+  if (explain) {
+    for (const q of quoteResults.filter((x) => x.result === 'missing')) {
+      const near = closestText(q.quote, textsFor(q));
+      console.log(`\nNOT FOUND ${q.tracker} | ${q.where}\n  quote:   ${q.quote}\n  closest: ${near ? `${Math.round(near.share * 100)}% of its words: ${near.text}` : 'nothing'}\n  sources: ${q.urls.join(' ')}`);
+    }
+    for (const s of sources.filter((x) => liveText.has(x.url) && liveText.get(x.url).length < 1500)) console.log(`\nSHORT TEXT (${liveText.get(s.url).length} characters) ${s.url}\n  ${liveText.get(s.url).slice(0, 300).replace(/\n/g, ' / ')}`);
+  }
   writeFileSync(join(outDir, 'quotes.json'), JSON.stringify(quoteResults, null, 2));
   const tally = (result) => quoteResults.filter((q) => q.result === result);
   const nameOf = (url) => labelOf(sources.find((s) => s.url === url) ?? { url, labels: [] });
