@@ -1,0 +1,17 @@
+[
+ {"id":"dfs-letter","url":"https://www.dfs.ny.gov/industry-guidance/industry-letters/il20261203-Request-for-Information-Regarding-Consumer-Facing-Agentic-AI","allAgent":true,"grep":"February|2027|submit|respons"},
+ {"id":"dfs-press","url":"https://www.dfs.ny.gov/reports_and_publications/press_releases/pr20261203","allAgent":true},
+ {"id":"occ-2026-54","url":"https://www.occ.gov/news-issuances/bulletins/2026/bulletin-2026-54.html","allAgent":true},
+ {"id":"fed-waller","url":"https://www.federalreserve.gov/newsevents/speech/waller20260928a.htm","allAgent":true},
+ {"id":"nist-hub","url":"https://pages.nist.gov/nccoe-ai-identity/","allAgent":true},
+ {"id":"nist-caisi","url":"https://www.nist.gov/caisi/ai-agent-standards-initiative","allAgent":true,"grep":"2027|deadline|comment"},
+ {"id":"fca-personal-agents","url":"https://www.fca.org.uk/publications/good-and-poor-practice/personal-ai-agents","allAgent":true},
+ {"id":"hmt-consultation","url":"https://www.gov.uk/government/consultations/modernising-payment-services-regulation/modernising-payment-services-regulation-consultation","grep":"agentic|closes|deadline|respond by"},
+ {"id":"mas-safr","url":"https://www.mas.gov.sg/news/media-releases/2026/mas-partners-industry-to-develop-safeguards-for-ai-agents-in-finance","allAgent":true},
+ {"id":"hkma-paper","url":"https://www.hkma.gov.hk/media/eng/doc/key-information/press-release/2026/20261102e3a1.pdf","allAgent":true,"grep":"by \\d|2027|comments|feedback"},
+ {"id":"hkma-sage","url":"https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/11/20261102-4/","allAgent":true},
+ {"id":"fsc-june","url":"https://www.fsc.go.kr/eng/pr010101/87140","allAgent":true},
+ {"id":"fsc-list","url":"https://www.fsc.go.kr/eng/pr010101","head":4,"links":60},
+ {"id":"rba-agentic","url":"https://www.rba.gov.au/payments-and-infrastructure/regulatory-reviews/review-of-payments-system-regulation-2026/issues-prioritisation/agentic-commerce-payments.html","allAgent":true},
+ {"id":"eba-speech","url":"https://www.eba.europa.eu/sites/default/files/2026-10/76bb7c6b-29df-4211-b827-2e6b35225067/Payments%20Tomorrow%20Conference%20speech.pdf","grep":"agent"}
+]
