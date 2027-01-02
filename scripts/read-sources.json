@@ -1,32 +1,9 @@
 [
  {
-  "id": "jfsa-dec16-1",
-  "url": "https://www.fsa.go.jp/singi/ai_2026/shiryou/20261216/jimukyoku_1.pdf",
+  "id": "meity-pdf",
+  "url": "https://static.mygov.in/innovateindia/2026/12/24/mygov-10000000002087968705.pdf",
   "top": 0,
-  "head": 6,
-  "grep": "\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8"
- },
- {
-  "id": "jfsa-nov24-1",
-  "url": "https://www.fsa.go.jp/singi/ai_2026/shiryou/20261124/jimukyoku_1.pdf",
-  "top": 0,
-  "head": 4,
-  "grep": "\u7814\u7a76\u4f1a\u306e|\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8.*(\u8cac\u4efb|\u6a29\u9650|\u8a8d\u8a3c)|\u691c\u8a0e\u4e8b\u9805"
- },
- {
-  "id": "meity-via-news",
-  "url": "https://www.techtimes.com/articles/332985/20261225/ai-agent-liability-india-opens-consultation-who-pays-when-agents-exceed-user-authority",
-  "top": 0,
-  "head": 0,
-  "grep": "meity\\.gov|mygov|innovateindia|Q9|Question 9",
-  "links": 40
- },
- {
-  "id": "meity-home",
-  "url": "https://www.meity.gov.in/",
-  "top": 0,
-  "head": 0,
-  "grep": "Regulatory Framework for Artificial Intelligence|consultation",
-  "links": 40
+  "head": 8,
+  "grep": "agent|blanket liability|not (a )?(statement|final)|does not"
  }
 ]
