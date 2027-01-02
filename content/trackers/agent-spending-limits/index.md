@@ -3,7 +3,7 @@ title: "AI agent spending limits: who holds the limit"
 description: "Sixteen products that let an AI agent pay, compared on approval, spending limits, where the limit is enforced, the off switch and who pays. Checked monthly."
 summary: "Sixteen products that let an AI agent pay or trade, compared on approval, spending limits, where the limit sits, the off switch, the record and who pays for a mistake."
 first_published: 2026-12-06
-last_checked: 2026-12-11
+last_checked: 2027-01-01
 report: agent-payments-who-holds-the-limit
 read_more:
   - /writing/your-ai-agents-limit-belongs-where-the-money-sits/
@@ -69,7 +69,8 @@ read_more:
 
 ### January 1, 2027
 
-- **Re-read: Visa CLI.** Its "Limits and approvals" page changed after December 11. The setting that lets an agent pay alone is now called "Spends without asking", and the page no longer describes a per-payment threshold: with the setting on, "the agent spends within its spending limit without asking you". Two cells changed. The page was read on January 1, 2027. The other rows keep their dates.
+- **Re-read: Visa CLI.** Its "Limits and approvals" page changed after December 11. The setting that lets an agent pay alone is now called "Spends without asking", and the page no longer describes a per-payment threshold: with the setting on, "the agent spends within its spending limit without asking you". Two cells changed. The page was read on January 1, 2027.
+- **Monthly check.** Every quoted passage in the table was looked for, word for word, in its source as it stood on January 1, 2027. All were found except the two Visa CLI passages above. No other cell changed.
 
 ### December 26, 2026
 
