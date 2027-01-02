@@ -3,7 +3,7 @@ title: "What regulators say about AI agents that pay"
 title_tag: "What regulators say about AI agents that pay"
 description: "Fourteen regulators and standard-setters on AI agents that pay: approval, limits, stopping an agent, records, who pays, and what is open for comment."
 summary: "Fourteen regulators and standard-setters, quoted from the documents themselves: what each says on approval, limits, stopping an agent, records and who pays, and what is open for comment."
-first_published: 2027-01-02
+first_published: 2027-01-01
 last_checked: 2027-01-01
 read_more:
   - /trackers/agent-spending-limits/
@@ -62,7 +62,7 @@ Products that let agents pay are compared in [AI agent spending limits](/tracker
 
 ## What changed
 
-### January 2, 2027
+### January 1, 2027
 
 - First published, with 14 rows. Thirteen were read on January 1, 2027. The Reserve Bank of India's row rests on a read of December 13, 2026.
 
