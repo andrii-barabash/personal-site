@@ -1,53 +1,32 @@
 [
  {
-  "id": "fsb-pdf",
-  "url": "https://www.fsb.org/uploads/P151026-1.pdf",
-  "top": 4,
+  "id": "jfsa-dec16-1",
+  "url": "https://www.fsa.go.jp/singi/ai_2026/shiryou/20261216/jimukyoku_1.pdf",
+  "top": 0,
   "head": 6,
-  "grep": "Sound practice \\d+|agentic AI"
+  "grep": "\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8"
  },
  {
-  "id": "fsc-list-2",
-  "url": "https://www.fsc.go.kr/eng/pr010101?curPage=2",
-  "head": 0,
-  "top": 0,
-  "links": 60
- },
- {
-  "id": "rbi-a",
-  "url": "https://rbi.org.in/Scripts/BS_CircularIndexDisplay.aspx?Id=13782",
-  "top": 3,
-  "head": 4,
-  "grep": "kill-switch|independently of the AI Agent|clear boundaries"
- },
- {
-  "id": "rbi-b",
-  "url": "https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13782",
+  "id": "jfsa-nov24-1",
+  "url": "https://www.fsa.go.jp/singi/ai_2026/shiryou/20261124/jimukyoku_1.pdf",
   "top": 0,
   "head": 4,
-  "grep": "kill-switch|independently of the AI Agent|clear boundaries"
+  "grep": "\u7814\u7a76\u4f1a\u306e|\u30a8\u30fc\u30b8\u30a7\u30f3\u30c8.*(\u8cac\u4efb|\u6a29\u9650|\u8a8d\u8a3c)|\u691c\u8a0e\u4e8b\u9805"
  },
  {
-  "id": "cfpb-search",
-  "url": "https://www.consumerfinance.gov/search/?q=agentic",
-  "head": 0,
+  "id": "meity-via-news",
+  "url": "https://www.techtimes.com/articles/332985/20261225/ai-agent-liability-india-opens-consultation-who-pays-when-agents-exceed-user-authority",
   "top": 0,
-  "grep": "result|agentic|No results",
-  "links": 0
- },
- {
-  "id": "cfpb-search-2",
-  "url": "https://www.consumerfinance.gov/search/?q=%22AI+agent%22",
   "head": 0,
-  "top": 0,
-  "grep": "result|AI agent|No results",
-  "links": 0
+  "grep": "meity\\.gov|mygov|innovateindia|Q9|Question 9",
+  "links": 40
  },
  {
-  "id": "drcf-statement",
-  "url": "https://www.drcf.org.uk/siteassets/drcf/pdf-files/drcf-joint-statement-protecting-people-and-businesses-in-and-agentic-economy2.pdf?v=427414",
-  "allAgent": true,
-  "top": 3,
-  "head": 5
+  "id": "meity-home",
+  "url": "https://www.meity.gov.in/",
+  "top": 0,
+  "head": 0,
+  "grep": "Regulatory Framework for Artificial Intelligence|consultation",
+  "links": 40
  }
 ]

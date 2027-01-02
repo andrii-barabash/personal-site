@@ -29,7 +29,7 @@ function paragraphs(bytes, type) {
   const html = bytes.toString('utf8').replace(/\r?\n/g, ' ');
   const links = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)]
     .map((m) => ({ href: m[1], text: m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() }))
-    .filter((l) => /agent|artificial|\bAI\b|\.pdf|consult|guidance|discussion|framework|statement|approach/i.test(`${l.href} ${l.text}`)).sort((x, y) => Number(/agent/i.test(`${y.href} ${y.text}`)) - Number(/agent/i.test(`${x.href} ${x.text}`)));
+    .filter((l) => /agent|artificial|\bAI\b|\.pdf|consult|guidance|discussion|framework|statement|approach|meity|mygov/i.test(`${l.href} ${l.text}`)).sort((x, y) => Number(/agent/i.test(`${y.href} ${y.text}`)) - Number(/agent/i.test(`${x.href} ${x.text}`)));
   return { kind: 'html', paras: htmlToText(html).split('\n').map((p) => p.replace(/\s+/g, ' ').trim()).filter((p) => p.length > 30), links };
 }
 
