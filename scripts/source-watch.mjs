@@ -72,7 +72,12 @@ export function collectQuotes(dir = TRACKERS) {
       const parts = line.startsWith('|') ? line.split('|').slice(1, -1) : [line];
       for (const part of parts) {
         const own = cited(part);
-        for (const m of part.matchAll(/"([^"]{6,})"/g)) quotes.push({ tracker: slug, where, quote: m[1], urls: own.length ? own : urls });
+        // Pair the quote marks first, then drop the short ones: a search term such as "MUST" is quoted too, and
+        // skipping it before pairing would take the words between two quotations for a quotation.
+        for (const m of part.matchAll(/"([^"]*)"/g)) {
+          const quote = m[1].replace(/\\([:_*#\[\]()])/g, '$1');
+          if (quote.trim().length >= 6 && quote === quote.trim()) quotes.push({ tracker: slug, where, quote, urls: own.length ? own : urls });
+        }
       }
     }
   }
@@ -97,16 +102,18 @@ export function foldForMatch(text) {
 }
 
 // "found" when the passage is in one of the texts; spaces and hyphens are ignored on a second try,
-// since a PDF turned into text can split, join or hyphenate words at line ends. "unchecked" when no text could be read.
+// since a PDF turned into text can split, join or hyphenate words at line ends. A full stop or comma
+// that closes the passage is not part of it. "unchecked" when it isn't found and one of its sources
+// couldn't be read: it may be in that one.
 export function findQuote(quote, texts) {
   const readable = texts.filter((t) => typeof t === 'string' && t.length);
-  if (!readable.length) return 'unchecked';
-  const q = foldForMatch(quote);
+  const q = foldForMatch(quote).replace(/[.,;:]+$/, '');
   const tight = (text) => text.replace(/[ -]/g, ''); // also without hyphens: a PDF hyphenates at line ends
   for (const t of readable) {
     const f = foldForMatch(t);
     if (f.includes(q) || tight(f).includes(tight(q))) return 'found';
   }
+  if (readable.length < texts.length || !readable.length) return 'unchecked';
   return 'missing';
 }
 
@@ -205,6 +212,8 @@ async function fetchText(url) {
   const type = res.headers.get('content-type') ?? '';
   if (type.includes('pdf') || bytes.subarray(0, 5).toString('latin1') === '%PDF-') return normalize(pdfToText(bytes));
   const text = bytes.toString('utf8');
+  // A firewall's refusal served with status 200 is not the source.
+  if (text.length < 4000 && /The requested URL was rejected|Request Rejected|Access Denied/i.test(text)) throw new Error('refused by the site');
   return normalize(type.includes('html') || /<html|<body|<div/i.test(text.slice(0, 4000)) ? htmlToText(text) : text);
 }
 
@@ -345,7 +354,11 @@ async function main() {
   // Every quoted passage above "What changed", looked for in this run's text of the sources its line cites.
   const quotes = sourcesAt >= 0 ? [] : collectQuotes();
   const extraText = new Map(); // url -> text read only for the quotes (a paper's PDF behind its abstract page)
-  const textsFor = (q) => q.urls.flatMap((u) => [liveText.get(u), ...alsoRead(u).map((x) => extraText.get(x))]);
+  // One text per cited source: its own, with the paper's PDF added when there is one. Unread stays undefined.
+  const textsFor = (q) => q.urls.map((u) => {
+    const parts = [liveText.get(u), ...alsoRead(u).map((x) => extraText.get(x))].filter((t) => typeof t === 'string' && t.length);
+    return parts.length ? parts.join('\n') : undefined;
+  });
   for (const q of quotes) {
     if (findQuote(q.quote, q.urls.map((u) => liveText.get(u))) === 'found') continue;
     for (const extra of q.urls.flatMap(alsoRead)) {

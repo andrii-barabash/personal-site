@@ -55,6 +55,8 @@ test('findQuote: word for word, whatever the quotes, ligatures, hyphens and line
   assert.equal(findQuote('in one of two', [undefined, 'it is in one of two texts']), 'found');
   assert.equal(findQuote('must track', ['you should track']), 'missing');
   assert.equal(findQuote('any words', [undefined, '']), 'unchecked');
+  assert.equal(findQuote('it charges the customer a second time.', ['it charges the customer a second time; then']), 'found');
+  assert.equal(findQuote('not in the one we read', ['other words', undefined]), 'unchecked');
   assert.equal(foldForMatch('A\u00ADB  \n c—d'), 'ab c-d');
 });
 
@@ -74,4 +76,10 @@ test('alsoRead: a paper quoted from its arXiv abstract page is also read as the 
   assert.deepEqual(alsoRead('https://arxiv.org/abs/2610.35835'), ['https://arxiv.org/pdf/2610.35835']);
   assert.deepEqual(alsoRead('https://arxiv.org/abs/2610.35835v2'), ['https://arxiv.org/pdf/2610.35835v2']);
   assert.deepEqual(alsoRead('https://bank.example/a.pdf'), []);
+});
+
+test('collectQuotes: a quoted search term between two quotations does not turn the words between them into one', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'source-watch-'));
+  tracker(dir, 'identity', ['| Row | Cell |', '|---|---|', '| **A** | The page does not define "trusted" or "known". Providers are "certified AI platforms that have been onboarded"[^s] and "GET https\\://x.example/keys/{keyId}"[^s] |', '', '[^s]: Spec: https://x.example/spec'].join('\n'));
+  assert.deepEqual(collectQuotes(dir).map((q) => q.quote), ['trusted', 'certified AI platforms that have been onboarded', 'GET https://x.example/keys/{keyId}']);
 });
