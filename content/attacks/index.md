@@ -1,11 +1,53 @@
 ---
 title: "Attacks on my payout prototype"
 description: "Every published attack on Andrii Barabash's own stablecoin payout prototype: the question, who asked it, the test and the result before and after the fix."
-updated: 2026-12-31
+updated: 2027-01-04
 # Newest first. Each `id` is the entry's anchor (/attacks/#<id>): once published, never change it.
 # `source` is a page on this site (/writing/<slug>/) or the full URL of the published note;
 # an outside URL also needs `source_title`. Name whoever asked only with their consent.
 attacks:
+  - id: seller-price-jump
+    title: "A seller my agent has paid before asks for far more"
+    published: 2027-01-04
+    source: /writing/build-note-my-agent-asks-before-a-sellers-price-jumps/
+    asked_by: "I did. The five-times figure is from the ACHIVX x402 Payment Scanner's data; Ben McAlilly and John Panagis pushed me toward the rule."
+    question: >-
+      My agent pays any price a listed seller asks, as long as it is under the
+      spending limit I signed. A seller that charged 40 cents twenty times asks
+      for $6. Does anyone get asked?
+    test: >-
+      A live run on a test network. I declared my test seller's usual price as
+      1 cent when I signed the agent's spending limit. The seller then raised
+      its price to 50 cents.
+    before: >-
+      Nobody was asked. The agent paid whatever fit under the signed limit.
+    after: >-
+      The 50 cents was not paid until I approved it. The agent now stops at
+      five times what I declared or approved for a seller. What it pays by
+      itself never raises that limit. The run also found that the signing
+      screen understated the limit; it was fixed before I signed.
+    summary: "A seller asking for five times its usual price now waits for my approval; before, the agent paid anything under its signed limit."
+
+  - id: payout-far-above-the-last-one
+    title: "A small approved payout, then a large one to the same address"
+    published: 2027-01-04
+    source: /writing/build-note-my-agent-asks-before-a-sellers-price-jumps/
+    asked_by: "I did, after comments from Ben McAlilly and John Panagis."
+    question: >-
+      A first payout to a new address waits for my approval. Once I approve one
+      cent, is any later amount to that address paid without asking?
+    test: >-
+      A live run on a test network: a payout one millionth of a dollar above
+      the address's limit, sent with the flag that skips confirmations.
+    before: >-
+      After the first approval, the amount was tested only against the overall
+      caps.
+    after: >-
+      The payout waited for my approval, with the flag and without it. After I
+      approved it, the same amount went out again unasked, because an approved
+      payout raises the limit.
+    summary: "A payout far above what an address was paid before now waits for approval, even with the flag that skips confirmations."
+
   - id: hold-limits-hidden-at-signing
     title: "Signing limits the screen didn't show"
     published: 2026-12-31
