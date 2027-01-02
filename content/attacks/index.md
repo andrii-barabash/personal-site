@@ -22,11 +22,11 @@ attacks:
     before: >-
       Nobody was asked. The agent paid whatever fit under the signed limit.
     after: >-
-      The 50 cents was not paid until I approved it. The agent now stops at
+      The 50 cents was not paid until I approved it. The agent now stops above
       five times what I declared or approved for a seller. What it pays by
-      itself never raises that limit. The run also found that the signing
-      screen understated the limit; it was fixed before I signed.
-    summary: "A seller asking for five times its usual price now waits for my approval; before, the agent paid anything under its signed limit."
+      itself never raises that limit. Setting up the run showed that the
+      signing screen understated the limit; it was fixed before I signed.
+    summary: "A seller asking for more than five times its usual price now waits for my approval; before, the agent paid anything under its signed limit."
 
   - id: payout-far-above-the-last-one
     title: "A small approved payout, then a large one to the same address"
