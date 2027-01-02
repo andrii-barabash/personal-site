@@ -8,7 +8,7 @@
 // What it will fetch: one https address on a public host name, standard port, GET, no
 // redirects followed, 5 seconds, 64 KB. It sends no payment header and signs nothing.
 
-import { LIMITS, RESULT_MARKER, TOOL_PATH, VALUE_MARKER, canonicalNetwork, matchPayTo, normalizeTxt, parsePayToRecords, payToName, readPaymentRequired, renderResult, validateTarget } from '../../../lib/seller-check.mjs';
+import { LIMITS, RESULT_MARKER, TOOL_PATH, VALUE_MARKER, stripExample, canonicalNetwork, matchPayTo, normalizeTxt, parsePayToRecords, payToName, readPaymentRequired, renderResult, validateTarget } from '../../../lib/seller-check.mjs';
 
 const CSP = "default-src 'self'; img-src 'self' data:; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 const USER_AGENT = 'andriibarabash.com seller check (+https://andriibarabash.com/tools/check-a-seller/)';
@@ -136,7 +136,7 @@ export async function onRequestGet({ request, env }) {
   const input = here.searchParams.get('u');
   if (input === null) return page(shell);
   const report = await check(input);
-  const html = shell.replace(RESULT_MARKER, renderResult(report)).replace(VALUE_MARKER, `value="${escAttr(input.slice(0, LIMITS.urlLength))}"`);
+  const html = stripExample(shell).replace(RESULT_MARKER, renderResult(report)).replace(VALUE_MARKER, `value="${escAttr(input.slice(0, LIMITS.urlLength))}"`);
   return page(html, { result: true });
 }
 
