@@ -1222,6 +1222,17 @@ blockquote {
   color: #a3231a;
 }
 
+.terms-lead {
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
+  color: var(--gray);
+}
+
+.terms-lead code {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
 .terms-foot {
   margin-top: 1rem;
   font-size: 0.875rem;

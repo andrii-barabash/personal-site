@@ -268,3 +268,24 @@ test('the page: the shell with no address, the result and the pasted address wit
   const slashless = await onRequestGet({ request: new Request('https://andriibarabash.com/tools/check-a-seller?u=x'), env });
   assert.deepEqual([slashless.status, slashless.headers.get('Location')], [301, `https://andriibarabash.com${TOOL_PATH}?u=x`]);
 });
+
+test('what was read is said once above the terms, and each way to pay carries no head of its own', () => {
+  const report = { url: 'https://api.example.com/r', host: 'api.example.com', checkedAt: '2026-12-29 16:00 UTC', now: 1_800_000_000, status: 402, request: readPaymentRequired({ status: 402, header: b64(v2([offer(), offer({ network: 'eip155:84532' })])), body: '' }), dns: [null, null] };
+  const html = renderResult(report);
+  assert.equal(html.split('Nothing was paid and nothing was signed.').length - 1, 1);
+  assert.equal(html.split('2026-12-29 16:00 UTC').length - 1, 1);
+  assert.ok(html.indexOf('Nothing was paid') < html.indexOf('Way to pay 1 of 2'), 'the lead comes before the first sheet');
+  assert.ok(!html.includes('terms-head'), 'no sheet repeats the host and the time');
+});
+
+test('the built page shows a made-up example, and the function removes it before it shows a real result', async () => {
+  const { EXAMPLE_START, EXAMPLE_END, RESULT_MARKER, stripExample } = await import('../lib/seller-check.mjs');
+  const example = renderResult({ url: 'https://api.example.com/report', host: 'api.example.com', checkedAt: '', now: 1_800_000_000, status: 402, request: readPaymentRequired({ status: 402, header: b64(v2([offer()])), body: '' }), dns: [{ outcome: 'not_published', listed: 0, malformed: 0 }] }, { example: true });
+  assert.match(example, /What a result looks like/);
+  assert.match(example, /An example with a made-up seller/);
+  assert.ok(!example.includes('Nothing was paid and nothing was signed.'), 'the example claims no real read');
+  const shell = `<main>form ${RESULT_MARKER}\n${EXAMPLE_START}\n${example}\n${EXAMPLE_END}\n<h2>How to read</h2></main>`;
+  const served = stripExample(shell).replace(RESULT_MARKER, '<section>real</section>');
+  assert.ok(!served.includes('made-up seller') && !served.includes(EXAMPLE_START) && served.includes('<section>real</section>') && served.includes('How to read'));
+  assert.equal(stripExample('<main>no marks</main>'), '<main>no marks</main>');
+});
