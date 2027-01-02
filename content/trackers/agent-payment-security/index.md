@@ -42,7 +42,7 @@ read_more:
 
 | Product | Proof you said yes | Who holds the signing key | Can an approval be reused | If the agent is tricked | A stop outside the agent | A record someone else can check |
 |---|---|---|---|---|---|---|
-| **Visa CLI** (US Visa cards; "in sandbox today", per its docs)[^visa-how][^visa-card][^visa-limits][^visa-identity][^visa-lifecycle][^visa-turnkey][^visa-wallet] | Your bank confirms the card "with a one-time code". Then every payment waits for your approval, unless you turn on paying alone, "one tap that your wallet signs" | Not the agent: "They get signatures, not keys." The agent's identity key "is held by Visa" | No. Each signed request "expires within minutes and carries a one-time value", and an approved operation "pays once" | Designed for it: "An agent can't raise its own limit or approve itself." The check "runs where your approval is verified, not inside the app" | You pause or revoke the agent, and its key is withdrawn from the Visa Agent Directory. Visa's daily cap refuses a payment "even if you approve it" | Yes: "anyone can check their signatures" in the directory, and Visa "reads the result from the chain" |
+| **Visa CLI** (US Visa cards; "in sandbox today", per its docs)[^visa-how][^visa-card][^visa-limits][^visa-identity][^visa-lifecycle][^visa-turnkey][^visa-wallet] | Your bank confirms the card "with a one-time code". Then every payment waits for your approval, unless you turn on "Spends without asking": "Your wallet signs to turn the setting on" | Not the agent: "They get signatures, not keys." The agent's identity key "is held by Visa" | No. Each signed request "expires within minutes and carries a one-time value", and an approved operation "pays once" | Designed for it: "An agent can't raise its own limit or approve itself." The check "runs where your approval is verified, not inside the app" | You pause or revoke the agent, and its key is withdrawn from the Visa Agent Directory. Visa's daily cap refuses a payment "even if you approve it" | Yes: "anyone can check their signatures" in the directory, and Visa "reads the result from the chain" |
 | **American Express** (agentic commerce page; its specifications are "still under development")[^amex] | Planned: agents "transact only after explicit approval of a purchase intent". How the approval is captured: not stated | Not stated | Not stated | Planned cover for "charges related to AI agent error", when a purchase "deviates from the Card Member-authenticated purchase intent" | Spend controls and active purchase intents in the American Express App. Amex may "suspend or limit agent-based purchases" | Amex captures the purchase intent "to support authentication, authorization, and disputes". Signed or open to others: not stated |
 
 ### Banks (US)
@@ -77,6 +77,10 @@ read_more:
 | **India: Reserve Bank of India guidance** (December 10, 2026; voluntary; for regulated entities, not specific to payments)[^rbi] | Not stated. Entities should set "clear boundaries for actions undertaken autonomously and those requiring human approval" | Not stated | Not stated. An agent's permissions "should be limited to what is necessary for the authorised purpose" | Entities should detect "attempts to cause an AI System to operate beyond its intended boundaries", and stay "fully accountable to its customers" | "Effective means to intervene, override, suspend or terminate the system independently of the AI Agent" (paragraph 142), including "an appropriate kill-switch mechanism" | Signed or kept by a third party: not stated. Entities should keep information "sufficient to support investigation" |
 
 ## What changed
+
+### January 1, 2027
+
+- **Re-read: Visa CLI.** Its "Limits and approvals" page changed after December 13: the setting that lets an agent pay alone is now called "Spends without asking", and the page says "Your wallet signs to turn the setting on". One cell changed its wording; what it says about who approves did not. The page was read on January 1, 2027. The other rows keep their dates.
 
 ### December 28, 2026
 
@@ -122,7 +126,7 @@ read_more:
 [^stripe-agent-terms]: Stripe, "Stripe Agentic Commerce Agent Services (Preview)" terms, read Dec 26, 2026: https://stripe.com/legal/ssa-service-terms#stripe-agentic-commerce-agent-services-preview
 [^visa-how]: Visa CLI, "How it works", read Dec 13, 2026: https://app.visacli.sh/docs/how-it-works
 [^visa-card]: Visa CLI, "Your Visa card" (updated Nov 27, 2026), read Dec 13, 2026: https://app.visacli.sh/docs/your-visa-card
-[^visa-limits]: Visa CLI, "Limits and approvals" (updated Nov 18, 2026), read Dec 13, 2026: https://app.visacli.sh/docs/limits-and-approvals
+[^visa-limits]: Visa CLI, "Limits and approvals", read Jan 1, 2027: https://app.visacli.sh/docs/limits-and-approvals
 [^visa-identity]: Visa CLI, "Agent identity" (updated Nov 20, 2026), read Dec 13, 2026: https://app.visacli.sh/docs/agent-identity
 [^visa-lifecycle]: Visa CLI, "Agent lifecycle" (updated Nov 18, 2026), read Dec 13, 2026: https://app.visacli.sh/docs/agent-lifecycle
 [^visa-turnkey]: Visa CLI, "Visa CLI on Turnkey" (updated Nov 18, 2026), read Dec 13, 2026: https://app.visacli.sh/docs/partners/case-studies/visa-cli-on-turnkey

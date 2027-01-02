@@ -4,7 +4,7 @@ title_tag: "Bank terms for AI agents: what US banks' online banking agreements s
 description: "What big US banks' online banking agreements say about AI agents: what they allow, who is liable, when the terms start, with each bank's text. Checked monthly."
 summary: "Thirteen big US banks' online banking agreements, compared on whether they name AI agents, what they allow, who is liable, when the terms take effect and how you cut an agent off."
 first_published: 2026-12-11
-last_checked: 2026-12-11
+last_checked: 2027-01-01
 read_more:
   - /writing/big-us-banks-gave-outside-ai-agents-two-settings/
   - /writing/wells-fargo-says-what-your-ai-agent-does-is-on-you/
@@ -14,7 +14,7 @@ read_more:
   - /writing/nubank-lets-an-ai-assistant-get-a-payment-ready-pnc-doesnt/
 ---
 
-*The online banking agreements of 13 big US banks. Eleven were checked on December 11, 2026, and Goldman Sachs and Morgan Stanley were added on December 26, 2026. Each agreement's full text was searched for AI wording, and its AI section and its rules on sharing a login were read. Every cell comes from the bank's own agreement, quoted words are exact, and the table is re-checked against those agreements every month. "Not stated" means the agreement is silent. This page reports what the banks' terms say. It isn't legal advice, and consumer law can override the terms.*
+*The online banking agreements of 13 big US banks. Eleven were first checked on December 11, 2026, Goldman Sachs and Morgan Stanley were added on December 26, and all 13 were checked again on January 1, 2027. Each agreement's full text was searched for AI wording, and its AI section and its rules on sharing a login were read. Every cell comes from the bank's own agreement, quoted words are exact, and the table is re-checked against those agreements every month. "Not stated" means the agreement is silent. This page reports what the banks' terms say. It isn't legal advice, and consumer law can override the terms.*
 
 ## What the table shows
 
@@ -54,6 +54,10 @@ For what this means before you connect an agent, see [Can I give an AI agent my 
 
 ## What changed
 
+### January 1, 2027
+
+- **Monthly check. No change to the table.** Every quoted passage in the table was looked for, word for word, in the bank's agreement as it stood on January 1, 2027, and every one was found. The Federal Reserve's list of large banks is now dated September 30, 2026; the same 13 banks are among its 15 largest, and BNY and State Street are still the two left out.
+
 ### December 26, 2026
 
 - **Added: Goldman Sachs and Morgan Stanley.** Goldman's agreement and terms for Marcus, both dated December 16, 2026, bar "Autonomous Agents" from its accounts. Morgan Stanley's agreement for its online accounts has a new section on AI in its version of December 2026, and bars AI agents without written authorization. It doesn't mention E\*TRADE. Both banks were checked the same way as the others, on December 26, 2026. The other rows were last checked in full on December 11.
@@ -77,7 +81,7 @@ For what this means before you connect an agent, see [Can I give an AI agent my 
 
 ## How this is checked
 
-- The rows are 13 of the 15 largest US commercial banks by consolidated assets on the Federal Reserve's list (as of June 30, 2026).[^fed] The other two, BNY and State Street, are left out.
+- The rows are 13 of the 15 largest US commercial banks by consolidated assets on the Federal Reserve's list (as of September 30, 2026).[^fed] The other two, BNY and State Street, are left out.
 - Each row comes only from the bank's own online banking agreement, plus, for Truist, the bank's own summary of its changes. News reports aren't used for the rows. A dated note in "What changed" may report a bank's message to its customers, with where it was reported.
 - Where a bank has posted terms that take effect later, the row shows those terms and names the agreement in force now.
 - Once a month every agreement is re-read and every cell compared with it, quoted words included. The date at the top is the last full check, and "What changed" lists each change, newest first.
@@ -105,4 +109,4 @@ For what this means before you connect an agent, see [Can I give an AI agent my 
 [^td-bank]: TD Bank, Online Banking Service Agreement: https://www.td.com/content/dam/tdb/document/pdf/personal-banking/internet-banking-agreement.pdf
 [^fifth-third]: Fifth Third, Digital Services User Agreement & Electronic Communication Disclosures (updated April 8, 2024): https://secure.53.com/apps/ib/shared/static/ftb-digital-services-user-agreement.pdf
 [^huntington]: Huntington Online Services Agreement, effective October 18, 2026: https://onlinebanking.huntington.com/rol/Retail/SelfService/Disclosures/OLACC_BillPay
-[^fed]: Federal Reserve Board, "U.S. Domestically Chartered Commercial Banks" (as of June 30, 2026): https://www.federalreserve.gov/releases/lbr/current/default.htm
+[^fed]: Federal Reserve Board, "U.S. Domestically Chartered Commercial Banks" (as of September 30, 2026): https://www.federalreserve.gov/releases/lbr/current/default.htm

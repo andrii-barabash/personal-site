@@ -3,7 +3,7 @@ title: "AI agent spending limits: who holds the limit"
 description: "Sixteen products that let an AI agent pay, compared on approval, spending limits, where the limit is enforced, the off switch and who pays. Checked monthly."
 summary: "Sixteen products that let an AI agent pay or trade, compared on approval, spending limits, where the limit sits, the off switch, the record and who pays for a mistake."
 first_published: 2026-12-06
-last_checked: 2026-12-11
+last_checked: 2027-01-01
 report: agent-payments-who-holds-the-limit
 read_more:
   - /writing/your-ai-agents-limit-belongs-where-the-money-sits/
@@ -39,7 +39,7 @@ read_more:
 
 | Product | Approval | Limits you can set | Where the limit sits | Off switch | Record | Who pays for a mistake |
 |---|---|---|---|---|---|---|
-| **Visa CLI** (sandbox, US Visa cards)[^visa-card][^visa-limits] | "By default it asks you before every payment". With "Pays on its own" on, payments under your threshold "go through alone" | A total per agent and a per-payment threshold. Visa "may also cap" what all your agents spend in a day. Up to 25 agents per card | With Visa: it "checks every payment against your settings before anything is signed" | You can pause or revoke: "A paused or revoked agent can't start payments" | Not stated | Not stated |
+| **Visa CLI** (sandbox, US Visa cards)[^visa-card][^visa-limits] | "By default it asks you before every payment". With "Spends without asking" on, "the agent spends within its spending limit without asking you" | A total per agent: "The most the agent can spend in all". Visa "may also cap" what all your agents spend in a day. Up to 25 agents per card | With Visa: it "checks every payment against your settings before anything is signed" | You can pause or revoke: "A paused or revoked agent can't start payments" | Not stated | Not stated |
 | **Mastercard Agent Pay** (framework paper, Sep 2026)[^mastercard] | Proof of "what a consumer or business approved, including the item, budget, and timing". Per purchase or in advance: not stated | "Budgets, categories, time windows, and conditions" | Agent Controls put the limits "into the transaction flow itself". Which party enforces: not stated | Not stated. A widened limit is described as "reversible" | "Tamper-resistant proof of exactly what a consumer or business approved" | Not stated. Disputes use the recorded proof as evidence |
 | **American Express** (agentic commerce page)[^amex] | Described as the goal, not a live feature: agents "transact only after explicit approval of a purchase intent" | Planned "spend and intent controls". The kinds are not stated | To be managed in the American Express app. Where it is enforced: not stated | Not stated. A list of registered agents is "coming soon" | Not stated | Amex Agent Purchase Protection would cover "charges related to AI agent error" for registered agents on US credit cards. The page describes it as in the future |
 
@@ -66,6 +66,11 @@ read_more:
 | **India: UPI, planned Unified Agent Protocol** (reported by Reuters, Sep 1, 2026; not confirmed by NPCI in that report)[^india] | Planned: small payments without approving each one | Customers would set rules for when and how much. Today banks cap a Reserve Pay block at 10,000 rupees for up to 90 days | Planned on UPI's existing features, UPI Circle and Reserve Pay | Not stated | Planned: "audit trails", per unnamed sources in a Reuters report | A liability framework is planned; no details |
 
 ## What changed
+
+### January 1, 2027
+
+- **Re-read: Visa CLI.** Its "Limits and approvals" page changed after December 11. The setting that lets an agent pay alone is now called "Spends without asking", and the page no longer describes a per-payment threshold: with the setting on, "the agent spends within its spending limit without asking you". Two cells changed. The page was read on January 1, 2027.
+- **Monthly check.** Every quoted passage in the table was looked for, word for word, in its source as it stood on January 1, 2027. All were found except the two Visa CLI passages above. No other cell changed.
 
 ### December 26, 2026
 
@@ -105,7 +110,7 @@ Every source was re-read and every cell compared with it.
 [^paypal-wallet]: PayPal, "PayPal Agent Wallet", read December 26, 2026: https://www.paypal.ai/agent-wallet
 [^paypal-agents]: PayPal Developer, "PayPal Wallet for Agents overview" (updated November 17, 2026), read December 26, 2026: https://developer.paypal.com/limited-release/wallet-for-agents/overview
 [^visa-card]: Visa CLI, "Your Visa card" (updated Nov 27, 2026): https://app.visacli.sh/docs/your-visa-card
-[^visa-limits]: Visa CLI, "Limits and approvals" (Nov 18, 2026): https://app.visacli.sh/docs/limits-and-approvals
+[^visa-limits]: Visa CLI, "Limits and approvals", read Jan 1, 2027: https://app.visacli.sh/docs/limits-and-approvals
 [^mastercard]: Mastercard, "Trust for agentic commerce" white paper (Sep 2026): https://www.mastercard.com/content/dam/mccom/shared/news-and-trends/stories/2026/trust-for-agentic-commerce-white-paper/Trust%20for%20agentic%20commerce%20white%20paper.pdf
 [^amex]: American Express, agentic commerce: https://www.americanexpress.com/en-us/company/agentic-commerce/
 [^citi]: Citi Online User Agreement, section H: https://www.citi.com/tandc/view-printable-version
